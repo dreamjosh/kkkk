@@ -71,6 +71,11 @@
   .search-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
   .search-bar input { padding: 6px 10px; border: 1px solid #79A9C1; border-radius: 3px; font-size: 12px; min-width: 220px; }
   .count-badge { background: #55bab2; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+  .autofill-box { background: #eaf6f5; border: 1px solid #55bab2; border-radius: 6px; padding: 12px; margin-bottom: 12px; }
+  .autofill-box h3 { font-size: 14px; color: #34495e; margin-bottom: 8px; }
+  .autofill-search { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .autofill-search input { padding: 7px 10px; border: 1px solid #79A9C1; border-radius: 3px; font-size: 13px; min-width: 260px; }
+  .emp-hint { font-size: 12px; color: #34495e; background: #fff; border: 1px dashed #79A9C1; padding: 6px 10px; border-radius: 4px; }
 </style>
 </head>
 <body>
@@ -210,7 +215,7 @@ function showPage(key) {
   if (event && event.target) event.target.classList.add('active');
   const pages = {
     dashboard: { title: 'My Dashboard', html: dashboardHTML() },
-    leave: { title: 'Leave', html: dynamicTable('leaves','Leave',['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','स्थिति']) },
+    leave: { title: 'Leave', html: dynamicTable('leaves','Leave',['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','कारण','स्थिति']) },
     noc: { title: 'NOC', html: dynamicTable('nocs','NOC',['आवेदन संख्या','कर्मचारी','उद्देश्य','दिनांक','स्थिति']) },
     transfer: { title: 'Transfer', html: dynamicTable('transfers','Transfer',['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति']) },
     sevanivriti: { title: 'Sevanivriti', html: dynamicTable('sevanivriti','Sevanivriti',['आदेश संख्या','कर्मचारी','सेवानिवृत्ति दिनांक','कारण','स्थिति']) },
@@ -224,7 +229,7 @@ function showPage(key) {
     'emp-salary': { title: 'Salary Details', html: dynamicTable('employees','Salary Details',['क्र.सं.','नाम','पिता का नाम','पद / बैज नं.','जाति','वर्ग','गृह जिला','तैनाती स्थान','मो.नं.']) },
     'emp-leave': { title: 'Leave Account', html: leaveAccountHTML() },
     'emp-par': { title: 'PAR / APAR', html: dynamicTable('par','PAR / APAR',['कर्मचारी','वर्ष','रिपोर्टिंग अधिकारी','स्थिति']) },
-    'app-leave': { title: 'Leave Application', html: leaveApplyHTML() },
+    'app-leave': { title: 'Leave Application (Auto-Fill)', html: leaveApplyHTML() },
     'app-noc': { title: 'NOC Application', html: nocApplyHTML() },
     'app-transfer': { title: 'Transfer Application', html: transferApplyHTML() },
     'app-store': { title: 'Store Application', html: storeApplyHTML() },
@@ -248,9 +253,10 @@ function showPage(key) {
   const p = pages[key] || { title: 'Unknown', html: '<p>Not found</p>' };
   document.getElementById('activeTab').textContent = p.title;
   document.getElementById('contentArea').innerHTML = p.html;
+  if (key === 'app-leave') setTimeout(initLeaveAutoFill, 0);
 }
 
-/* ================= EMPLOYEE MASTER (IMAGE FORMAT) ================= */
+/* ================= EMPLOYEE MASTER ================= */
 const EMP_HEADERS = ['क्र.सं.','नाम अधिकारी/कर्मचारी','पिता का नाम','पद / बैज नं.','जाति','वर्ग','गृह जिला','तैनाती स्थान / कम्पनी','मो.नं.'];
 const EMP_COLS = ['sr','name','fatherName','beltNo','caste','category','homeDistrict','deputationPlace','mobile'];
 
@@ -468,7 +474,7 @@ function getRowVal(r, h) {
     'पद / बैज नं.': r.beltNo, 'जाति': r.caste, 'वर्ग': r.category, 'गृह जिला': r.homeDistrict,
     'तैनाती स्थान / कम्पनी': r.deputationPlace, 'मो.नं.': r.mobile,
     'कर्मचारी': r.employee || empName(r.empId), 'आवेदन संख्या': r.appNo, 'आदेश संख्या': r.orderNo,
-    'आदेश संख्या ': r.orderNo, 'प्रकार': r.type, 'से': r.from, 'तक': r.to, 'स्थिति': r.status,
+    'प्रकार': r.type, 'से': r.from, 'तक': r.to, 'स्थिति': r.status,
     'उद्देश्य': r.purpose, 'दिनांक': r.date, 'पुराना कार्यालय': r.fromOffice, 'नया कार्यालय': r.toOffice,
     'सेवानिवृत्ति दिनांक': r.retirementDate, 'कारण': r.reason, 'अनुरोध संख्या': r.reqNo,
     'वस्तु': r.item, 'मात्रा': r.qty, 'प्रशिक्षण नाम': r.name, 'स्थान': r.venue,
@@ -481,7 +487,7 @@ function renderFiltered(table, searchId, title) {
   const q = document.getElementById(searchId).value;
   const wrap = document.getElementById('tw_' + table + '_' + title.replace(/[^a-zA-Z0-9]/g,''));
   const hm = {
-    leaves:['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','स्थिति'],
+    leaves:['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','कारण','स्थिति'],
     nocs:['आवेदन संख्या','कर्मचारी','उद्देश्य','दिनांक','स्थिति'],
     transfers:['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति'],
     stores:['अनुरोध संख्या','कर्मचारी','वस्तु','मात्रा','दिनांक','स्थिति'],
@@ -515,6 +521,155 @@ function parseCSVLine(line) {
     else cur += c;
   }
   out.push(cur); return out;
+}
+
+/* ================= AUTO-FILL LEAVE FORM ================= */
+function initLeaveAutoFill() {
+  const searchInput = document.getElementById('lf_search');
+  if (!searchInput) return;
+  searchInput.addEventListener('input', function() {
+    const q = this.value.toLowerCase().trim();
+    const hint = document.getElementById('lf_hint');
+    if (q.length < 2) { hint.textContent = 'कर्मचारी का नाम या बैज नं. टाइप करें...'; return; }
+    const found = DB.employees.filter(e =>
+      String(e.name||'').toLowerCase().includes(q) ||
+      String(e.beltNo||'').toLowerCase().includes(q) ||
+      String(e.mobile||'').toLowerCase().includes(q)
+    );
+    if (found.length === 1) {
+      hint.innerHTML = `✅ मिल गया: <strong>${found[0].name}</strong> (${found[0].beltNo||''}) — ${found[0].deputationPlace||''}`;
+      fillLeaveForm(found[0]);
+    } else if (found.length > 1) {
+      hint.innerHTML = `🔍 ${found.length} मिले — कृपया और टाइप करें...`;
+    } else {
+      hint.textContent = '❌ कोई कर्मचारी नहीं मिला';
+    }
+  });
+}
+function fillLeaveForm(emp) {
+  document.getElementById('lf_name').value = emp.name || '';
+  document.getElementById('lf_belt').value = emp.beltNo || '';
+  document.getElementById('lf_coy').value = emp.deputationPlace || '';
+  document.getElementById('lf_mobile').value = emp.mobile || '';
+  document.getElementById('lf_father').value = emp.fatherName || '';
+  document.getElementById('lf_empId').value = emp.id;
+}
+function calcLeaveDays() {
+  const from = document.getElementById('lf_from').value;
+  const to = document.getElementById('lf_to').value;
+  const out = document.getElementById('lf_days');
+  if (!from || !to) { out.value = ''; return; }
+  const d1 = new Date(from), d2 = new Date(to);
+  if (d2 < d1) { out.value = '⚠ तिथि गलत'; return; }
+  const days = Math.floor((d2 - d1) / (1000*60*60*24)) + 1;
+  out.value = days + ' दिन';
+}
+function autoMaternity() {
+  const edd = document.getElementById('lf_edd')?.value;
+  if (!edd) return;
+  const start = new Date(edd); start.setDate(start.getDate() - 7);
+  const end = new Date(edd); end.setDate(end.getDate() + 173);
+  document.getElementById('lf_from').value = start.toISOString().slice(0,10);
+  document.getElementById('lf_to').value = end.toISOString().slice(0,10);
+  calcLeaveDays();
+}
+
+function leaveApplyHTML() {
+  const today = new Date().toISOString().slice(0,10);
+  return `<div class="page-title">Leave Application (Auto-Fill) — PL / SL / मातृत्व अवकाश</div>
+    <div class="autofill-box">
+      <h3>🔍 कर्मचारी खोजें (नाम / बैज नं. / मोबाइल)</h3>
+      <div class="autofill-search">
+        <input id="lf_search" placeholder="जैसे: MAMTA या CT/161 या 6375...">
+        <span class="emp-hint" id="lf_hint">कर्मचारी का नाम या बैज नं. टाइप करें...</span>
+      </div>
+      <input type="hidden" id="lf_empId">
+    </div>
+
+    <div class="form-row"><label>कर्मचारी का नाम</label><input id="lf_name" readonly></div>
+    <div class="form-row"><label>पिता का नाम</label><input id="lf_father" readonly></div>
+    <div class="form-row"><label>पद / बैज नं.</label><input id="lf_belt" readonly></div>
+    <div class="form-row"><label>तैनाती स्थान / कम्पनी</label><input id="lf_coy" readonly></div>
+    <div class="form-row"><label>मो.नं.</label><input id="lf_mobile" readonly></div>
+
+    <div class="form-row"><label>अवकाश प्रकार *</label>
+      <select id="lf_type" onchange="toggleLeaveFields()">
+        <option value="">-- चुनें --</option>
+        <option value="PL">PL — पितृत्व अवकाश (Paternity Leave)</option>
+        <option value="SL">SL — चिकित्सा अवकाश (Sick Leave)</option>
+        <option value="ML">ML — मातृत्व अवकाश (Maternity Leave)</option>
+        <option value="CL">CL — आकस्मिक अवकाश (Casual Leave)</option>
+        <option value="EL">EL — अर्जित अवकाश (Earned Leave)</option>
+      </select>
+    </div>
+
+    <div id="lf_ml_box" style="display:none;">
+      <div class="form-row"><label>प्रसव की संभावित तिथि (EDD)</label>
+        <input type="date" id="lf_edd" onchange="autoMaternity()">
+        <small style="color:#34495e;">(EDD भरते ही से/तक दिनांक स्वतः सेट हो जाएंगे — 180 दिन)</small>
+      </div>
+    </div>
+
+    <div class="form-row"><label>से दिनांक *</label><input type="date" id="lf_from" onchange="calcLeaveDays()"></div>
+    <div class="form-row"><label>तक दिनांक *</label><input type="date" id="lf_to" onchange="calcLeaveDays()"></div>
+    <div class="form-row"><label>कुल दिन</label><input id="lf_days" readonly></div>
+
+    <div class="form-row"><label>अवकाश का कारण *</label>
+      <textarea id="lf_reason" rows="3" placeholder="जैसे: परिवार में शिशु जन्म / बीमारी / प्रसव..."></textarea>
+    </div>
+
+    <div class="form-row"><label>आवेदन दिनांक</label><input type="date" id="lf_appdate" value="${today}"></div>
+
+    <div style="margin-top:12px;">
+      <button class="btn" onclick="submitLeaveAuto()">✅ आवेदन जमा करें</button>
+      <button class="btn dark" onclick="showPage('leave')">⬅ वापस</button>
+      <button class="btn dark" onclick="resetLeaveForm()">🔄 फॉर्म रीसेट</button>
+    </div>`;
+}
+function toggleLeaveFields() {
+  const t = document.getElementById('lf_type').value;
+  document.getElementById('lf_ml_box').style.display = (t === 'ML') ? 'block' : 'none';
+  if (t === 'PL') {
+    // PL default 15 days
+    const from = document.getElementById('lf_from').value;
+    if (from) {
+      const d1 = new Date(from); const d2 = new Date(from); d2.setDate(d2.getDate()+14);
+      document.getElementById('lf_to').value = d2.toISOString().slice(0,10);
+      calcLeaveDays();
+    }
+  }
+}
+function resetLeaveForm() {
+  ['lf_search','lf_name','lf_father','lf_belt','lf_coy','lf_mobile','lf_from','lf_to','lf_days','lf_reason','lf_edd'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('lf_type').value = '';
+  document.getElementById('lf_hint').textContent = 'कर्मचारी का नाम या बैज नं. टाइप करें...';
+  document.getElementById('lf_empId').value = '';
+  toggleLeaveFields();
+}
+function submitLeaveAuto() {
+  const empId = document.getElementById('lf_empId').value;
+  if (!empId) return alert('कृपया पहले कर्मचारी खोजें और चुनें');
+  const type = document.getElementById('lf_type').value;
+  if (!type) return alert('अवकाश प्रकार चुनें');
+  const from = document.getElementById('lf_from').value;
+  const to = document.getElementById('lf_to').value;
+  if (!from || !to) return alert('से और तक दिनांक भरें');
+  const reason = document.getElementById('lf_reason').value.trim();
+  if (!reason) return alert('अवकाश का कारण भरें');
+
+  const appNo = type + '-' + new Date().getFullYear() + '-' + String(DB.seq.leaves).padStart(3,'0');
+  DB.leaves.push({
+    id: nextId('leaves'), appNo, empId, employee: empName(empId),
+    type, from, to, reason,
+    days: document.getElementById('lf_days').value,
+    date: document.getElementById('lf_appdate').value || new Date().toLocaleDateString(),
+    status: 'Pending'
+  });
+  log('LEAVE APPLY', appNo + ' — ' + type); saveDB();
+  alert('आवेदन जमा हो गया: ' + appNo);
+  showPage('leave');
 }
 
 /* ================= MASTER CRUD ================= */
@@ -629,11 +784,11 @@ function dashboardHTML() {
     <div class="card-grid">
       <div class="mini-card" onclick="showPage('admin-employees')"><h4>👥 Employees</h4><p>${DB.employees.length} employees</p></div>
       <div class="mini-card" onclick="showPage('leave')"><h4>🌴 Leave</h4><p>${DB.leaves.length} records</p></div>
+      <div class="mini-card" onclick="showPage('app-leave')"><h4>📝 Auto-Fill Leave</h4><p>PL / SL / मातृत्व अवकाश</p></div>
       <div class="mini-card" onclick="showPage('transfer')"><h4>🔄 Transfer</h4><p>${DB.transfers.length} records</p></div>
       <div class="mini-card" onclick="showPage('sevanivriti')"><h4>🏁 Sevanivriti</h4><p>${DB.sevanivriti.length} records</p></div>
       <div class="mini-card" onclick="showPage('tyagpatra')"><h4>📜 TYAG Patra</h4><p>${DB.tyagpatra.length} records</p></div>
       <div class="mini-card" onclick="showPage('barkhast')"><h4>🚫 Barkhast</h4><p>${DB.barkhast.length} records</p></div>
-      <div class="mini-card" onclick="showPage('nilambir')"><h4>⏸ Nilambir</h4><p>${DB.nilambir.length} records</p></div>
       <div class="mini-card" onclick="showPage('admin-coy')"><h4>🏢 Coy Master</h4><p>${DB.coy.length} coys</p></div>
     </div>`;
 }
@@ -654,21 +809,6 @@ function profileHTML() {
 function empOptions() {
   if (!DB.employees.length) return '<option value="">-- Add employee first --</option>';
   return DB.employees.map(e => `<option value="${e.id}">${e.name} (${e.beltNo||''})</option>`).join('');
-}
-function leaveApplyHTML() { return `<div class="page-title">Leave Application</div>
-  <div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div>
-  <div class="form-row"><label>अवकाश प्रकार</label><select id="a_type"><option>Casual Leave</option><option>Earned Leave</option><option>Medical Leave</option></select></div>
-  <div class="form-row"><label>से</label><input type="date" id="a_from"></div>
-  <div class="form-row"><label>तक</label><input type="date" id="a_to"></div>
-  <button class="btn" onclick="submitLeave()">Submit</button>
-  <button class="btn dark" onclick="showPage('leave')">Back</button>`; }
-function submitLeave() {
-  const empId = document.getElementById('a_emp').value; if (!empId) return alert('Select employee');
-  const appNo = 'LV-'+new Date().getFullYear()+'-'+String(DB.seq.leaves).padStart(3,'0');
-  DB.leaves.push({ id: nextId('leaves'), appNo, empId, employee: empName(empId),
-    type: document.getElementById('a_type').value, from: document.getElementById('a_from').value,
-    to: document.getElementById('a_to').value, status: 'Pending', date: new Date().toLocaleDateString() });
-  log('LEAVE APPLY', appNo); saveDB(); alert('Leave submitted: '+appNo); showPage('leave');
 }
 function nocApplyHTML() { return `<div class="page-title">NOC Application</div>
   <div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div>
