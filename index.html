@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>RajKaj Offline - HRMS Software</title>
+<title>RajKaj Offline - HRMS Software v5</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Arial, Helvetica, sans-serif; background: #9DC8D8; color: #222; }
@@ -38,8 +38,8 @@
   .content { background: #fff; border: 1px solid #79A9C1; border-top: none; padding: 14px; min-height: 540px; }
   .page-title { font-size: 16px; font-weight: bold; color: #34495e; border-bottom: 2px solid #55bab2; padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
   .page-title .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
-  table.data th, table.data td { border: 1px solid #c9d8de; padding: 7px 9px; text-align: left; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.data th, table.data td { border: 1px solid #c9d8de; padding: 5px 7px; text-align: left; }
   table.data th { background: #34495e; color: #fff; font-weight: 600; position: sticky; top: 0; }
   table.data tr:nth-child(even) td { background: #f4f9fb; }
   .btn { background: #55bab2; color: #fff; border: none; padding: 6px 12px; border-radius: 3px; cursor: pointer; font-size: 12px; margin: 2px; }
@@ -167,17 +167,19 @@
 </div>
 
 <script>
-/* ================= DB (Offline localStorage) ================= */
-const DB_KEY = 'rajkaj_offline_v1';
+const DB_KEY = 'rajkaj_offline_v5';
 let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
   employees: [], deputations: [], attachments: [],
   leaves: [], nocs: [], transfers: [], stores: [], trainings: [], par: [],
   sevanivriti: [], tyagpatra: [], barkhast: [], nilambir: [],
   coy: [
-    { id: 1, code: 'A', name: 'Coy A', location: 'Pratapgarh' },
-    { id: 2, code: 'B', name: 'Coy B', location: 'Pratapgarh' },
-    { id: 3, code: 'C', name: 'Coy C', location: 'Pratapgarh' },
-    { id: 4, code: 'D', name: 'Coy D', location: 'Pratapgarh' }
+    { id: 1, code: 'A', name: 'A Coy', location: 'Pratapgarh' },
+    { id: 2, code: 'B', name: 'B Coy', location: 'Pratapgarh' },
+    { id: 3, code: 'C', name: 'C Coy', location: 'Pratapgarh' },
+    { id: 4, code: 'D', name: 'D Coy', location: 'Pratapgarh' },
+    { id: 5, code: 'E', name: 'E Coy', location: 'Pratapgarh' },
+    { id: 6, code: 'F', name: 'F Coy', location: 'Pratapgarh' },
+    { id: 7, code: 'HQ', name: 'HQ Pratapgarh', location: 'Pratapgarh' }
   ],
   departments: [
     { id: 1, code: 'RAC', name: 'Rajasthan Armed Constabulary' },
@@ -192,7 +194,7 @@ let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
     { id: 3, code: 'ASI', name: 'ASI', level: 'L-6' }
   ],
   logs: [],
-  seq: { employees:1, coy:5, deputations:1, attachments:1, departments:3, offices:2, designations:4, logs:1,
+  seq: { employees:1, coy:8, deputations:1, attachments:1, departments:3, offices:2, designations:4, logs:1,
          leaves:1, nocs:1, transfers:1, stores:1, trainings:1, par:1,
          sevanivriti:1, tyagpatra:1, barkhast:1, nilambir:1 }
 };
@@ -249,25 +251,156 @@ function showPage(key) {
   document.getElementById('contentArea').innerHTML = p.html;
 }
 
-/* ================= CSV EXPORT (offline — Excel mein khulti hai) ================= */
-function exportCSV(table, title) {
-  const rows = DB[table] || [];
-  if (!rows.length) return alert('No data to export');
-  const headers = Object.keys(rows[0]);
-  const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => headers.map(h => {
-    const v = r[h] ?? '';
-    return '"' + String(v).replace(/"/g,'""') + '"';
-  }).join(','))].join('\r\n');
-  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = title.replace(/\s+/g,'_') + '_' + new Date().toISOString().slice(0,10) + '.csv';
-  a.click();
-  log('EXPORT CSV', title + ' (' + rows.length + ' rows)');
+/* ================= EMPLOYEE MASTER (naya column format) ================= */
+const EMP_COLS = ['Sr','Name','FatherName','BeltNo','Caste','Category','HomeDistrict','DeputationPlace','Mobile'];
+const EMP_HEADERS = ['Sr','Name','Father Name','Belt No','Caste','Category','Home District','Deputation Place','Mobile'];
+
+function employeesHTML() {
+  return `<div class="page-title"><span>👥 Employee Master <span class="count-badge">${DB.employees.length}</span></span>
+    <div class="actions">
+      <button class="btn" onclick="openEmployeeModal()">+ Add Employee</button>
+      <button class="btn excel" onclick="importEmployeesCSV()">⬆ Import CSV</button>
+      <button class="btn excel" onclick="exportEmployeesCSV()">⬇ Export CSV</button>
+    </div></div>
+    <div class="search-bar">
+      <input id="empSearch" placeholder="Search name, belt no, caste, district, coy..." oninput="filterEmpTable()">
+      <button class="btn" onclick="document.getElementById('empSearch').value='';filterEmpTable()">Reset</button>
+    </div>
+    <div id="empTableWrap">${renderEmpTable(DB.employees)}</div>`;
+}
+function renderEmpTable(rows) {
+  if (!rows.length) return '<div class="empty">No employees. Click + Add Employee or Import CSV.</div>';
+  return `<table class="data"><tr>${EMP_HEADERS.map(h=>`<th>${h}</th>`).join('')}<th>Action</th></tr>
+  ${rows.map(e => `<tr>
+    <td>${e.sr||e.id}</td><td>${e.name||''}</td><td>${e.fatherName||''}</td><td>${e.beltNo||''}</td>
+    <td>${e.caste||''}</td><td>${e.category||''}</td><td>${e.homeDistrict||''}</td>
+    <td>${e.deputationPlace||''}</td><td>${e.mobile||''}</td>
+    <td>
+      <button class="btn small" onclick="openEmployeeModal(${e.id})">Edit</button>
+      <button class="btn small danger" onclick="deleteEmployee(${e.id})">Delete</button>
+      <button class="btn small dark" onclick="openCoyChange(${e.id})">Coy Change</button>
+      <button class="btn small dark" onclick="openDeputation(${e.id})">Deputation</button>
+      <button class="btn small dark" onclick="openAttachment(${e.id})">Attach</button>
+    </td></tr>`).join('')}</table>`;
+}
+function filterEmpTable() {
+  const q = document.getElementById('empSearch').value.toLowerCase();
+  const rows = DB.employees.filter(e => Object.values(e).some(v => String(v).toLowerCase().includes(q)));
+  document.getElementById('empTableWrap').innerHTML = renderEmpTable(rows);
+}
+function openEmployeeModal(id) {
+  const e = id ? DB.employees.find(x=>x.id==id) : {};
+  document.getElementById('modalTitle').textContent = id ? 'Edit Employee' : 'Add Employee';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label>Sr</label><input id="f_sr" value="${e.sr||''}"></div>
+    <div class="form-row"><label>Name</label><input id="f_name" value="${e.name||''}"></div>
+    <div class="form-row"><label>Father Name</label><input id="f_fatherName" value="${e.fatherName||''}"></div>
+    <div class="form-row"><label>Belt No</label><input id="f_beltNo" value="${e.beltNo||''}"></div>
+    <div class="form-row"><label>Caste</label><input id="f_caste" value="${e.caste||''}"></div>
+    <div class="form-row"><label>Category</label><select id="f_category">
+      <option ${e.category==='ST'?'selected':''}>ST</option>
+      <option ${e.category==='SC'?'selected':''}>SC</option>
+      <option ${e.category==='OBC'?'selected':''}>OBC</option>
+      <option ${e.category==='GEN'?'selected':''}>GEN</option>
+      <option ${e.category==='MBC'?'selected':''}>MBC</option>
+      <option ${!e.category?'selected':''}></option>
+    </select></div>
+    <div class="form-row"><label>Home District</label><input id="f_homeDistrict" value="${e.homeDistrict||''}"></div>
+    <div class="form-row"><label>Deputation Place</label><input id="f_deputationPlace" value="${e.deputationPlace||''}"></div>
+    <div class="form-row"><label>Mobile</label><input id="f_mobile" value="${e.mobile||''}"></div>`;
+  document.getElementById('modalSaveBtn').onclick = () => {
+    const data = { sr: document.getElementById('f_sr').value.trim(),
+      name: document.getElementById('f_name').value.trim(),
+      fatherName: document.getElementById('f_fatherName').value.trim(),
+      beltNo: document.getElementById('f_beltNo').value.trim(),
+      caste: document.getElementById('f_caste').value.trim(),
+      category: document.getElementById('f_category').value,
+      homeDistrict: document.getElementById('f_homeDistrict').value.trim(),
+      deputationPlace: document.getElementById('f_deputationPlace').value.trim(),
+      mobile: document.getElementById('f_mobile').value.trim() };
+    if (!data.name) return alert('Name required');
+    if (id) { Object.assign(e, data); log('UPDATE','Employee '+e.name); }
+    else { DB.employees.push({ id: nextId('employees'), ...data, deputationId: null }); log('ADD','Employee '+data.name); }
+    saveDB(); closeModal(); showPage('admin-employees');
+  };
+  openModal();
+}
+function deleteEmployee(id) {
+  if (!confirm('Delete this employee?')) return;
+  const e = DB.employees.find(x=>x.id==id);
+  DB.employees = DB.employees.filter(x=>x.id!=id);
+  DB.attachments = DB.attachments.filter(a=>a.empId!=id);
+  log('DELETE','Employee '+(e?e.name:id)); saveDB(); showPage('admin-employees');
+}
+function openCoyChange(id) {
+  const e = DB.employees.find(x=>x.id==id);
+  document.getElementById('modalTitle').textContent = 'Coy Change — ' + e.name;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label>Current Place</label><input value="${e.deputationPlace||''}" disabled></div>
+    <div class="form-row"><label>New Place</label><select id="f_newcoy">${DB.coy.map(c=>`<option value="${c.name}">${c.name}</option>`).join('')}</select></div>
+    <div class="form-row"><label>Effective Date</label><input type="date" id="f_eff"></div>`;
+  document.getElementById('modalSaveBtn').onclick = () => {
+    e.deputationPlace = document.getElementById('f_newcoy').value;
+    e.coyChangedOn = document.getElementById('f_eff').value;
+    log('COY CHANGE', e.name + ' → ' + e.deputationPlace);
+    saveDB(); closeModal(); showPage('admin-employees');
+  };
+  openModal();
+}
+function openDeputation(empId) {
+  const e = DB.employees.find(x=>x.id==empId);
+  document.getElementById('modalTitle').textContent = 'Deputation — ' + e.name;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label>Deputation Place</label><input id="f_place"></div>
+    <div class="form-row"><label>From</label><input type="date" id="f_from"></div>
+    <div class="form-row"><label>To</label><input type="date" id="f_to"></div>
+    <div class="form-row"><label>Order No</label><input id="f_order"></div>`;
+  document.getElementById('modalSaveBtn').onclick = () => {
+    const place = document.getElementById('f_place').value.trim();
+    if (!place) return alert('Place required');
+    const d = { id: nextId('deputations'), empId, place,
+      from: document.getElementById('f_from').value, to: document.getElementById('f_to').value,
+      orderNo: document.getElementById('f_order').value };
+    DB.deputations.push(d); e.deputationId = d.id;
+    log('DEPUTATION', e.name + ' → ' + place);
+    saveDB(); closeModal(); showPage('admin-employees');
+  };
+  openModal();
+}
+function openAttachment(empId) {
+  const e = DB.employees.find(x=>x.id==empId);
+  document.getElementById('modalTitle').textContent = 'Attachment — ' + e.name;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label>Title</label><input id="f_title"></div>
+    <div class="form-row"><label>File</label><input type="file" id="f_file"></div>`;
+  document.getElementById('modalSaveBtn').onclick = () => {
+    const title = document.getElementById('f_title').value.trim();
+    const file = document.getElementById('f_file').files[0];
+    if (!title || !file) return alert('Title and file required');
+    const reader = new FileReader();
+    reader.onload = () => {
+      DB.attachments.push({ id: nextId('attachments'), empId, title, fileName: file.name,
+        size: file.size, data: reader.result, uploadedOn: new Date().toLocaleString() });
+      log('ATTACH', e.name + ' → ' + file.name);
+      saveDB(); closeModal(); showPage('admin-employees');
+    };
+    reader.readAsDataURL(file);
+  };
+  openModal();
 }
 
-/* ================= CSV IMPORT (offline) ================= */
-function importCSV(callback) {
+/* ================= CSV EXPORT/IMPORT (Employee) ================= */
+function exportEmployeesCSV() {
+  const rows = DB.employees;
+  if (!rows.length) return alert('No data');
+  const headers = EMP_COLS;
+  const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => headers.map(h => '"' + String(r[h] ?? '').replace(/"/g,'""') + '"').join(','))].join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'employees_' + new Date().toISOString().slice(0,10) + '.csv'; a.click();
+  log('EXPORT CSV', 'Employees (' + rows.length + ')');
+}
+function importEmployeesCSV() {
   const input = document.createElement('input');
   input.type = 'file'; input.accept = '.csv';
   input.onchange = (ev) => {
@@ -277,17 +410,94 @@ function importCSV(callback) {
       const text = e.target.result.replace(/^\uFEFF/, '');
       const lines = text.split(/\r?\n/).filter(l => l.trim());
       if (lines.length < 2) return alert('Empty CSV');
-      const headers = parseCSVLine(lines[0]);
-      const rows = lines.slice(1).map(l => {
+      const headers = parseCSVLine(lines[0]).map(h => h.trim());
+      let added = 0;
+      lines.slice(1).forEach(l => {
         const vals = parseCSVLine(l);
-        const obj = {}; headers.forEach((h,i) => obj[h.trim()] = (vals[i]||'').trim());
-        return obj;
+        const obj = {}; headers.forEach((h,i) => obj[h] = (vals[i]||'').trim());
+        const name = obj.Name || obj.name || obj.NAME;
+        if (!name) return;
+        DB.employees.push({
+          id: nextId('employees'),
+          sr: obj.Sr || obj.sr || '',
+          name: String(name).trim(),
+          fatherName: obj.FatherName || obj.fatherName || '',
+          beltNo: obj.BeltNo || obj.beltNo || '',
+          caste: obj.Caste || obj.caste || '',
+          category: obj.Category || obj.category || '',
+          homeDistrict: obj.HomeDistrict || obj.homeDistrict || '',
+          deputationPlace: obj.DeputationPlace || obj.deputationPlace || '',
+          mobile: obj.Mobile || obj.mobile || '',
+          deputationId: null
+        });
+        added++;
       });
-      callback(rows, headers);
+      log('IMPORT CSV', added + ' employees'); saveDB();
+      alert(added + ' employees imported'); showPage('admin-employees');
     };
     reader.readAsText(file);
   };
   input.click();
+}
+
+/* ================= DYNAMIC TABLE (baaki pages) ================= */
+function dynamicTable(table, title, headers) {
+  const rows = DB[table] || [];
+  const searchId = 'search_' + table + '_' + title.replace(/\s+/g,'');
+  return `<div class="page-title"><span>${title} <span class="count-badge">${rows.length}</span></span>
+    <div class="actions"><button class="btn excel" onclick="exportCSV('${table}','${title}')">⬇ Export CSV</button></div></div>
+    <div class="search-bar">
+      <input id="${searchId}" placeholder="Search in ${title}..." oninput="renderFiltered('${table}','${searchId}','${title}')">
+      <button class="btn" onclick="document.getElementById('${searchId}').value='';renderFiltered('${table}','${searchId}','${title}')">Reset</button>
+    </div>
+    <div id="tw_${table}_${title.replace(/\s+/g,'')}">${renderRows(table, headers, rows)}</div>`;
+}
+function renderRows(table, headers, rows, q) {
+  let filtered = rows;
+  if (q) { const s = q.toLowerCase(); filtered = rows.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(s))); }
+  if (!filtered.length) return `<div class="empty">No data.</div>`;
+  const th = headers.map(h => `<th>${h}</th>`).join('');
+  const body = filtered.map(r => '<tr>' + headers.map(h => `<td>${getRowVal(r,h)}</td>`).join('') + '</tr>').join('');
+  return `<table class="data"><tr>${th}</tr>${body}</table>`;
+}
+function getRowVal(r, h) {
+  const map = { 'Application No':r.appNo, 'Employee':r.employee||empName(r.empId),
+    'Type':r.type, 'From':r.from, 'To':r.to, 'Status':r.status, 'Purpose':r.purpose,
+    'Date':r.date, 'Subject':r.subject, 'Order No':r.orderNo, 'From Office':r.fromOffice,
+    'To Office':r.toOffice, 'Request No':r.reqNo, 'Item':r.item, 'Qty':r.qty,
+    'Name':r.name, 'Designation':r.designation, 'Phone':r.phone, 'Office':r.office,
+    'Year':r.year, 'Entries':r.entries, 'Training Name':r.name, 'Venue':r.venue,
+    'Coy':r.deputationPlace, 'Employee ID':r.beltNo, 'Reporting Officer':r.reporting,
+    'Retirement Date':r.retirementDate, 'Reason':r.reason };
+  return r[h] ?? map[h] ?? '-';
+}
+function empName(id) { const e = DB.employees.find(x=>x.id==id); return e ? e.name : '-'; }
+function renderFiltered(table, searchId, title) {
+  const q = document.getElementById(searchId).value;
+  const wrap = document.getElementById('tw_' + table + '_' + title.replace(/\s+/g,''));
+  const hm = { leaves:['Application No','Employee','Type','From','To','Status'],
+    nocs:['Application No','Employee','Purpose','Date','Status'],
+    transfers:['Order No','Employee','From Office','To Office','Date','Status'],
+    stores:['Request No','Employee','Item','Qty','Date','Status'],
+    trainings:['Training Name','Employee','From','To','Venue','Status'],
+    par:['Employee','Year','Reporting Officer','Status'],
+    employees:['Name','Designation','Coy','Employee ID'],
+    sevanivriti:['Order No','Employee','Retirement Date','Reason','Status'],
+    tyagpatra:['Application No','Employee','Date','Reason','Status'],
+    barkhast:['Order No','Employee','Date','Reason','Status'],
+    nilambir:['Order No','Employee','From','To','Reason','Status'] };
+  wrap.innerHTML = renderRows(table, hm[table] || [], DB[table] || [], q);
+}
+
+/* ================= CSV EXPORT (generic) ================= */
+function exportCSV(table, title) {
+  const rows = DB[table] || [];
+  if (!rows.length) return alert('No data');
+  const headers = Object.keys(rows[0]);
+  const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => headers.map(h => '"'+String(r[h]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = title.replace(/\s+/g,'_') + '.csv'; a.click();
 }
 function parseCSVLine(line) {
   const out = []; let cur = ''; let inQ = false;
@@ -306,16 +516,13 @@ function masterCRUD(table, title, headers) {
     <div class="actions">
       <button class="btn" onclick="openMasterModal('${table}','${title}')">+ Add ${title}</button>
       <button class="btn excel" onclick="exportCSV('${table}','${title} Master')">⬇ Export CSV</button>
-      <button class="btn excel" onclick="importMasterCSV('${table}','${title}')">⬆ Import CSV</button>
     </div></div>
-    <div class="search-bar">
-      <input id="ms_${table}" placeholder="Search ${title}..." oninput="filterMaster('${table}','${title}')">
-      <button class="btn" onclick="document.getElementById('ms_${table}').value='';filterMaster('${table}','${title}')">Reset</button>
-    </div>
+    <div class="search-bar"><input id="ms_${table}" placeholder="Search ${title}..." oninput="filterMaster('${table}','${title}')">
+    <button class="btn" onclick="document.getElementById('ms_${table}').value='';filterMaster('${table}','${title}')">Reset</button></div>
     <div id="mt_${table}">${renderMasterTable(table, headers, DB[table])}</div>`;
 }
 function renderMasterTable(table, headers, rows) {
-  if (!rows.length) return `<div class="empty">No ${table} records. Click + Add.</div>`;
+  if (!rows.length) return `<div class="empty">No ${table} records.</div>`;
   const th = headers.map(h => `<th>${h}</th>`).join('');
   const body = rows.map(r => `<tr>${headers.map(h => `<td>${getMasterVal(r,h)}</td>`).join('')}
     <td><button class="btn small" onclick="openMasterModal('${table}','${table}',${r.id})">Edit</button>
@@ -330,8 +537,8 @@ function getMasterVal(r, h) {
 }
 function filterMaster(table, title) {
   const q = document.getElementById('ms_'+table).value.toLowerCase();
-  const rows = DB[table].filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q)));
-  document.getElementById('mt_'+table).innerHTML = renderMasterTable(table, getMasterHeaders(table), rows);
+  document.getElementById('mt_'+table).innerHTML = renderMasterTable(table, getMasterHeaders(table),
+    DB[table].filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q))));
 }
 function getMasterHeaders(table) {
   const m = { transfers:['Order No','Employee','From Office','To Office','Date','Status'],
@@ -343,7 +550,7 @@ function getMasterHeaders(table) {
 }
 function openMasterModal(table, title, id) {
   const rec = id ? DB[table].find(x=>x.id==id) : {};
-  const empOpts = DB.employees.map(e=>`<option value="${e.id}" ${rec.empId==e.id?'selected':''}>${e.name}</option>`).join('');
+  const empOpts = DB.employees.map(e=>`<option value="${e.id}" ${rec.empId==e.id?'selected':''}>${e.name} (${e.beltNo||''})</option>`).join('');
   let form = '';
   if (table === 'transfers') form = `
     <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
@@ -397,83 +604,6 @@ function deleteMaster(table, id) {
   DB[table] = DB[table].filter(x=>x.id!=id); log('DELETE', table+' '+id);
   saveDB(); showPage('admin-'+table);
 }
-function importMasterCSV(table, title) {
-  importCSV((rows) => {
-    let added = 0;
-    rows.forEach(row => {
-      const empNameVal = row.Employee || row.employee;
-      const emp = DB.employees.find(e => e.name === empNameVal);
-      DB[table].push({
-        id: nextId(table),
-        orderNo: row['Order No'] || row.orderNo || '',
-        appNo: row['Application No'] || row.appNo || '',
-        empId: emp ? emp.id : null, employee: empNameVal || '',
-        fromOffice: row['From Office'] || row.fromOffice || '',
-        toOffice: row['To Office'] || row.toOffice || '',
-        date: row.Date || row.date || '',
-        retirementDate: row['Retirement Date'] || row.retirementDate || '',
-        from: row.From || row.from || '',
-        to: row.To || row.to || '',
-        reason: row.Reason || row.reason || '',
-        status: row.Status || row.status || 'Pending'
-      });
-      added++;
-    });
-    log('IMPORT CSV', title + ' (' + added + ')');
-    saveDB(); alert(added + ' records imported'); showPage('admin-'+table);
-  });
-}
-
-/* ================= DYNAMIC TABLE ================= */
-function dynamicTable(table, title, headers) {
-  const rows = DB[table] || [];
-  const searchId = 'search_' + table + '_' + title.replace(/\s+/g,'');
-  return `<div class="page-title"><span>${title} <span class="count-badge">${rows.length}</span></span>
-    <div class="actions">
-      <button class="btn excel" onclick="exportCSV('${table}','${title}')">⬇ Export CSV</button>
-    </div></div>
-    <div class="search-bar">
-      <input id="${searchId}" placeholder="Search in ${title}..." oninput="renderFiltered('${table}','${searchId}','${title}')">
-      <button class="btn" onclick="document.getElementById('${searchId}').value='';renderFiltered('${table}','${searchId}','${title}')">Reset</button>
-    </div>
-    <div id="tw_${table}_${title.replace(/\s+/g,'')}">${renderRows(table, headers, rows)}</div>`;
-}
-function renderRows(table, headers, rows, q) {
-  let filtered = rows;
-  if (q) { const s = q.toLowerCase(); filtered = rows.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(s))); }
-  if (!filtered.length) return `<div class="empty">No data. Add from Admin → ${table} Master.</div>`;
-  const th = headers.map(h => `<th>${h}</th>`).join('');
-  const body = filtered.map(r => '<tr>' + headers.map(h => `<td>${getRowVal(r,h)}</td>`).join('') + '</tr>').join('');
-  return `<table class="data"><tr>${th}</tr>${body}</table>`;
-}
-function getRowVal(r, h) {
-  const map = { 'Application No':r.appNo, 'Employee':r.employee||empName(r.empId),
-    'Type':r.type, 'From':r.from, 'To':r.to, 'Status':r.status, 'Purpose':r.purpose,
-    'Date':r.date, 'Subject':r.subject, 'Order No':r.orderNo, 'From Office':r.fromOffice,
-    'To Office':r.toOffice, 'Request No':r.reqNo, 'Item':r.item, 'Qty':r.qty,
-    'Name':r.name, 'Designation':r.designation, 'Phone':r.phone, 'Office':r.office,
-    'Year':r.year, 'Entries':r.entries, 'Training Name':r.name, 'Venue':r.venue,
-    'Coy':r.coyCode, 'Employee ID':r.empid, 'Reporting Officer':r.reporting,
-    'Retirement Date':r.retirementDate, 'Reason':r.reason };
-  return r[h] ?? map[h] ?? '-';
-}
-function empName(id) { const e = DB.employees.find(x=>x.id==id); return e ? e.name : '-'; }
-function renderFiltered(table, searchId, title) {
-  const q = document.getElementById(searchId).value;
-  const wrap = document.getElementById('tw_' + table + '_' + title.replace(/\s+/g,''));
-  const hm = { leaves:['Application No','Employee','Type','From','To','Status'],
-    nocs:['Application No','Employee','Purpose','Date','Status'],
-    transfers:['Order No','Employee','From Office','To Office','Date','Status'],
-    stores:['Request No','Employee','Item','Qty','Date','Status'],
-    trainings:['Training Name','Employee','From','To','Venue','Status'],
-    par:['Employee','Year','Reporting Officer','Status'],
-    employees:['Name','Designation','Coy','Employee ID'],
-    sevanivriti:['Order No','Employee','Retirement Date','Reason','Status'],
-    tyagpatra:['Application No','Employee','Date','Reason','Status'],
-    barkhast:['Order No','Employee','Date','Reason','Status'],
-    nilambir:['Order No','Employee','From','To','Reason','Status'] };
-  wrap.innerHTML = renderRows(table, hm[table] || [], DB[table] || [], q);
-}
 
 /* ================= SIMPLE / MISC ================= */
 function simpleStaticTable(title, headers) {
@@ -484,27 +614,33 @@ function simpleStaticTable(title, headers) {
 function dashboardHTML() {
   return `<div class="page-title">My Dashboard — OFFLINE</div>
     <div class="card-grid">
+      <div class="mini-card" onclick="showPage('admin-employees')"><h4>👥 Employees</h4><p>${DB.employees.length} employees</p></div>
       <div class="mini-card" onclick="showPage('leave')"><h4>🌴 Leave</h4><p>${DB.leaves.length} records</p></div>
-      <div class="mini-card" onclick="showPage('noc')"><h4>📄 NOC</h4><p>${DB.nocs.length} records</p></div>
       <div class="mini-card" onclick="showPage('transfer')"><h4>🔄 Transfer</h4><p>${DB.transfers.length} records</p></div>
       <div class="mini-card" onclick="showPage('sevanivriti')"><h4>🏁 Sevanivriti</h4><p>${DB.sevanivriti.length} records</p></div>
       <div class="mini-card" onclick="showPage('tyagpatra')"><h4>📜 TYAG Patra</h4><p>${DB.tyagpatra.length} records</p></div>
       <div class="mini-card" onclick="showPage('barkhast')"><h4>🚫 Barkhast</h4><p>${DB.barkhast.length} records</p></div>
       <div class="mini-card" onclick="showPage('nilambir')"><h4>⏸ Nilambir</h4><p>${DB.nilambir.length} records</p></div>
-      <div class="mini-card" onclick="showPage('admin-employees')"><h4>🛠 Employees</h4><p>${DB.employees.length} employees</p></div>
+      <div class="mini-card" onclick="showPage('admin-coy')"><h4>🏢 Coy Master</h4><p>${DB.coy.length} coys</p></div>
     </div>`;
 }
 function profileHTML() {
-  const e = DB.employees[0] || { name:'Mr. KALU RAM MEENA', designation:'Constable RAC', empid:'3301623', coyCode:'A' };
+  const e = DB.employees[0] || { name:'Mr. KALU RAM MEENA', beltNo:'CT/210', homeDistrict:'PRATAPGARH', deputationPlace:'F Coy' };
   return `<div class="page-title">My Profile</div>
     <table class="data"><tr><th>Field</th><th>Details</th></tr>
-    <tr><td>Name</td><td>${e.name}</td></tr><tr><td>Employee ID</td><td>${e.empid||'3301623'}</td></tr>
-    <tr><td>Designation</td><td>${e.designation||'-'}</td></tr><tr><td>Coy</td><td>${e.coyCode||'-'}</td></tr>
+    <tr><td>Name</td><td>${e.name}</td></tr>
+    <tr><td>Father Name</td><td>${e.fatherName||'-'}</td></tr>
+    <tr><td>Belt No</td><td>${e.beltNo||'-'}</td></tr>
+    <tr><td>Caste</td><td>${e.caste||'-'}</td></tr>
+    <tr><td>Category</td><td>${e.category||'-'}</td></tr>
+    <tr><td>Home District</td><td>${e.homeDistrict||'-'}</td></tr>
+    <tr><td>Deputation Place</td><td>${e.deputationPlace||'-'}</td></tr>
+    <tr><td>Mobile</td><td>${e.mobile||'-'}</td></tr>
     <tr><td>Posted Office</td><td>Office Of Commandant, Maharana Pratap BN RAC Pratapgarh</td></tr></table>`;
 }
 function empOptions() {
   if (!DB.employees.length) return '<option value="">-- Add employee first --</option>';
-  return DB.employees.map(e => `<option value="${e.id}">${e.name} (${e.designation||''})</option>`).join('');
+  return DB.employees.map(e => `<option value="${e.id}">${e.name} (${e.beltNo||''})</option>`).join('');
 }
 function leaveApplyHTML() { return `<div class="page-title">Leave Application</div>
   <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
@@ -577,101 +713,9 @@ function calcPension() {
   document.getElementById('pensionResult').textContent = 'Estimated Pension: ₹ ' + Math.min(b*0.5,(b*y/2)/33).toFixed(2);
 }
 
-/* ================= EMPLOYEE MASTER ================= */
-function employeesHTML() {
-  return `<div class="page-title"><span>👥 Employee Master <span class="count-badge">${DB.employees.length}</span></span>
-    <div class="actions">
-      <button class="btn" onclick="openEmployeeModal()">+ Add Employee</button>
-      <button class="btn excel" onclick="importEmployeesCSV()">⬆ Import CSV</button>
-      <button class="btn excel" onclick="exportCSV('employees','Employee Master')">⬇ Export CSV</button>
-    </div></div>
-    <div class="search-bar">
-      <input id="empSearch" placeholder="Search employee..." oninput="filterEmpTable()">
-      <button class="btn" onclick="document.getElementById('empSearch').value='';filterEmpTable()">Reset</button>
-    </div>
-    <div id="empTableWrap">${renderEmpTable(DB.employees)}</div>`;
-}
-function renderEmpTable(rows) {
-  if (!rows.length) return '<div class="empty">No employees. Click + Add Employee or Import CSV.</div>';
-  return `<table class="data"><tr><th>ID</th><th>Name</th><th>Designation</th><th>Coy</th><th>Deputation</th><th>Attachments</th><th>Action</th></tr>
-  ${rows.map(e => `<tr><td>${e.id}</td><td>${e.name}</td><td>${e.designation||'-'}</td><td>${e.coyCode||'-'}</td>
-    <td>${e.deputationId ? (DB.deputations.find(d=>d.id==e.deputationId)?.place||'Yes') : 'No'}</td>
-    <td>${DB.attachments.filter(a=>a.empId==e.id).length}</td>
-    <td><button class="btn small" onclick="openEmployeeModal(${e.id})">Edit</button>
-    <button class="btn small danger" onclick="deleteEmployee(${e.id})">Delete</button>
-    <button class="btn small dark" onclick="openCoyChange(${e.id})">Coy Change</button>
-    <button class="btn small dark" onclick="openDeputation(${e.id})">Deputation</button>
-    <button class="btn small dark" onclick="openAttachment(${e.id})">Attach</button></td></tr>`).join('')}</table>`;
-}
-function filterEmpTable() {
-  const q = document.getElementById('empSearch').value.toLowerCase();
-  document.getElementById('empTableWrap').innerHTML = renderEmpTable(DB.employees.filter(e => Object.values(e).some(v => String(v).toLowerCase().includes(q))));
-}
-function openEmployeeModal(id) {
-  const e = id ? DB.employees.find(x=>x.id==id) : {};
-  document.getElementById('modalTitle').textContent = id ? 'Edit Employee' : 'Add Employee';
-  document.getElementById('modalBody').innerHTML = `
-    <div class="form-row"><label>Name</label><input id="f_name" value="${e.name||''}"></div>
-    <div class="form-row"><label>Designation</label><select id="f_designation">${DB.designations.map(d=>`<option ${e.designation===d.name?'selected':''}>${d.name}</option>`).join('')}</select></div>
-    <div class="form-row"><label>Coy</label><select id="f_coy">${DB.coy.map(c=>`<option value="${c.code}" ${e.coyCode===c.code?'selected':''}>${c.name}</option>`).join('')}</select></div>
-    <div class="form-row"><label>Employee ID</label><input id="f_empid" value="${e.empid||''}"></div>`;
-  document.getElementById('modalSaveBtn').onclick = () => {
-    const data = { name: document.getElementById('f_name').value.trim(),
-      designation: document.getElementById('f_designation').value,
-      coyCode: document.getElementById('f_coy').value,
-      empid: document.getElementById('f_empid').value.trim() };
-    if (!data.name) return alert('Name required');
-    if (id) { Object.assign(e, data); log('UPDATE','Employee '+e.name); }
-    else { DB.employees.push({ id: nextId('employees'), ...data, deputationId: null }); log('ADD','Employee '+data.name); }
-    saveDB(); closeModal(); showPage('admin-employees');
-  };
-  openModal();
-}
-function deleteEmployee(id) {
-  if (!confirm('Delete this employee?')) return;
-  const e = DB.employees.find(x=>x.id==id);
-  DB.employees = DB.employees.filter(x=>x.id!=id);
-  DB.attachments = DB.attachments.filter(a=>a.empId!=id);
-  log('DELETE','Employee '+(e?e.name:id)); saveDB(); showPage('admin-employees');
-}
-function openCoyChange(id) {
-  const e = DB.employees.find(x=>x.id==id);
-  document.getElementById('modalTitle').textContent = 'Coy Change — ' + e.name;
-  document.getElementById('modalBody').innerHTML = `
-    <div class="form-row"><label>Current Coy</label><input value="${e.coyCode}" disabled></div>
-    <div class="form-row"><label>New Coy</label><select id="f_newcoy">${DB.coy.map(c=>`<option value="${c.code}">${c.name}</option>`).join('')}</select></div>
-    <div class="form-row"><label>Effective Date</label><input type="date" id="f_eff"></div>`;
-  document.getElementById('modalSaveBtn').onclick = () => {
-    e.coyCode = document.getElementById('f_newcoy').value;
-    e.coyChangedOn = document.getElementById('f_eff').value;
-    log('COY CHANGE', e.name + ' → ' + e.coyCode);
-    saveDB(); closeModal(); showPage('admin-employees');
-  };
-  openModal();
-}
-function openDeputation(empId) {
-  const e = DB.employees.find(x=>x.id==empId);
-  document.getElementById('modalTitle').textContent = 'Deputation — ' + e.name;
-  document.getElementById('modalBody').innerHTML = `
-    <div class="form-row"><label>Deputation Place</label><input id="f_place"></div>
-    <div class="form-row"><label>From</label><input type="date" id="f_from"></div>
-    <div class="form-row"><label>To</label><input type="date" id="f_to"></div>
-    <div class="form-row"><label>Order No</label><input id="f_order"></div>`;
-  document.getElementById('modalSaveBtn').onclick = () => {
-    const place = document.getElementById('f_place').value.trim();
-    if (!place) return alert('Place required');
-    const d = { id: nextId('deputations'), empId, place,
-      from: document.getElementById('f_from').value, to: document.getElementById('f_to').value,
-      orderNo: document.getElementById('f_order').value };
-    DB.deputations.push(d); e.deputationId = d.id;
-    log('DEPUTATION', e.name + ' → ' + place);
-    saveDB(); closeModal(); showPage('admin-employees');
-  };
-  openModal();
-}
+/* ================= COY / DEPUTATION / ATTACHMENT ================= */
 function deputationHTML() {
-  return `<div class="page-title"><span>✈ Deputation Master <span class="count-badge">${DB.deputations.length}</span></span>
-    <div class="actions"><button class="btn excel" onclick="exportCSV('deputations','Deputation Master')">⬇ Export CSV</button></div></div>
+  return `<div class="page-title"><span>✈ Deputation Master <span class="count-badge">${DB.deputations.length}</span></span></div>
     <table class="data"><tr><th>ID</th><th>Employee</th><th>Place</th><th>From</th><th>To</th><th>Order No</th><th>Action</th></tr>
     ${DB.deputations.length ? DB.deputations.map(d => { const e = DB.employees.find(x=>x.id==d.empId);
       return `<tr><td>${d.id}</td><td>${e?e.name:'-'}</td><td>${d.place}</td><td>${d.from}</td><td>${d.to}</td><td>${d.orderNo}</td>
@@ -682,27 +726,6 @@ function deleteDeputation(id) {
   DB.deputations = DB.deputations.filter(d=>d.id!=id);
   DB.employees.forEach(e=>{ if(e.deputationId==id) e.deputationId=null; });
   log('DELETE','Deputation '+id); saveDB(); showPage('admin-deputation');
-}
-function openAttachment(empId) {
-  const e = DB.employees.find(x=>x.id==empId);
-  document.getElementById('modalTitle').textContent = 'Attachment — ' + e.name;
-  document.getElementById('modalBody').innerHTML = `
-    <div class="form-row"><label>Title</label><input id="f_title"></div>
-    <div class="form-row"><label>File</label><input type="file" id="f_file"></div>`;
-  document.getElementById('modalSaveBtn').onclick = () => {
-    const title = document.getElementById('f_title').value.trim();
-    const file = document.getElementById('f_file').files[0];
-    if (!title || !file) return alert('Title and file required');
-    const reader = new FileReader();
-    reader.onload = () => {
-      DB.attachments.push({ id: nextId('attachments'), empId, title, fileName: file.name,
-        size: file.size, data: reader.result, uploadedOn: new Date().toLocaleString() });
-      log('ATTACH', e.name + ' → ' + file.name);
-      saveDB(); closeModal(); showPage('admin-employees');
-    };
-    reader.readAsDataURL(file);
-  };
-  openModal();
 }
 function attachmentsHTML() {
   return `<div class="page-title"><span>📎 Attachments <span class="count-badge">${DB.attachments.length}</span></span></div>
@@ -724,8 +747,7 @@ function deleteAttachment(id) {
 }
 function coyHTML() {
   return `<div class="page-title"><span>🏢 Coy Master <span class="count-badge">${DB.coy.length}</span></span>
-    <div class="actions"><button class="btn" onclick="openCoyModal()">+ Add Coy</button>
-    <button class="btn excel" onclick="exportCSV('coy','Coy Master')">⬇ Export CSV</button></div></div>
+    <div class="actions"><button class="btn" onclick="openCoyModal()">+ Add Coy</button></div></div>
     <table class="data"><tr><th>ID</th><th>Code</th><th>Name</th><th>Location</th><th>Action</th></tr>
     ${DB.coy.map(c => `<tr><td>${c.id}</td><td>${c.code}</td><td>${c.name}</td><td>${c.location}</td>
       <td><button class="btn small" onclick="openCoyModal(${c.id})">Edit</button>
@@ -758,8 +780,7 @@ function genericMaster(title, table, headers, fields) {
     <td><button class="btn small" onclick="openGenericModal('${table}','${title}',${r.id})">Edit</button>
     <button class="btn small danger" onclick="deleteGeneric('${table}',${r.id})">Delete</button></td></tr>`).join('');
   return `<div class="page-title"><span>${title} Master <span class="count-badge">${DB[table].length}</span></span>
-    <div class="actions"><button class="btn" onclick="openGenericModal('${table}','${title}')">+ Add ${title}</button>
-    <button class="btn excel" onclick="exportCSV('${table}','${title} Master')">⬇ Export CSV</button></div></div>
+    <div class="actions"><button class="btn" onclick="openGenericModal('${table}','${title}')">+ Add ${title}</button></div></div>
     <table class="data"><tr><th>ID</th>${headers.map(h=>`<th>${h}</th>`).join('')}<th>Action</th></tr>
     ${rows || `<tr><td colspan="${headers.length+2}" class="empty">No records.</td></tr>`}</table>`;
 }
@@ -790,25 +811,7 @@ function logsHTML() {
     ${DB.logs.length ? DB.logs.slice().reverse().map(l=>`<tr><td>${l.id}</td><td>${l.date}</td><td>${l.user}</td><td>${l.action}</td><td>${l.detail}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No logs.</td></tr>'}</table>`;
 }
 
-/* ================= EMPLOYEE CSV IMPORT ================= */
-function importEmployeesCSV() {
-  importCSV((rows) => {
-    let added = 0;
-    rows.forEach(row => {
-      const name = row.Name || row.name || row.NAME;
-      if (!name) return;
-      DB.employees.push({ id: nextId('employees'), name: String(name).trim(),
-        designation: row.Designation || row.designation || 'Constable',
-        coyCode: row.Coy || row.coy || 'A',
-        empid: row['Employee ID'] || row.empid || '', deputationId: null });
-      added++;
-    });
-    log('IMPORT CSV', added + ' employees'); saveDB();
-    alert(added + ' employees imported'); showPage('admin-employees');
-  });
-}
-
-/* ================= BACKUP / RESTORE (offline file) ================= */
+/* ================= BACKUP / RESTORE ================= */
 function backupData() {
   const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -824,7 +827,7 @@ function restoreData() {
     reader.onload = (e) => {
       try {
         const data = JSON.parse(e.target.result);
-        if (!data.employees) return alert('Invalid backup file');
+        if (!data.employees) return alert('Invalid backup');
         if (!confirm('Restore will replace current data. Continue?')) return;
         DB = data; saveDB(); alert('Data restored'); showPage('dashboard');
       } catch (err) { alert('Invalid JSON: ' + err.message); }
