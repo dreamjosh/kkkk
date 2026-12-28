@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>RajKaj Offline - HRMS Software v5</title>
+<title>Maharana Pratap BN - HRMS Software v5</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Arial, Helvetica, sans-serif; background: #9DC8D8; color: #222; }
@@ -77,15 +77,15 @@
 
 <header class="header">
   <div class="header-left">
-    <div class="logo-box">RajKaj</div>
-    <div class="logo-box">AKAM</div>
-    <div class="dept-label">Office Of Commandant, Maharana Pratap BN RAC Pratapgarh</div>
+    <div class="logo-box">Maharana Pratap BN</div>
+    <div class="logo-box">HRMS</div>
+    <div class="dept-label">Office Of Commandant, Maharana Pratap BN</div>
   </div>
   <div class="header-right">
     <div class="hbtn" onclick="showPage('dashboard')">🏠 Home</div>
     <div class="hbtn" onclick="backupData()">💾 Backup</div>
     <div class="hbtn" onclick="restoreData()">📂 Restore</div>
-    <div class="welcome">Mr. KALU RAM MEENA<small>AP: Constable RAC — OFFLINE</small></div>
+    <div class="welcome">Mr. KALU RAM MEENA<small>AP: Constable — OFFLINE</small></div>
   </div>
 </header>
 
@@ -167,7 +167,7 @@
 </div>
 
 <script>
-const DB_KEY = 'rajkaj_offline_v5';
+const DB_KEY = 'maharana_pratap_bn_v5';
 let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
   employees: [], deputations: [], attachments: [],
   leaves: [], nocs: [], transfers: [], stores: [], trainings: [], par: [],
@@ -182,11 +182,10 @@ let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
     { id: 7, code: 'HQ', name: 'HQ Pratapgarh', location: 'Pratapgarh' }
   ],
   departments: [
-    { id: 1, code: 'RAC', name: 'Rajasthan Armed Constabulary' },
-    { id: 2, code: 'POL', name: 'Rajasthan Police' }
+    { id: 1, code: 'MPBN', name: 'Maharana Pratap BN' }
   ],
   offices: [
-    { id: 1, code: 'OFF1', name: 'Office of Commandant, MP BN RAC Pratapgarh', district: 'Pratapgarh' }
+    { id: 1, code: 'OFF1', name: 'Office of Commandant, Maharana Pratap BN', district: 'Pratapgarh' }
   ],
   designations: [
     { id: 1, code: 'CON', name: 'Constable', level: 'L-4' },
@@ -194,7 +193,7 @@ let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
     { id: 3, code: 'ASI', name: 'ASI', level: 'L-6' }
   ],
   logs: [],
-  seq: { employees:1, coy:8, deputations:1, attachments:1, departments:3, offices:2, designations:4, logs:1,
+  seq: { employees:1, coy:8, deputations:1, attachments:1, departments:2, offices:2, designations:4, logs:1,
          leaves:1, nocs:1, transfers:1, stores:1, trainings:1, par:1,
          sevanivriti:1, tyagpatra:1, barkhast:1, nilambir:1 }
 };
@@ -251,7 +250,7 @@ function showPage(key) {
   document.getElementById('contentArea').innerHTML = p.html;
 }
 
-/* ================= EMPLOYEE MASTER (naya column format) ================= */
+/* ================= EMPLOYEE MASTER ================= */
 const EMP_COLS = ['Sr','Name','FatherName','BeltNo','Caste','Category','HomeDistrict','DeputationPlace','Mobile'];
 const EMP_HEADERS = ['Sr','Name','Father Name','Belt No','Caste','Category','Home District','Deputation Place','Mobile'];
 
@@ -389,7 +388,7 @@ function openAttachment(empId) {
   openModal();
 }
 
-/* ================= CSV EXPORT/IMPORT (Employee) ================= */
+/* ================= CSV EXPORT/IMPORT ================= */
 function exportEmployeesCSV() {
   const rows = DB.employees;
   if (!rows.length) return alert('No data');
@@ -440,7 +439,7 @@ function importEmployeesCSV() {
   input.click();
 }
 
-/* ================= DYNAMIC TABLE (baaki pages) ================= */
+/* ================= DYNAMIC TABLE ================= */
 function dynamicTable(table, title, headers) {
   const rows = DB[table] || [];
   const searchId = 'search_' + table + '_' + title.replace(/\s+/g,'');
@@ -636,7 +635,7 @@ function profileHTML() {
     <tr><td>Home District</td><td>${e.homeDistrict||'-'}</td></tr>
     <tr><td>Deputation Place</td><td>${e.deputationPlace||'-'}</td></tr>
     <tr><td>Mobile</td><td>${e.mobile||'-'}</td></tr>
-    <tr><td>Posted Office</td><td>Office Of Commandant, Maharana Pratap BN RAC Pratapgarh</td></tr></table>`;
+    <tr><td>Posted Office</td><td>Office Of Commandant, Maharana Pratap BN</td></tr></table>`;
 }
 function empOptions() {
   if (!DB.employees.length) return '<option value="">-- Add employee first --</option>';
@@ -713,7 +712,7 @@ function calcPension() {
   document.getElementById('pensionResult').textContent = 'Estimated Pension: ₹ ' + Math.min(b*0.5,(b*y/2)/33).toFixed(2);
 }
 
-/* ================= COY / DEPUTATION / ATTACHMENT ================= */
+/* ================= DEPUTATION / ATTACHMENT ================= */
 function deputationHTML() {
   return `<div class="page-title"><span>✈ Deputation Master <span class="count-badge">${DB.deputations.length}</span></span></div>
     <table class="data"><tr><th>ID</th><th>Employee</th><th>Place</th><th>From</th><th>To</th><th>Order No</th><th>Action</th></tr>
@@ -815,7 +814,7 @@ function logsHTML() {
 function backupData() {
   const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'rajkaj_backup_' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+  a.download = 'maharana_pratap_bn_backup_' + new Date().toISOString().slice(0,10) + '.json'; a.click();
   log('BACKUP', 'Full data backup');
 }
 function restoreData() {
