@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<title>Maharana Pratap BN - Software v5</title>
+<title>Maharana Pratap BN - HRMS Software v5</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Arial, Helvetica, sans-serif; background: #9DC8D8; color: #222; }
@@ -35,7 +35,7 @@
   .tabbar { display: flex; background: #34495e; border-radius: 3px 3px 0 0; }
   .tab { padding: 8px 16px; color: #fff; font-size: 13px; cursor: pointer; }
   .tab.active { background: #55bab2; font-weight: bold; }
-  .content { background: #fff; border: 1px solid #79A9C1; border-top: none; padding: 14px; min-height: 540px; }
+  .content { background: #fff; border: 1px solid #79A9C1; border-top: none; padding: 14px; min-height: 540px; overflow-x: auto; }
   .page-title { font-size: 16px; font-weight: bold; color: #34495e; border-bottom: 2px solid #55bab2; padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
   .page-title .actions { display: flex; gap: 6px; flex-wrap: wrap; }
   table.data { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -56,7 +56,7 @@
   .form-row input, .form-row select, .form-row textarea { padding: 6px 8px; border: 1px solid #79A9C1; border-radius: 3px; font-size: 12px; min-width: 220px; }
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
   .modal-bg.show { display: flex; }
-  .modal { background: #fff; border-radius: 6px; width: 560px; max-width: 95%; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .modal { background: #fff; border-radius: 6px; width: 600px; max-width: 95%; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
   .modal-header { background: #34495e; color: #fff; padding: 10px 14px; font-weight: bold; display: flex; justify-content: space-between; }
   .modal-header span { cursor: pointer; }
   .modal-body { padding: 14px; }
@@ -210,34 +210,34 @@ function showPage(key) {
   if (event && event.target) event.target.classList.add('active');
   const pages = {
     dashboard: { title: 'My Dashboard', html: dashboardHTML() },
-    leave: { title: 'Leave', html: dynamicTable('leaves','Leave',['Application No','Employee','Type','From','To','Status']) },
-    noc: { title: 'NOC', html: dynamicTable('nocs','NOC',['Application No','Employee','Purpose','Date','Status']) },
-    transfer: { title: 'Transfer', html: dynamicTable('transfers','Transfer',['Order No','Employee','From Office','To Office','Date','Status']) },
-    sevanivriti: { title: 'Sevanivriti', html: dynamicTable('sevanivriti','Sevanivriti',['Order No','Employee','Retirement Date','Reason','Status']) },
-    tyagpatra: { title: 'TYAG Patra', html: dynamicTable('tyagpatra','TYAG Patra',['Application No','Employee','Date','Reason','Status']) },
-    barkhast: { title: 'Barkhast', html: dynamicTable('barkhast','Barkhast',['Order No','Employee','Date','Reason','Status']) },
-    nilambir: { title: 'Nilambir', html: dynamicTable('nilambir','Nilambir',['Order No','Employee','From','To','Reason','Status']) },
-    store: { title: 'Store', html: dynamicTable('stores','Store',['Request No','Employee','Item','Qty','Date','Status']) },
-    training: { title: 'Training', html: dynamicTable('trainings','Training',['Training Name','Employee','From','To','Venue','Status']) },
+    leave: { title: 'Leave', html: dynamicTable('leaves','Leave',['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','स्थिति']) },
+    noc: { title: 'NOC', html: dynamicTable('nocs','NOC',['आवेदन संख्या','कर्मचारी','उद्देश्य','दिनांक','स्थिति']) },
+    transfer: { title: 'Transfer', html: dynamicTable('transfers','Transfer',['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति']) },
+    sevanivriti: { title: 'Sevanivriti', html: dynamicTable('sevanivriti','Sevanivriti',['आदेश संख्या','कर्मचारी','सेवानिवृत्ति दिनांक','कारण','स्थिति']) },
+    tyagpatra: { title: 'TYAG Patra', html: dynamicTable('tyagpatra','TYAG Patra',['आवेदन संख्या','कर्मचारी','दिनांक','कारण','स्थिति']) },
+    barkhast: { title: 'Barkhast', html: dynamicTable('barkhast','Barkhast',['आदेश संख्या','कर्मचारी','दिनांक','कारण','स्थिति']) },
+    nilambir: { title: 'Nilambir', html: dynamicTable('nilambir','Nilambir',['आदेश संख्या','कर्मचारी','से','तक','कारण','स्थिति']) },
+    store: { title: 'Store', html: dynamicTable('stores','Store',['अनुरोध संख्या','कर्मचारी','वस्तु','मात्रा','दिनांक','स्थिति']) },
+    training: { title: 'Training', html: dynamicTable('trainings','Training',['प्रशिक्षण नाम','कर्मचारी','से','तक','स्थान','स्थिति']) },
     'emp-profile': { title: 'My Profile', html: profileHTML() },
-    'emp-service': { title: 'Service Book', html: dynamicTable('employees','Service Book',['Name','Designation','Coy','Employee ID']) },
-    'emp-salary': { title: 'Salary Details', html: dynamicTable('employees','Salary Details',['Name','Designation','Coy','Employee ID']) },
+    'emp-service': { title: 'Service Book', html: dynamicTable('employees','Service Book',['क्र.सं.','नाम','पिता का नाम','पद / बैज नं.','जाति','वर्ग','गृह जिला','तैनाती स्थान','मो.नं.']) },
+    'emp-salary': { title: 'Salary Details', html: dynamicTable('employees','Salary Details',['क्र.सं.','नाम','पिता का नाम','पद / बैज नं.','जाति','वर्ग','गृह जिला','तैनाती स्थान','मो.नं.']) },
     'emp-leave': { title: 'Leave Account', html: leaveAccountHTML() },
-    'emp-par': { title: 'PAR / APAR', html: dynamicTable('par','PAR / APAR',['Employee','Year','Reporting Officer','Status']) },
+    'emp-par': { title: 'PAR / APAR', html: dynamicTable('par','PAR / APAR',['कर्मचारी','वर्ष','रिपोर्टिंग अधिकारी','स्थिति']) },
     'app-leave': { title: 'Leave Application', html: leaveApplyHTML() },
     'app-noc': { title: 'NOC Application', html: nocApplyHTML() },
     'app-transfer': { title: 'Transfer Application', html: transferApplyHTML() },
     'app-store': { title: 'Store Application', html: storeApplyHTML() },
-    'util-holiday': { title: 'Holiday List', html: simpleStaticTable('Holiday List 2027',['Date','Day','Holiday']) },
+    'util-holiday': { title: 'Holiday List', html: simpleStaticTable('Holiday List 2027',['दिनांक','दिन','अवकाश']) },
     'util-pension': { title: 'Pension Calculator', html: pensionHTML() },
-    'util-ipr': { title: 'IPR', html: simpleStaticTable('IPR',['Year','Status','Submitted On']) },
+    'util-ipr': { title: 'IPR', html: simpleStaticTable('IPR',['वर्ष','स्थिति','जमा दिनांक']) },
     'admin-employees': { title: 'Employee Master', html: employeesHTML() },
     'admin-coy': { title: 'Coy Master', html: coyHTML() },
-    'admin-transfer': { title: 'Transfer Master', html: masterCRUD('transfers','Transfer',['Order No','Employee','From Office','To Office','Date','Status']) },
-    'admin-sevanivriti': { title: 'Sevanivriti Master', html: masterCRUD('sevanivriti','Sevanivriti',['Order No','Employee','Retirement Date','Reason','Status']) },
-    'admin-tyagpatra': { title: 'TYAG Patra Master', html: masterCRUD('tyagpatra','TYAG Patra',['Application No','Employee','Date','Reason','Status']) },
-    'admin-barkhast': { title: 'Barkhast Master', html: masterCRUD('barkhast','Barkhast',['Order No','Employee','Date','Reason','Status']) },
-    'admin-nilambir': { title: 'Nilambir Master', html: masterCRUD('nilambir','Nilambir',['Order No','Employee','From','To','Reason','Status']) },
+    'admin-transfer': { title: 'Transfer Master', html: masterCRUD('transfers','Transfer',['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति']) },
+    'admin-sevanivriti': { title: 'Sevanivriti Master', html: masterCRUD('sevanivriti','Sevanivriti',['आदेश संख्या','कर्मचारी','सेवानिवृत्ति दिनांक','कारण','स्थिति']) },
+    'admin-tyagpatra': { title: 'TYAG Patra Master', html: masterCRUD('tyagpatra','TYAG Patra',['आवेदन संख्या','कर्मचारी','दिनांक','कारण','स्थिति']) },
+    'admin-barkhast': { title: 'Barkhast Master', html: masterCRUD('barkhast','Barkhast',['आदेश संख्या','कर्मचारी','दिनांक','कारण','स्थिति']) },
+    'admin-nilambir': { title: 'Nilambir Master', html: masterCRUD('nilambir','Nilambir',['आदेश संख्या','कर्मचारी','से','तक','कारण','स्थिति']) },
     'admin-deputation': { title: 'Deputation Master', html: deputationHTML() },
     'admin-attachments': { title: 'Attachments', html: attachmentsHTML() },
     'admin-dept': { title: 'Department Master', html: deptHTML() },
@@ -250,9 +250,9 @@ function showPage(key) {
   document.getElementById('contentArea').innerHTML = p.html;
 }
 
-/* ================= EMPLOYEE MASTER ================= */
-const EMP_COLS = ['Sr','Name','FatherName','BeltNo','Caste','Category','HomeDistrict','DeputationPlace','Mobile'];
-const EMP_HEADERS = ['Sr','Name','Father Name','Belt No','Caste','Category','Home District','Deputation Place','Mobile'];
+/* ================= EMPLOYEE MASTER (IMAGE FORMAT) ================= */
+const EMP_HEADERS = ['क्र.सं.','नाम अधिकारी/कर्मचारी','पिता का नाम','पद / बैज नं.','जाति','वर्ग','गृह जिला','तैनाती स्थान / कम्पनी','मो.नं.'];
+const EMP_COLS = ['sr','name','fatherName','beltNo','caste','category','homeDistrict','deputationPlace','mobile'];
 
 function employeesHTML() {
   return `<div class="page-title"><span>👥 Employee Master <span class="count-badge">${DB.employees.length}</span></span>
@@ -262,10 +262,10 @@ function employeesHTML() {
       <button class="btn excel" onclick="exportEmployeesCSV()">⬇ Export CSV</button>
     </div></div>
     <div class="search-bar">
-      <input id="empSearch" placeholder="Search name, belt no, caste, district, coy..." oninput="filterEmpTable()">
+      <input id="empSearch" placeholder="नाम, बैज नं., जाति, जिला, कम्पनी खोजें..." oninput="filterEmpTable()">
       <button class="btn" onclick="document.getElementById('empSearch').value='';filterEmpTable()">Reset</button>
     </div>
-    <div id="empTableWrap">${renderEmpTable(DB.employees)}</div>`;
+    <div id="empTableWrap" style="overflow-x:auto;">${renderEmpTable(DB.employees)}</div>`;
 }
 function renderEmpTable(rows) {
   if (!rows.length) return '<div class="empty">No employees. Click + Add Employee or Import CSV.</div>';
@@ -274,7 +274,7 @@ function renderEmpTable(rows) {
     <td>${e.sr||e.id}</td><td>${e.name||''}</td><td>${e.fatherName||''}</td><td>${e.beltNo||''}</td>
     <td>${e.caste||''}</td><td>${e.category||''}</td><td>${e.homeDistrict||''}</td>
     <td>${e.deputationPlace||''}</td><td>${e.mobile||''}</td>
-    <td>
+    <td style="white-space:nowrap;">
       <button class="btn small" onclick="openEmployeeModal(${e.id})">Edit</button>
       <button class="btn small danger" onclick="deleteEmployee(${e.id})">Delete</button>
       <button class="btn small dark" onclick="openCoyChange(${e.id})">Coy Change</button>
@@ -291,24 +291,26 @@ function openEmployeeModal(id) {
   const e = id ? DB.employees.find(x=>x.id==id) : {};
   document.getElementById('modalTitle').textContent = id ? 'Edit Employee' : 'Add Employee';
   document.getElementById('modalBody').innerHTML = `
-    <div class="form-row"><label>Sr</label><input id="f_sr" value="${e.sr||''}"></div>
-    <div class="form-row"><label>Name</label><input id="f_name" value="${e.name||''}"></div>
-    <div class="form-row"><label>Father Name</label><input id="f_fatherName" value="${e.fatherName||''}"></div>
-    <div class="form-row"><label>Belt No</label><input id="f_beltNo" value="${e.beltNo||''}"></div>
-    <div class="form-row"><label>Caste</label><input id="f_caste" value="${e.caste||''}"></div>
-    <div class="form-row"><label>Category</label><select id="f_category">
+    <div class="form-row"><label>क्र.सं. (Sr)</label><input id="f_sr" value="${e.sr||''}" placeholder="जैसे: 1"></div>
+    <div class="form-row"><label>नाम अधिकारी/कर्मचारी *</label><input id="f_name" value="${e.name||''}" placeholder="जैसे: MAMTA"></div>
+    <div class="form-row"><label>पिता का नाम</label><input id="f_fatherName" value="${e.fatherName||''}" placeholder="जैसे: MADAN BARODIYA"></div>
+    <div class="form-row"><label>पद / बैज नं.</label><input id="f_beltNo" value="${e.beltNo||''}" placeholder="जैसे: CT/161"></div>
+    <div class="form-row"><label>जाति (Caste)</label><input id="f_caste" value="${e.caste||''}" placeholder="जैसे: MEENA / RAIGAR"></div>
+    <div class="form-row"><label>वर्ग (Category)</label><select id="f_category">
       <option ${e.category==='ST'?'selected':''}>ST</option>
       <option ${e.category==='SC'?'selected':''}>SC</option>
       <option ${e.category==='OBC'?'selected':''}>OBC</option>
       <option ${e.category==='GEN'?'selected':''}>GEN</option>
       <option ${e.category==='MBC'?'selected':''}>MBC</option>
+      <option ${e.category==='-'?'selected':''}>-</option>
       <option ${!e.category?'selected':''}></option>
     </select></div>
-    <div class="form-row"><label>Home District</label><input id="f_homeDistrict" value="${e.homeDistrict||''}"></div>
-    <div class="form-row"><label>Deputation Place</label><input id="f_deputationPlace" value="${e.deputationPlace||''}"></div>
-    <div class="form-row"><label>Mobile</label><input id="f_mobile" value="${e.mobile||''}"></div>`;
+    <div class="form-row"><label>गृह जिला</label><input id="f_homeDistrict" value="${e.homeDistrict||''}" placeholder="जैसे: DAUSA"></div>
+    <div class="form-row"><label>तैनाती स्थान / कम्पनी</label><input id="f_deputationPlace" value="${e.deputationPlace||''}" placeholder="जैसे: F Coy / HQ PRATAPGARH"></div>
+    <div class="form-row"><label>मो.नं.</label><input id="f_mobile" value="${e.mobile||''}" placeholder="जैसे: 6375286473"></div>`;
   document.getElementById('modalSaveBtn').onclick = () => {
-    const data = { sr: document.getElementById('f_sr').value.trim(),
+    const data = {
+      sr: document.getElementById('f_sr').value.trim(),
       name: document.getElementById('f_name').value.trim(),
       fatherName: document.getElementById('f_fatherName').value.trim(),
       beltNo: document.getElementById('f_beltNo').value.trim(),
@@ -316,8 +318,9 @@ function openEmployeeModal(id) {
       category: document.getElementById('f_category').value,
       homeDistrict: document.getElementById('f_homeDistrict').value.trim(),
       deputationPlace: document.getElementById('f_deputationPlace').value.trim(),
-      mobile: document.getElementById('f_mobile').value.trim() };
-    if (!data.name) return alert('Name required');
+      mobile: document.getElementById('f_mobile').value.trim()
+    };
+    if (!data.name) return alert('नाम अधिकारी/कर्मचारी आवश्यक है');
     if (id) { Object.assign(e, data); log('UPDATE','Employee '+e.name); }
     else { DB.employees.push({ id: nextId('employees'), ...data, deputationId: null }); log('ADD','Employee '+data.name); }
     saveDB(); closeModal(); showPage('admin-employees');
@@ -335,9 +338,9 @@ function openCoyChange(id) {
   const e = DB.employees.find(x=>x.id==id);
   document.getElementById('modalTitle').textContent = 'Coy Change — ' + e.name;
   document.getElementById('modalBody').innerHTML = `
-    <div class="form-row"><label>Current Place</label><input value="${e.deputationPlace||''}" disabled></div>
-    <div class="form-row"><label>New Place</label><select id="f_newcoy">${DB.coy.map(c=>`<option value="${c.name}">${c.name}</option>`).join('')}</select></div>
-    <div class="form-row"><label>Effective Date</label><input type="date" id="f_eff"></div>`;
+    <div class="form-row"><label>वर्तमान स्थान</label><input value="${e.deputationPlace||''}" disabled></div>
+    <div class="form-row"><label>नया स्थान</label><select id="f_newcoy">${DB.coy.map(c=>`<option value="${c.name}">${c.name}</option>`).join('')}</select></div>
+    <div class="form-row"><label>प्रभावी दिनांक</label><input type="date" id="f_eff"></div>`;
   document.getElementById('modalSaveBtn').onclick = () => {
     e.deputationPlace = document.getElementById('f_newcoy').value;
     e.coyChangedOn = document.getElementById('f_eff').value;
@@ -350,10 +353,10 @@ function openDeputation(empId) {
   const e = DB.employees.find(x=>x.id==empId);
   document.getElementById('modalTitle').textContent = 'Deputation — ' + e.name;
   document.getElementById('modalBody').innerHTML = `
-    <div class="form-row"><label>Deputation Place</label><input id="f_place"></div>
-    <div class="form-row"><label>From</label><input type="date" id="f_from"></div>
-    <div class="form-row"><label>To</label><input type="date" id="f_to"></div>
-    <div class="form-row"><label>Order No</label><input id="f_order"></div>`;
+    <div class="form-row"><label>तैनाती स्थान</label><input id="f_place"></div>
+    <div class="form-row"><label>से</label><input type="date" id="f_from"></div>
+    <div class="form-row"><label>तक</label><input type="date" id="f_to"></div>
+    <div class="form-row"><label>आदेश संख्या</label><input id="f_order"></div>`;
   document.getElementById('modalSaveBtn').onclick = () => {
     const place = document.getElementById('f_place').value.trim();
     if (!place) return alert('Place required');
@@ -370,8 +373,8 @@ function openAttachment(empId) {
   const e = DB.employees.find(x=>x.id==empId);
   document.getElementById('modalTitle').textContent = 'Attachment — ' + e.name;
   document.getElementById('modalBody').innerHTML = `
-    <div class="form-row"><label>Title</label><input id="f_title"></div>
-    <div class="form-row"><label>File</label><input type="file" id="f_file"></div>`;
+    <div class="form-row"><label>शीर्षक</label><input id="f_title"></div>
+    <div class="form-row"><label>फाइल</label><input type="file" id="f_file"></div>`;
   document.getElementById('modalSaveBtn').onclick = () => {
     const title = document.getElementById('f_title').value.trim();
     const file = document.getElementById('f_file').files[0];
@@ -392,8 +395,8 @@ function openAttachment(empId) {
 function exportEmployeesCSV() {
   const rows = DB.employees;
   if (!rows.length) return alert('No data');
-  const headers = EMP_COLS;
-  const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => headers.map(h => '"' + String(r[h] ?? '').replace(/"/g,'""') + '"').join(','))].join('\r\n');
+  const headers = EMP_HEADERS;
+  const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => EMP_COLS.map(k => '"' + String(r[k] ?? '').replace(/"/g,'""') + '"').join(','))].join('\r\n');
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = 'employees_' + new Date().toISOString().slice(0,10) + '.csv'; a.click();
@@ -414,19 +417,19 @@ function importEmployeesCSV() {
       lines.slice(1).forEach(l => {
         const vals = parseCSVLine(l);
         const obj = {}; headers.forEach((h,i) => obj[h] = (vals[i]||'').trim());
-        const name = obj.Name || obj.name || obj.NAME;
+        const name = obj['नाम अधिकारी/कर्मचारी'] || obj.Name || obj.name || obj.NAME;
         if (!name) return;
         DB.employees.push({
           id: nextId('employees'),
-          sr: obj.Sr || obj.sr || '',
+          sr: obj['क्र.सं.'] || obj.Sr || obj.sr || '',
           name: String(name).trim(),
-          fatherName: obj.FatherName || obj.fatherName || '',
-          beltNo: obj.BeltNo || obj.beltNo || '',
-          caste: obj.Caste || obj.caste || '',
-          category: obj.Category || obj.category || '',
-          homeDistrict: obj.HomeDistrict || obj.homeDistrict || '',
-          deputationPlace: obj.DeputationPlace || obj.deputationPlace || '',
-          mobile: obj.Mobile || obj.mobile || '',
+          fatherName: obj['पिता का नाम'] || obj.FatherName || obj.fatherName || '',
+          beltNo: obj['पद / बैज नं.'] || obj.BeltNo || obj.beltNo || '',
+          caste: obj['जाति'] || obj.Caste || obj.caste || '',
+          category: obj['वर्ग'] || obj.Category || obj.category || '',
+          homeDistrict: obj['गृह जिला'] || obj.HomeDistrict || obj.homeDistrict || '',
+          deputationPlace: obj['तैनाती स्थान / कम्पनी'] || obj.DeputationPlace || obj.deputationPlace || '',
+          mobile: obj['मो.नं.'] || obj.Mobile || obj.mobile || '',
           deputationId: null
         });
         added++;
@@ -442,14 +445,14 @@ function importEmployeesCSV() {
 /* ================= DYNAMIC TABLE ================= */
 function dynamicTable(table, title, headers) {
   const rows = DB[table] || [];
-  const searchId = 'search_' + table + '_' + title.replace(/\s+/g,'');
+  const sid = 'search_' + table + '_' + title.replace(/[^a-zA-Z0-9]/g,'');
   return `<div class="page-title"><span>${title} <span class="count-badge">${rows.length}</span></span>
     <div class="actions"><button class="btn excel" onclick="exportCSV('${table}','${title}')">⬇ Export CSV</button></div></div>
     <div class="search-bar">
-      <input id="${searchId}" placeholder="Search in ${title}..." oninput="renderFiltered('${table}','${searchId}','${title}')">
-      <button class="btn" onclick="document.getElementById('${searchId}').value='';renderFiltered('${table}','${searchId}','${title}')">Reset</button>
+      <input id="${sid}" placeholder="Search in ${title}..." oninput="renderFiltered('${table}','${sid}','${title}')">
+      <button class="btn" onclick="document.getElementById('${sid}').value='';renderFiltered('${table}','${sid}','${title}')">Reset</button>
     </div>
-    <div id="tw_${table}_${title.replace(/\s+/g,'')}">${renderRows(table, headers, rows)}</div>`;
+    <div id="tw_${table}_${title.replace(/[^a-zA-Z0-9]/g,'')}" style="overflow-x:auto;">${renderRows(table, headers, rows)}</div>`;
 }
 function renderRows(table, headers, rows, q) {
   let filtered = rows;
@@ -460,31 +463,36 @@ function renderRows(table, headers, rows, q) {
   return `<table class="data"><tr>${th}</tr>${body}</table>`;
 }
 function getRowVal(r, h) {
-  const map = { 'Application No':r.appNo, 'Employee':r.employee||empName(r.empId),
-    'Type':r.type, 'From':r.from, 'To':r.to, 'Status':r.status, 'Purpose':r.purpose,
-    'Date':r.date, 'Subject':r.subject, 'Order No':r.orderNo, 'From Office':r.fromOffice,
-    'To Office':r.toOffice, 'Request No':r.reqNo, 'Item':r.item, 'Qty':r.qty,
-    'Name':r.name, 'Designation':r.designation, 'Phone':r.phone, 'Office':r.office,
-    'Year':r.year, 'Entries':r.entries, 'Training Name':r.name, 'Venue':r.venue,
-    'Coy':r.deputationPlace, 'Employee ID':r.beltNo, 'Reporting Officer':r.reporting,
-    'Retirement Date':r.retirementDate, 'Reason':r.reason };
+  const map = {
+    'क्र.सं.': r.sr || r.id, 'नाम अधिकारी/कर्मचारी': r.name, 'पिता का नाम': r.fatherName,
+    'पद / बैज नं.': r.beltNo, 'जाति': r.caste, 'वर्ग': r.category, 'गृह जिला': r.homeDistrict,
+    'तैनाती स्थान / कम्पनी': r.deputationPlace, 'मो.नं.': r.mobile,
+    'कर्मचारी': r.employee || empName(r.empId), 'आवेदन संख्या': r.appNo, 'आदेश संख्या': r.orderNo,
+    'आदेश संख्या ': r.orderNo, 'प्रकार': r.type, 'से': r.from, 'तक': r.to, 'स्थिति': r.status,
+    'उद्देश्य': r.purpose, 'दिनांक': r.date, 'पुराना कार्यालय': r.fromOffice, 'नया कार्यालय': r.toOffice,
+    'सेवानिवृत्ति दिनांक': r.retirementDate, 'कारण': r.reason, 'अनुरोध संख्या': r.reqNo,
+    'वस्तु': r.item, 'मात्रा': r.qty, 'प्रशिक्षण नाम': r.name, 'स्थान': r.venue,
+    'वर्ष': r.year, 'रिपोर्टिंग अधिकारी': r.reporting
+  };
   return r[h] ?? map[h] ?? '-';
 }
 function empName(id) { const e = DB.employees.find(x=>x.id==id); return e ? e.name : '-'; }
 function renderFiltered(table, searchId, title) {
   const q = document.getElementById(searchId).value;
-  const wrap = document.getElementById('tw_' + table + '_' + title.replace(/\s+/g,''));
-  const hm = { leaves:['Application No','Employee','Type','From','To','Status'],
-    nocs:['Application No','Employee','Purpose','Date','Status'],
-    transfers:['Order No','Employee','From Office','To Office','Date','Status'],
-    stores:['Request No','Employee','Item','Qty','Date','Status'],
-    trainings:['Training Name','Employee','From','To','Venue','Status'],
-    par:['Employee','Year','Reporting Officer','Status'],
-    employees:['Name','Designation','Coy','Employee ID'],
-    sevanivriti:['Order No','Employee','Retirement Date','Reason','Status'],
-    tyagpatra:['Application No','Employee','Date','Reason','Status'],
-    barkhast:['Order No','Employee','Date','Reason','Status'],
-    nilambir:['Order No','Employee','From','To','Reason','Status'] };
+  const wrap = document.getElementById('tw_' + table + '_' + title.replace(/[^a-zA-Z0-9]/g,''));
+  const hm = {
+    leaves:['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','स्थिति'],
+    nocs:['आवेदन संख्या','कर्मचारी','उद्देश्य','दिनांक','स्थिति'],
+    transfers:['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति'],
+    stores:['अनुरोध संख्या','कर्मचारी','वस्तु','मात्रा','दिनांक','स्थिति'],
+    trainings:['प्रशिक्षण नाम','कर्मचारी','से','तक','स्थान','स्थिति'],
+    par:['कर्मचारी','वर्ष','रिपोर्टिंग अधिकारी','स्थिति'],
+    employees:['क्र.सं.','नाम अधिकारी/कर्मचारी','पिता का नाम','पद / बैज नं.','जाति','वर्ग','गृह जिला','तैनाती स्थान / कम्पनी','मो.नं.'],
+    sevanivriti:['आदेश संख्या','कर्मचारी','सेवानिवृत्ति दिनांक','कारण','स्थिति'],
+    tyagpatra:['आवेदन संख्या','कर्मचारी','दिनांक','कारण','स्थिति'],
+    barkhast:['आदेश संख्या','कर्मचारी','दिनांक','कारण','स्थिति'],
+    nilambir:['आदेश संख्या','कर्मचारी','से','तक','कारण','स्थिति']
+  };
   wrap.innerHTML = renderRows(table, hm[table] || [], DB[table] || [], q);
 }
 
@@ -496,7 +504,7 @@ function exportCSV(table, title) {
   const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => headers.map(h => '"'+String(r[h]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = title.replace(/\s+/g,'_') + '.csv'; a.click();
+  a.download = title.replace(/[^a-zA-Z0-9]/g,'_') + '.csv'; a.click();
 }
 function parseCSVLine(line) {
   const out = []; let cur = ''; let inQ = false;
@@ -529,9 +537,13 @@ function renderMasterTable(table, headers, rows) {
   return `<table class="data"><tr>${th}<th>Action</th></tr>${body}</table>`;
 }
 function getMasterVal(r, h) {
-  const map = { 'Order No':r.orderNo, 'Employee':r.employee||empName(r.empId), 'From Office':r.fromOffice,
-    'To Office':r.toOffice, 'Date':r.date, 'Status':r.status, 'Reason':r.reason,
-    'Retirement Date':r.retirementDate, 'Application No':r.appNo, 'From':r.from, 'To':r.to };
+  const map = {
+    'आदेश संख्या': r.orderNo, 'कर्मचारी': r.employee || empName(r.empId),
+    'पुराना कार्यालय': r.fromOffice, 'नया कार्यालय': r.toOffice,
+    'दिनांक': r.date, 'स्थिति': r.status, 'कारण': r.reason,
+    'सेवानिवृत्ति दिनांक': r.retirementDate, 'आवेदन संख्या': r.appNo,
+    'से': r.from, 'तक': r.to
+  };
   return r[h] ?? map[h] ?? '-';
 }
 function filterMaster(table, title) {
@@ -540,11 +552,13 @@ function filterMaster(table, title) {
     DB[table].filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q))));
 }
 function getMasterHeaders(table) {
-  const m = { transfers:['Order No','Employee','From Office','To Office','Date','Status'],
-    sevanivriti:['Order No','Employee','Retirement Date','Reason','Status'],
-    tyagpatra:['Application No','Employee','Date','Reason','Status'],
-    barkhast:['Order No','Employee','Date','Reason','Status'],
-    nilambir:['Order No','Employee','From','To','Reason','Status'] };
+  const m = {
+    transfers:['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति'],
+    sevanivriti:['आदेश संख्या','कर्मचारी','सेवानिवृत्ति दिनांक','कारण','स्थिति'],
+    tyagpatra:['आवेदन संख्या','कर्मचारी','दिनांक','कारण','स्थिति'],
+    barkhast:['आदेश संख्या','कर्मचारी','दिनांक','कारण','स्थिति'],
+    nilambir:['आदेश संख्या','कर्मचारी','से','तक','कारण','स्थिति']
+  };
   return m[table] || [];
 }
 function openMasterModal(table, title, id) {
@@ -552,37 +566,37 @@ function openMasterModal(table, title, id) {
   const empOpts = DB.employees.map(e=>`<option value="${e.id}" ${rec.empId==e.id?'selected':''}>${e.name} (${e.beltNo||''})</option>`).join('');
   let form = '';
   if (table === 'transfers') form = `
-    <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
-    <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
-    <div class="form-row"><label>From Office</label><input id="m_fromOffice" value="${rec.fromOffice||''}"></div>
-    <div class="form-row"><label>To Office</label><input id="m_toOffice" value="${rec.toOffice||''}"></div>
-    <div class="form-row"><label>Date</label><input type="date" id="m_date" value="${rec.date||''}"></div>
-    <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option><option ${rec.status==='Completed'?'selected':''}>Completed</option></select></div>`;
+    <div class="form-row"><label>आदेश संख्या</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
+    <div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div>
+    <div class="form-row"><label>पुराना कार्यालय</label><input id="m_fromOffice" value="${rec.fromOffice||''}"></div>
+    <div class="form-row"><label>नया कार्यालय</label><input id="m_toOffice" value="${rec.toOffice||''}"></div>
+    <div class="form-row"><label>दिनांक</label><input type="date" id="m_date" value="${rec.date||''}"></div>
+    <div class="form-row"><label>स्थिति</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option><option ${rec.status==='Completed'?'selected':''}>Completed</option></select></div>`;
   else if (table === 'sevanivriti') form = `
-    <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
-    <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
-    <div class="form-row"><label>Retirement Date</label><input type="date" id="m_retirementDate" value="${rec.retirementDate||''}"></div>
-    <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
-    <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
+    <div class="form-row"><label>आदेश संख्या</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
+    <div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div>
+    <div class="form-row"><label>सेवानिवृत्ति दिनांक</label><input type="date" id="m_retirementDate" value="${rec.retirementDate||''}"></div>
+    <div class="form-row"><label>कारण</label><input id="m_reason" value="${rec.reason||''}"></div>
+    <div class="form-row"><label>स्थिति</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
   else if (table === 'tyagpatra') form = `
-    <div class="form-row"><label>Application No</label><input id="m_appNo" value="${rec.appNo||''}"></div>
-    <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
-    <div class="form-row"><label>Date</label><input type="date" id="m_date" value="${rec.date||''}"></div>
-    <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
-    <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
+    <div class="form-row"><label>आवेदन संख्या</label><input id="m_appNo" value="${rec.appNo||''}"></div>
+    <div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div>
+    <div class="form-row"><label>दिनांक</label><input type="date" id="m_date" value="${rec.date||''}"></div>
+    <div class="form-row"><label>कारण</label><input id="m_reason" value="${rec.reason||''}"></div>
+    <div class="form-row"><label>स्थिति</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
   else if (table === 'barkhast') form = `
-    <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
-    <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
-    <div class="form-row"><label>Date</label><input type="date" id="m_date" value="${rec.date||''}"></div>
-    <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
-    <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
+    <div class="form-row"><label>आदेश संख्या</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
+    <div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div>
+    <div class="form-row"><label>दिनांक</label><input type="date" id="m_date" value="${rec.date||''}"></div>
+    <div class="form-row"><label>कारण</label><input id="m_reason" value="${rec.reason||''}"></div>
+    <div class="form-row"><label>स्थिति</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
   else if (table === 'nilambir') form = `
-    <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
-    <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
-    <div class="form-row"><label>From</label><input type="date" id="m_from" value="${rec.from||''}"></div>
-    <div class="form-row"><label>To</label><input type="date" id="m_to" value="${rec.to||''}"></div>
-    <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
-    <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
+    <div class="form-row"><label>आदेश संख्या</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
+    <div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div>
+    <div class="form-row"><label>से</label><input type="date" id="m_from" value="${rec.from||''}"></div>
+    <div class="form-row"><label>तक</label><input type="date" id="m_to" value="${rec.to||''}"></div>
+    <div class="form-row"><label>कारण</label><input id="m_reason" value="${rec.reason||''}"></div>
+    <div class="form-row"><label>स्थिति</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
   document.getElementById('modalTitle').textContent = (id?'Edit ':'Add ') + title;
   document.getElementById('modalBody').innerHTML = form;
   document.getElementById('modalSaveBtn').onclick = () => {
@@ -593,7 +607,7 @@ function openMasterModal(table, title, id) {
     const empEl = document.getElementById('m_empId');
     if (empEl) { data.empId = empEl.value; data.employee = empName(empEl.value); }
     if (id) { Object.assign(rec, data); log('UPDATE', title+' '+rec.id); }
-    else { DB[table].push({ id: nextId(table), ...data }); log('ADD', title+' '+data.orderNo); }
+    else { DB[table].push({ id: nextId(table), ...data }); log('ADD', title+' '+(data.orderNo||data.appNo||'')); }
     saveDB(); closeModal(); showPage('admin-'+table);
   };
   openModal();
@@ -627,25 +641,25 @@ function profileHTML() {
   const e = DB.employees[0] || { name:'Mr. KALU RAM MEENA', beltNo:'CT/210', homeDistrict:'PRATAPGARH', deputationPlace:'F Coy' };
   return `<div class="page-title">My Profile</div>
     <table class="data"><tr><th>Field</th><th>Details</th></tr>
-    <tr><td>Name</td><td>${e.name}</td></tr>
-    <tr><td>Father Name</td><td>${e.fatherName||'-'}</td></tr>
-    <tr><td>Belt No</td><td>${e.beltNo||'-'}</td></tr>
-    <tr><td>Caste</td><td>${e.caste||'-'}</td></tr>
-    <tr><td>Category</td><td>${e.category||'-'}</td></tr>
-    <tr><td>Home District</td><td>${e.homeDistrict||'-'}</td></tr>
-    <tr><td>Deputation Place</td><td>${e.deputationPlace||'-'}</td></tr>
-    <tr><td>Mobile</td><td>${e.mobile||'-'}</td></tr>
-    <tr><td>Posted Office</td><td>Office Of Commandant, Maharana Pratap BN</td></tr></table>`;
+    <tr><td>नाम अधिकारी/कर्मचारी</td><td>${e.name}</td></tr>
+    <tr><td>पिता का नाम</td><td>${e.fatherName||'-'}</td></tr>
+    <tr><td>पद / बैज नं.</td><td>${e.beltNo||'-'}</td></tr>
+    <tr><td>जाति</td><td>${e.caste||'-'}</td></tr>
+    <tr><td>वर्ग</td><td>${e.category||'-'}</td></tr>
+    <tr><td>गृह जिला</td><td>${e.homeDistrict||'-'}</td></tr>
+    <tr><td>तैनाती स्थान / कम्पनी</td><td>${e.deputationPlace||'-'}</td></tr>
+    <tr><td>मो.नं.</td><td>${e.mobile||'-'}</td></tr>
+    <tr><td>कार्यालय</td><td>Office Of Commandant, Maharana Pratap BN</td></tr></table>`;
 }
 function empOptions() {
   if (!DB.employees.length) return '<option value="">-- Add employee first --</option>';
   return DB.employees.map(e => `<option value="${e.id}">${e.name} (${e.beltNo||''})</option>`).join('');
 }
 function leaveApplyHTML() { return `<div class="page-title">Leave Application</div>
-  <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
-  <div class="form-row"><label>Leave Type</label><select id="a_type"><option>Casual Leave</option><option>Earned Leave</option><option>Medical Leave</option></select></div>
-  <div class="form-row"><label>From</label><input type="date" id="a_from"></div>
-  <div class="form-row"><label>To</label><input type="date" id="a_to"></div>
+  <div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div>
+  <div class="form-row"><label>अवकाश प्रकार</label><select id="a_type"><option>Casual Leave</option><option>Earned Leave</option><option>Medical Leave</option></select></div>
+  <div class="form-row"><label>से</label><input type="date" id="a_from"></div>
+  <div class="form-row"><label>तक</label><input type="date" id="a_to"></div>
   <button class="btn" onclick="submitLeave()">Submit</button>
   <button class="btn dark" onclick="showPage('leave')">Back</button>`; }
 function submitLeave() {
@@ -657,8 +671,8 @@ function submitLeave() {
   log('LEAVE APPLY', appNo); saveDB(); alert('Leave submitted: '+appNo); showPage('leave');
 }
 function nocApplyHTML() { return `<div class="page-title">NOC Application</div>
-  <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
-  <div class="form-row"><label>Purpose</label><select id="a_purpose"><option>Passport</option><option>Higher Study</option><option>Other</option></select></div>
+  <div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div>
+  <div class="form-row"><label>उद्देश्य</label><select id="a_purpose"><option>Passport</option><option>Higher Study</option><option>Other</option></select></div>
   <button class="btn" onclick="submitNOC()">Submit</button>
   <button class="btn dark" onclick="showPage('noc')">Back</button>`; }
 function submitNOC() {
@@ -669,9 +683,9 @@ function submitNOC() {
   log('NOC APPLY', appNo); saveDB(); alert('NOC submitted: '+appNo); showPage('noc');
 }
 function transferApplyHTML() { return `<div class="page-title">Transfer Application</div>
-  <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
-  <div class="form-row"><label>From Office</label><input id="a_fromOffice"></div>
-  <div class="form-row"><label>To Office</label><input id="a_toOffice"></div>
+  <div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div>
+  <div class="form-row"><label>पुराना कार्यालय</label><input id="a_fromOffice"></div>
+  <div class="form-row"><label>नया कार्यालय</label><input id="a_toOffice"></div>
   <button class="btn" onclick="submitTransfer()">Submit</button>
   <button class="btn dark" onclick="showPage('transfer')">Back</button>`; }
 function submitTransfer() {
@@ -683,9 +697,9 @@ function submitTransfer() {
   log('TRANSFER APPLY', orderNo); saveDB(); alert('Transfer submitted: '+orderNo); showPage('transfer');
 }
 function storeApplyHTML() { return `<div class="page-title">Store Application</div>
-  <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
-  <div class="form-row"><label>Item</label><input id="a_item"></div>
-  <div class="form-row"><label>Qty</label><input type="number" id="a_qty"></div>
+  <div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div>
+  <div class="form-row"><label>वस्तु</label><input id="a_item"></div>
+  <div class="form-row"><label>मात्रा</label><input type="number" id="a_qty"></div>
   <button class="btn" onclick="submitStore()">Submit</button>
   <button class="btn dark" onclick="showPage('store')">Back</button>`; }
 function submitStore() {
