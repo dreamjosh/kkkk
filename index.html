@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>RajKaj - Full Working Portal v4</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<title>RajKaj Offline - HRMS Software</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Arial, Helvetica, sans-serif; background: #9DC8D8; color: #222; }
@@ -72,11 +71,6 @@
   .search-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
   .search-bar input { padding: 6px 10px; border: 1px solid #79A9C1; border-radius: 3px; font-size: 12px; min-width: 220px; }
   .count-badge { background: #55bab2; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
-  .badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; color: #fff; }
-  .badge.green { background: #27ae60; }
-  .badge.orange { background: #e67e22; }
-  .badge.red { background: #c0392b; }
-  .badge.blue { background: #2980b9; }
 </style>
 </head>
 <body>
@@ -89,10 +83,9 @@
   </div>
   <div class="header-right">
     <div class="hbtn" onclick="showPage('dashboard')">🏠 Home</div>
-    <div class="hbtn">⚙ Settings</div>
-    <div class="hbtn">❓ Help</div>
-    <div class="hbtn">⏻ Logout</div>
-    <div class="welcome">Mr. KALU RAM MEENA<small>AP: Constable RAC</small></div>
+    <div class="hbtn" onclick="backupData()">💾 Backup</div>
+    <div class="hbtn" onclick="restoreData()">📂 Restore</div>
+    <div class="welcome">Mr. KALU RAM MEENA<small>AP: Constable RAC — OFFLINE</small></div>
   </div>
 </header>
 
@@ -107,25 +100,14 @@
       <li class="has-sub" onclick="toggleSub(this)">📥 Inbox</li>
       <ul class="submenu">
         <li onclick="showPage('leave')">Leave</li>
-        <li onclick="showPage('leave-encashment')">Leave Encashment</li>
         <li onclick="showPage('noc')">NOC</li>
-        <li onclick="showPage('communique')">Communique</li>
         <li onclick="showPage('transfer')">Transfer</li>
         <li onclick="showPage('sevanivriti')">Sevanivriti</li>
         <li onclick="showPage('tyagpatra')">TYAG Patra</li>
         <li onclick="showPage('barkhast')">Barkhast</li>
         <li onclick="showPage('nilambir')">Nilambir</li>
         <li onclick="showPage('store')">Store</li>
-        <li onclick="showPage('telephone')">Telephone</li>
-        <li onclick="showPage('eis')">EIS</li>
         <li onclick="showPage('training')">Training</li>
-        <li onclick="showPage('delegated')">Delegated Worklist</li>
-      </ul>
-      <li class="has-sub" onclick="toggleSub(this)">📤 Outbox</li>
-      <ul class="submenu">
-        <li onclick="showPage('outbox-leave')">Leave</li>
-        <li onclick="showPage('outbox-noc')">NOC</li>
-        <li onclick="showPage('outbox-transfer')">Transfer</li>
       </ul>
       <li class="has-sub" onclick="toggleSub(this)">🧑‍💼 Employee Corner</li>
       <ul class="submenu">
@@ -134,8 +116,6 @@
         <li onclick="showPage('emp-salary')">Salary Details</li>
         <li onclick="showPage('emp-leave')">Leave Account</li>
         <li onclick="showPage('emp-par')">PAR / APAR</li>
-        <li onclick="showPage('emp-eis')">EIS</li>
-        <li onclick="showPage('emp-training')">Training</li>
       </ul>
       <li class="has-sub" onclick="toggleSub(this)">📝 Application Corner</li>
       <ul class="submenu">
@@ -143,26 +123,12 @@
         <li onclick="showPage('app-noc')">NOC Application</li>
         <li onclick="showPage('app-transfer')">Transfer Application</li>
         <li onclick="showPage('app-store')">Store Application</li>
-        <li onclick="showPage('app-accomodation')">Accommodation Application</li>
-        <li onclick="showPage('app-loan')">Loan Application</li>
       </ul>
       <li class="has-sub" onclick="toggleSub(this)">🧰 Utilities</li>
       <ul class="submenu">
-        <li onclick="showPage('util-circular')">Circulars</li>
-        <li onclick="showPage('util-forms')">Forms / Downloads</li>
         <li onclick="showPage('util-holiday')">Holiday List</li>
-        <li onclick="showPage('util-phone')">Telephone Directory</li>
         <li onclick="showPage('util-pension')">Pension Calculator</li>
         <li onclick="showPage('util-ipr')">IPR / Property Return</li>
-      </ul>
-      <li class="has-sub" onclick="toggleSub(this)">📈 Management Info. System</li>
-      <ul class="submenu">
-        <li onclick="showPage('mis-worklist')">Worklist Summary</li>
-        <li onclick="showPage('mis-leave')">Leave Report</li>
-        <li onclick="showPage('mis-noc')">NOC Report</li>
-        <li onclick="showPage('mis-par')">PAR Report</li>
-        <li onclick="showPage('mis-store')">Store Report</li>
-        <li onclick="showPage('mis-attendance')">Attendance Report</li>
       </ul>
       <li class="has-sub" onclick="toggleSub(this)">🛠 Admin Corner</li>
       <ul class="submenu">
@@ -178,7 +144,6 @@
         <li onclick="showPage('admin-dept')">🏛 Department Master</li>
         <li onclick="showPage('admin-office')">🏤 Office Master</li>
         <li onclick="showPage('admin-designation')">🎖 Designation Master</li>
-        <li onclick="showPage('admin-roles')">🔐 Role & Permission</li>
         <li onclick="showPage('admin-logs')">📜 Audit Logs</li>
       </ul>
     </ul>
@@ -202,11 +167,11 @@
 </div>
 
 <script>
-/* ================= DB ================= */
-const DB_KEY = 'rajkaj_master_v4';
+/* ================= DB (Offline localStorage) ================= */
+const DB_KEY = 'rajkaj_offline_v1';
 let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
   employees: [], deputations: [], attachments: [],
-  leaves: [], nocs: [], transfers: [], stores: [], trainings: [], eis: [], communiques: [], telephones: [], par: [],
+  leaves: [], nocs: [], transfers: [], stores: [], trainings: [], par: [],
   sevanivriti: [], tyagpatra: [], barkhast: [], nilambir: [],
   coy: [
     { id: 1, code: 'A', name: 'Coy A', location: 'Pratapgarh' },
@@ -226,13 +191,9 @@ let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
     { id: 2, code: 'HC', name: 'Head Constable', level: 'L-5' },
     { id: 3, code: 'ASI', name: 'ASI', level: 'L-6' }
   ],
-  roles: [
-    { id: 1, role: 'Admin', description: 'Full access', users: 2 },
-    { id: 2, role: 'Operator', description: 'Data entry', users: 10 }
-  ],
   logs: [],
-  seq: { employees:1, coy:5, deputations:1, attachments:1, departments:3, offices:2, designations:4, roles:3, logs:1,
-         leaves:1, nocs:1, transfers:1, stores:1, trainings:1, eis:1, communiques:1, telephones:1, par:1,
+  seq: { employees:1, coy:5, deputations:1, attachments:1, departments:3, offices:2, designations:4, logs:1,
+         leaves:1, nocs:1, transfers:1, stores:1, trainings:1, par:1,
          sevanivriti:1, tyagpatra:1, barkhast:1, nilambir:1 }
 };
 function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
@@ -240,72 +201,35 @@ function nextId(tbl) { return DB.seq[tbl]++; }
 function log(action, detail) { DB.logs.push({ id: nextId('logs'), date: new Date().toLocaleString(), user: 'KALU RAM MEENA', action, detail }); saveDB(); }
 
 /* ================= NAV ================= */
-function toggleSub(li) {
-  li.classList.toggle('open');
-  const sub = li.nextElementSibling;
-  if (sub && sub.classList.contains('submenu')) sub.classList.toggle('show');
-}
-function filterTree() {
-  const q = document.getElementById('treeSearch').value.toLowerCase();
-  document.querySelectorAll('.submenu li').forEach(li => {
-    li.style.display = li.textContent.toLowerCase().includes(q) || q.length < 3 ? '' : 'none';
-  });
-}
+function toggleSub(li) { li.classList.toggle('open'); const sub = li.nextElementSibling; if (sub && sub.classList.contains('submenu')) sub.classList.toggle('show'); }
+function filterTree() { const q = document.getElementById('treeSearch').value.toLowerCase(); document.querySelectorAll('.submenu li').forEach(li => { li.style.display = li.textContent.toLowerCase().includes(q) || q.length < 3 ? '' : 'none'; }); }
 
 function showPage(key) {
   document.querySelectorAll('.tree > li, .submenu li').forEach(el => el.classList.remove('active'));
   if (event && event.target) event.target.classList.add('active');
-
   const pages = {
     dashboard: { title: 'My Dashboard', html: dashboardHTML() },
     leave: { title: 'Leave', html: dynamicTable('leaves','Leave',['Application No','Employee','Type','From','To','Status']) },
-    'leave-encashment': { title: 'Leave Encashment', html: dynamicTable('leaves','Leave Encashment',['Application No','Employee','Type','From','To','Status']) },
     noc: { title: 'NOC', html: dynamicTable('nocs','NOC',['Application No','Employee','Purpose','Date','Status']) },
-    communique: { title: 'Communique', html: dynamicTable('communiques','Communique',['Subject','From','Date','Status']) },
     transfer: { title: 'Transfer', html: dynamicTable('transfers','Transfer',['Order No','Employee','From Office','To Office','Date','Status']) },
     sevanivriti: { title: 'Sevanivriti', html: dynamicTable('sevanivriti','Sevanivriti',['Order No','Employee','Retirement Date','Reason','Status']) },
     tyagpatra: { title: 'TYAG Patra', html: dynamicTable('tyagpatra','TYAG Patra',['Application No','Employee','Date','Reason','Status']) },
     barkhast: { title: 'Barkhast', html: dynamicTable('barkhast','Barkhast',['Order No','Employee','Date','Reason','Status']) },
     nilambir: { title: 'Nilambir', html: dynamicTable('nilambir','Nilambir',['Order No','Employee','From','To','Reason','Status']) },
     store: { title: 'Store', html: dynamicTable('stores','Store',['Request No','Employee','Item','Qty','Date','Status']) },
-    telephone: { title: 'Telephone', html: dynamicTable('telephones','Telephone',['Name','Designation','Phone','Office']) },
-    eis: { title: 'EIS', html: dynamicTable('eis','EIS',['Year','Employee','Entries','Status']) },
     training: { title: 'Training', html: dynamicTable('trainings','Training',['Training Name','Employee','From','To','Venue','Status']) },
-    delegated: { title: 'Delegated Worklist', html: dynamicTable('leaves','Delegated Worklist',['Application No','Employee','Type','From','To','Status']) },
-
-    'outbox-leave': { title: 'Outbox - Leave', html: dynamicTable('leaves','Outbox - Leave',['Application No','Employee','Type','From','To','Status']) },
-    'outbox-noc': { title: 'Outbox - NOC', html: dynamicTable('nocs','Outbox - NOC',['Application No','Employee','Purpose','Date','Status']) },
-    'outbox-transfer': { title: 'Outbox - Transfer', html: dynamicTable('transfers','Outbox - Transfer',['Order No','Employee','From Office','To Office','Date','Status']) },
-
     'emp-profile': { title: 'My Profile', html: profileHTML() },
     'emp-service': { title: 'Service Book', html: dynamicTable('employees','Service Book',['Name','Designation','Coy','Employee ID']) },
     'emp-salary': { title: 'Salary Details', html: dynamicTable('employees','Salary Details',['Name','Designation','Coy','Employee ID']) },
     'emp-leave': { title: 'Leave Account', html: leaveAccountHTML() },
     'emp-par': { title: 'PAR / APAR', html: dynamicTable('par','PAR / APAR',['Employee','Year','Reporting Officer','Status']) },
-    'emp-eis': { title: 'EIS', html: dynamicTable('eis','EIS',['Year','Employee','Entries','Status']) },
-    'emp-training': { title: 'Training', html: dynamicTable('trainings','Training',['Training Name','Employee','From','To','Venue','Status']) },
-
     'app-leave': { title: 'Leave Application', html: leaveApplyHTML() },
     'app-noc': { title: 'NOC Application', html: nocApplyHTML() },
     'app-transfer': { title: 'Transfer Application', html: transferApplyHTML() },
     'app-store': { title: 'Store Application', html: storeApplyHTML() },
-    'app-accomodation': { title: 'Accommodation Application', html: accomApplyHTML() },
-    'app-loan': { title: 'Loan Application', html: loanApplyHTML() },
-
-    'util-circular': { title: 'Circulars', html: simpleStaticTable('Circulars',['Circular No','Date','Subject']) },
-    'util-forms': { title: 'Forms / Downloads', html: simpleStaticTable('Forms',['Form Name','Category']) },
     'util-holiday': { title: 'Holiday List', html: simpleStaticTable('Holiday List 2027',['Date','Day','Holiday']) },
-    'util-phone': { title: 'Telephone Directory', html: dynamicTable('telephones','Telephone Directory',['Name','Designation','Phone','Office']) },
     'util-pension': { title: 'Pension Calculator', html: pensionHTML() },
-    'util-ipr': { title: 'IPR / Property Return', html: simpleStaticTable('IPR',['Year','Status','Submitted On']) },
-
-    'mis-worklist': { title: 'Worklist Summary', html: misTable('Worklist Summary',['Category','Pending','Approved','Total']) },
-    'mis-leave': { title: 'Leave Report', html: dynamicTable('leaves','Leave Report',['Application No','Employee','Type','From','To','Status']) },
-    'mis-noc': { title: 'NOC Report', html: dynamicTable('nocs','NOC Report',['Application No','Employee','Purpose','Date','Status']) },
-    'mis-par': { title: 'PAR Report', html: dynamicTable('par','PAR Report',['Employee','Year','Reporting Officer','Status']) },
-    'mis-store': { title: 'Store Report', html: dynamicTable('stores','Store Report',['Request No','Employee','Item','Qty','Date','Status']) },
-    'mis-attendance': { title: 'Attendance Report', html: misTable('Attendance Report',['Month','Working Days','Present','Absent','Leave']) },
-
+    'util-ipr': { title: 'IPR', html: simpleStaticTable('IPR',['Year','Status','Submitted On']) },
     'admin-employees': { title: 'Employee Master', html: employeesHTML() },
     'admin-coy': { title: 'Coy Master', html: coyHTML() },
     'admin-transfer': { title: 'Transfer Master', html: masterCRUD('transfers','Transfer',['Order No','Employee','From Office','To Office','Date','Status']) },
@@ -318,7 +242,6 @@ function showPage(key) {
     'admin-dept': { title: 'Department Master', html: deptHTML() },
     'admin-office': { title: 'Office Master', html: officeHTML() },
     'admin-designation': { title: 'Designation Master', html: designationHTML() },
-    'admin-roles': { title: 'Role & Permission', html: rolesHTML() },
     'admin-logs': { title: 'Audit Logs', html: logsHTML() }
   };
   const p = pages[key] || { title: 'Unknown', html: '<p>Not found</p>' };
@@ -326,13 +249,64 @@ function showPage(key) {
   document.getElementById('contentArea').innerHTML = p.html;
 }
 
-/* ================= MASTER CRUD (Transfer/Sevanivriti/TYAG/Barkhast/Nilambir) ================= */
+/* ================= CSV EXPORT (offline — Excel mein khulti hai) ================= */
+function exportCSV(table, title) {
+  const rows = DB[table] || [];
+  if (!rows.length) return alert('No data to export');
+  const headers = Object.keys(rows[0]);
+  const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => headers.map(h => {
+    const v = r[h] ?? '';
+    return '"' + String(v).replace(/"/g,'""') + '"';
+  }).join(','))].join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = title.replace(/\s+/g,'_') + '_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  log('EXPORT CSV', title + ' (' + rows.length + ' rows)');
+}
+
+/* ================= CSV IMPORT (offline) ================= */
+function importCSV(callback) {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.csv';
+  input.onchange = (ev) => {
+    const file = ev.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target.result.replace(/^\uFEFF/, '');
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return alert('Empty CSV');
+      const headers = parseCSVLine(lines[0]);
+      const rows = lines.slice(1).map(l => {
+        const vals = parseCSVLine(l);
+        const obj = {}; headers.forEach((h,i) => obj[h.trim()] = (vals[i]||'').trim());
+        return obj;
+      });
+      callback(rows, headers);
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+function parseCSVLine(line) {
+  const out = []; let cur = ''; let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { if (inQ && line[i+1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+    else if (c === ',' && !inQ) { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur); return out;
+}
+
+/* ================= MASTER CRUD ================= */
 function masterCRUD(table, title, headers) {
-  return `<div class="page-title">
-    <span>${title} Master <span class="count-badge">${DB[table].length}</span></span>
+  return `<div class="page-title"><span>${title} Master <span class="count-badge">${DB[table].length}</span></span>
     <div class="actions">
       <button class="btn" onclick="openMasterModal('${table}','${title}')">+ Add ${title}</button>
-      <button class="btn excel" onclick="exportTableExcel('${table}','${title} Master')">⬇ Export Excel</button>
+      <button class="btn excel" onclick="exportCSV('${table}','${title} Master')">⬇ Export CSV</button>
+      <button class="btn excel" onclick="importMasterCSV('${table}','${title}')">⬆ Import CSV</button>
     </div></div>
     <div class="search-bar">
       <input id="ms_${table}" placeholder="Search ${title}..." oninput="filterMaster('${table}','${title}')">
@@ -343,21 +317,15 @@ function masterCRUD(table, title, headers) {
 function renderMasterTable(table, headers, rows) {
   if (!rows.length) return `<div class="empty">No ${table} records. Click + Add.</div>`;
   const th = headers.map(h => `<th>${h}</th>`).join('');
-  const body = rows.map(r => `<tr>${headers.map(h => `<td>${getMasterVal(r, h)}</td>`).join('')}
-    <td>
-      <button class="btn small" onclick="openMasterModal('${table}','${table}',${r.id})">Edit</button>
-      <button class="btn small danger" onclick="deleteMaster('${table}',${r.id})">Delete</button>
-    </td></tr>`).join('');
+  const body = rows.map(r => `<tr>${headers.map(h => `<td>${getMasterVal(r,h)}</td>`).join('')}
+    <td><button class="btn small" onclick="openMasterModal('${table}','${table}',${r.id})">Edit</button>
+    <button class="btn small danger" onclick="deleteMaster('${table}',${r.id})">Delete</button></td></tr>`).join('');
   return `<table class="data"><tr>${th}<th>Action</th></tr>${body}</table>`;
 }
 function getMasterVal(r, h) {
-  const map = {
-    'Order No': r.orderNo, 'Employee': r.employee || empName(r.empId),
-    'From Office': r.fromOffice, 'To Office': r.toOffice,
-    'Date': r.date, 'Status': r.status, 'Reason': r.reason,
-    'Retirement Date': r.retirementDate, 'Application No': r.appNo,
-    'From': r.from, 'To': r.to
-  };
+  const map = { 'Order No':r.orderNo, 'Employee':r.employee||empName(r.empId), 'From Office':r.fromOffice,
+    'To Office':r.toOffice, 'Date':r.date, 'Status':r.status, 'Reason':r.reason,
+    'Retirement Date':r.retirementDate, 'Application No':r.appNo, 'From':r.from, 'To':r.to };
   return r[h] ?? map[h] ?? '-';
 }
 function filterMaster(table, title) {
@@ -366,57 +334,49 @@ function filterMaster(table, title) {
   document.getElementById('mt_'+table).innerHTML = renderMasterTable(table, getMasterHeaders(table), rows);
 }
 function getMasterHeaders(table) {
-  const map = {
-    transfers: ['Order No','Employee','From Office','To Office','Date','Status'],
-    sevanivriti: ['Order No','Employee','Retirement Date','Reason','Status'],
-    tyagpatra: ['Application No','Employee','Date','Reason','Status'],
-    barkhast: ['Order No','Employee','Date','Reason','Status'],
-    nilambir: ['Order No','Employee','From','To','Reason','Status']
-  };
-  return map[table] || [];
+  const m = { transfers:['Order No','Employee','From Office','To Office','Date','Status'],
+    sevanivriti:['Order No','Employee','Retirement Date','Reason','Status'],
+    tyagpatra:['Application No','Employee','Date','Reason','Status'],
+    barkhast:['Order No','Employee','Date','Reason','Status'],
+    nilambir:['Order No','Employee','From','To','Reason','Status'] };
+  return m[table] || [];
 }
 function openMasterModal(table, title, id) {
   const rec = id ? DB[table].find(x=>x.id==id) : {};
   const empOpts = DB.employees.map(e=>`<option value="${e.id}" ${rec.empId==e.id?'selected':''}>${e.name}</option>`).join('');
   let form = '';
-  if (table === 'transfers') {
-    form = `
-      <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
-      <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
-      <div class="form-row"><label>From Office</label><input id="m_fromOffice" value="${rec.fromOffice||''}"></div>
-      <div class="form-row"><label>To Office</label><input id="m_toOffice" value="${rec.toOffice||''}"></div>
-      <div class="form-row"><label>Date</label><input type="date" id="m_date" value="${rec.date||''}"></div>
-      <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option><option ${rec.status==='Completed'?'selected':''}>Completed</option></select></div>`;
-  } else if (table === 'sevanivriti') {
-    form = `
-      <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
-      <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
-      <div class="form-row"><label>Retirement Date</label><input type="date" id="m_retirementDate" value="${rec.retirementDate||''}"></div>
-      <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
-      <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
-  } else if (table === 'tyagpatra') {
-    form = `
-      <div class="form-row"><label>Application No</label><input id="m_appNo" value="${rec.appNo||''}"></div>
-      <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
-      <div class="form-row"><label>Date</label><input type="date" id="m_date" value="${rec.date||''}"></div>
-      <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
-      <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
-  } else if (table === 'barkhast') {
-    form = `
-      <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
-      <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
-      <div class="form-row"><label>Date</label><input type="date" id="m_date" value="${rec.date||''}"></div>
-      <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
-      <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
-  } else if (table === 'nilambir') {
-    form = `
-      <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
-      <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
-      <div class="form-row"><label>From</label><input type="date" id="m_from" value="${rec.from||''}"></div>
-      <div class="form-row"><label>To</label><input type="date" id="m_to" value="${rec.to||''}"></div>
-      <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
-      <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
-  }
+  if (table === 'transfers') form = `
+    <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
+    <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
+    <div class="form-row"><label>From Office</label><input id="m_fromOffice" value="${rec.fromOffice||''}"></div>
+    <div class="form-row"><label>To Office</label><input id="m_toOffice" value="${rec.toOffice||''}"></div>
+    <div class="form-row"><label>Date</label><input type="date" id="m_date" value="${rec.date||''}"></div>
+    <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option><option ${rec.status==='Completed'?'selected':''}>Completed</option></select></div>`;
+  else if (table === 'sevanivriti') form = `
+    <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
+    <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
+    <div class="form-row"><label>Retirement Date</label><input type="date" id="m_retirementDate" value="${rec.retirementDate||''}"></div>
+    <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
+    <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
+  else if (table === 'tyagpatra') form = `
+    <div class="form-row"><label>Application No</label><input id="m_appNo" value="${rec.appNo||''}"></div>
+    <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
+    <div class="form-row"><label>Date</label><input type="date" id="m_date" value="${rec.date||''}"></div>
+    <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
+    <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
+  else if (table === 'barkhast') form = `
+    <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
+    <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
+    <div class="form-row"><label>Date</label><input type="date" id="m_date" value="${rec.date||''}"></div>
+    <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
+    <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
+  else if (table === 'nilambir') form = `
+    <div class="form-row"><label>Order No</label><input id="m_orderNo" value="${rec.orderNo||''}"></div>
+    <div class="form-row"><label>Employee</label><select id="m_empId">${empOpts}</select></div>
+    <div class="form-row"><label>From</label><input type="date" id="m_from" value="${rec.from||''}"></div>
+    <div class="form-row"><label>To</label><input type="date" id="m_to" value="${rec.to||''}"></div>
+    <div class="form-row"><label>Reason</label><input id="m_reason" value="${rec.reason||''}"></div>
+    <div class="form-row"><label>Status</label><select id="m_status"><option ${rec.status==='Pending'?'selected':''}>Pending</option><option ${rec.status==='Approved'?'selected':''}>Approved</option></select></div>`;
   document.getElementById('modalTitle').textContent = (id?'Edit ':'Add ') + title;
   document.getElementById('modalBody').innerHTML = form;
   document.getElementById('modalSaveBtn').onclick = () => {
@@ -437,16 +397,40 @@ function deleteMaster(table, id) {
   DB[table] = DB[table].filter(x=>x.id!=id); log('DELETE', table+' '+id);
   saveDB(); showPage('admin-'+table);
 }
+function importMasterCSV(table, title) {
+  importCSV((rows) => {
+    let added = 0;
+    rows.forEach(row => {
+      const empNameVal = row.Employee || row.employee;
+      const emp = DB.employees.find(e => e.name === empNameVal);
+      DB[table].push({
+        id: nextId(table),
+        orderNo: row['Order No'] || row.orderNo || '',
+        appNo: row['Application No'] || row.appNo || '',
+        empId: emp ? emp.id : null, employee: empNameVal || '',
+        fromOffice: row['From Office'] || row.fromOffice || '',
+        toOffice: row['To Office'] || row.toOffice || '',
+        date: row.Date || row.date || '',
+        retirementDate: row['Retirement Date'] || row.retirementDate || '',
+        from: row.From || row.from || '',
+        to: row.To || row.to || '',
+        reason: row.Reason || row.reason || '',
+        status: row.Status || row.status || 'Pending'
+      });
+      added++;
+    });
+    log('IMPORT CSV', title + ' (' + added + ')');
+    saveDB(); alert(added + ' records imported'); showPage('admin-'+table);
+  });
+}
 
 /* ================= DYNAMIC TABLE ================= */
 function dynamicTable(table, title, headers) {
   const rows = DB[table] || [];
   const searchId = 'search_' + table + '_' + title.replace(/\s+/g,'');
-  return `<div class="page-title">
-    <span>${title} <span class="count-badge">${rows.length}</span></span>
+  return `<div class="page-title"><span>${title} <span class="count-badge">${rows.length}</span></span>
     <div class="actions">
-      <button class="btn excel" onclick="exportTableExcel('${table}','${title}')">⬇ Export Excel</button>
-      <button class="btn dark" onclick="exportTableCSV('${table}','${title}')">⬇ CSV</button>
+      <button class="btn excel" onclick="exportCSV('${table}','${title}')">⬇ Export CSV</button>
     </div></div>
     <div class="search-bar">
       <input id="${searchId}" placeholder="Search in ${title}..." oninput="renderFiltered('${table}','${searchId}','${title}')">
@@ -459,80 +443,46 @@ function renderRows(table, headers, rows, q) {
   if (q) { const s = q.toLowerCase(); filtered = rows.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(s))); }
   if (!filtered.length) return `<div class="empty">No data. Add from Admin → ${table} Master.</div>`;
   const th = headers.map(h => `<th>${h}</th>`).join('');
-  const body = filtered.map(r => '<tr>' + headers.map(h => `<td>${getRowVal(r, h)}</td>`).join('') + '</tr>').join('');
+  const body = filtered.map(r => '<tr>' + headers.map(h => `<td>${getRowVal(r,h)}</td>`).join('') + '</tr>').join('');
   return `<table class="data"><tr>${th}</tr>${body}</table>`;
 }
 function getRowVal(r, h) {
-  const map = {
-    'Application No': r.appNo, 'Employee': r.employee || empName(r.empId),
-    'Type': r.type, 'From': r.from, 'To': r.to, 'Status': r.status,
-    'Purpose': r.purpose, 'Date': r.date, 'Subject': r.subject,
-    'Order No': r.orderNo, 'From Office': r.fromOffice, 'To Office': r.toOffice,
-    'Request No': r.reqNo, 'Item': r.item, 'Qty': r.qty,
-    'Name': r.name, 'Designation': r.designation, 'Phone': r.phone, 'Office': r.office,
-    'Year': r.year, 'Entries': r.entries, 'Training Name': r.name, 'Venue': r.venue,
-    'Coy': r.coyCode, 'Employee ID': r.empid, 'Reporting Officer': r.reporting,
-    'Retirement Date': r.retirementDate, 'Reason': r.reason
-  };
+  const map = { 'Application No':r.appNo, 'Employee':r.employee||empName(r.empId),
+    'Type':r.type, 'From':r.from, 'To':r.to, 'Status':r.status, 'Purpose':r.purpose,
+    'Date':r.date, 'Subject':r.subject, 'Order No':r.orderNo, 'From Office':r.fromOffice,
+    'To Office':r.toOffice, 'Request No':r.reqNo, 'Item':r.item, 'Qty':r.qty,
+    'Name':r.name, 'Designation':r.designation, 'Phone':r.phone, 'Office':r.office,
+    'Year':r.year, 'Entries':r.entries, 'Training Name':r.name, 'Venue':r.venue,
+    'Coy':r.coyCode, 'Employee ID':r.empid, 'Reporting Officer':r.reporting,
+    'Retirement Date':r.retirementDate, 'Reason':r.reason };
   return r[h] ?? map[h] ?? '-';
 }
 function empName(id) { const e = DB.employees.find(x=>x.id==id); return e ? e.name : '-'; }
 function renderFiltered(table, searchId, title) {
   const q = document.getElementById(searchId).value;
   const wrap = document.getElementById('tw_' + table + '_' + title.replace(/\s+/g,''));
-  const hm = {
-    leaves: ['Application No','Employee','Type','From','To','Status'],
-    nocs: ['Application No','Employee','Purpose','Date','Status'],
-    transfers: ['Order No','Employee','From Office','To Office','Date','Status'],
-    stores: ['Request No','Employee','Item','Qty','Date','Status'],
-    trainings: ['Training Name','Employee','From','To','Venue','Status'],
-    eis: ['Year','Employee','Entries','Status'],
-    communiques: ['Subject','From','Date','Status'],
-    telephones: ['Name','Designation','Phone','Office'],
-    par: ['Employee','Year','Reporting Officer','Status'],
-    employees: ['Name','Designation','Coy','Employee ID'],
-    sevanivriti: ['Order No','Employee','Retirement Date','Reason','Status'],
-    tyagpatra: ['Application No','Employee','Date','Reason','Status'],
-    barkhast: ['Order No','Employee','Date','Reason','Status'],
-    nilambir: ['Order No','Employee','From','To','Reason','Status']
-  };
+  const hm = { leaves:['Application No','Employee','Type','From','To','Status'],
+    nocs:['Application No','Employee','Purpose','Date','Status'],
+    transfers:['Order No','Employee','From Office','To Office','Date','Status'],
+    stores:['Request No','Employee','Item','Qty','Date','Status'],
+    trainings:['Training Name','Employee','From','To','Venue','Status'],
+    par:['Employee','Year','Reporting Officer','Status'],
+    employees:['Name','Designation','Coy','Employee ID'],
+    sevanivriti:['Order No','Employee','Retirement Date','Reason','Status'],
+    tyagpatra:['Application No','Employee','Date','Reason','Status'],
+    barkhast:['Order No','Employee','Date','Reason','Status'],
+    nilambir:['Order No','Employee','From','To','Reason','Status'] };
   wrap.innerHTML = renderRows(table, hm[table] || [], DB[table] || [], q);
 }
 
-/* ================= EXCEL ================= */
-function exportTableExcel(table, title) {
-  const rows = DB[table] || [];
-  if (!rows.length) return alert('No data to export');
-  const ws = XLSX.utils.json_to_sheet(rows);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, title.substring(0,28));
-  XLSX.writeFile(wb, title.replace(/\s+/g,'_') + '_' + new Date().toISOString().slice(0,10) + '.xlsx');
-}
-function exportTableCSV(table, title) {
-  const rows = DB[table] || [];
-  if (!rows.length) return alert('No data');
-  const headers = Object.keys(rows[0]);
-  const csv = [headers.join(','), ...rows.map(r => headers.map(h => JSON.stringify(r[h] ?? '')).join(','))].join('\n');
-  const blob = new Blob([csv], {type:'text/csv'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = title.replace(/\s+/g,'_') + '.csv'; a.click();
-}
-
-/* ================= STATIC / MISC ================= */
+/* ================= SIMPLE / MISC ================= */
 function simpleStaticTable(title, headers) {
   let th = headers.map(h=>`<th>${h}</th>`).join(''); let rows='';
   for (let i=1;i<=3;i++) rows += '<tr>'+headers.map((h,idx)=>`<td>${idx===0?i:'Sample '+h+' '+i}</td>`).join('')+'</tr>';
   return `<div class="page-title"><span>${title}</span></div><table class="data"><tr>${th}</tr>${rows}</table>`;
 }
-function misTable(title, headers) {
-  let th = headers.map(h=>`<th>${h}</th>`).join(''); let rows='';
-  for (let i=1;i<=3;i++) rows += '<tr>'+headers.map((h,idx)=>`<td>${idx===0?'Row '+i:'Sample'}</td>`).join('')+'</tr>';
-  return `<div class="page-title"><span>${title}</span></div><table class="data"><tr>${th}</tr>${rows}</table>`;
-}
-
-/* ================= DASHBOARD ================= */
 function dashboardHTML() {
-  return `<div class="page-title">My Dashboard</div>
+  return `<div class="page-title">My Dashboard — OFFLINE</div>
     <div class="card-grid">
       <div class="mini-card" onclick="showPage('leave')"><h4>🌴 Leave</h4><p>${DB.leaves.length} records</p></div>
       <div class="mini-card" onclick="showPage('noc')"><h4>📄 NOC</h4><p>${DB.nocs.length} records</p></div>
@@ -544,32 +494,25 @@ function dashboardHTML() {
       <div class="mini-card" onclick="showPage('admin-employees')"><h4>🛠 Employees</h4><p>${DB.employees.length} employees</p></div>
     </div>`;
 }
-
-/* ================= PROFILE / FORMS ================= */
 function profileHTML() {
   const e = DB.employees[0] || { name:'Mr. KALU RAM MEENA', designation:'Constable RAC', empid:'3301623', coyCode:'A' };
   return `<div class="page-title">My Profile</div>
     <table class="data"><tr><th>Field</th><th>Details</th></tr>
-    <tr><td>Name</td><td>${e.name}</td></tr>
-    <tr><td>Employee ID</td><td>${e.empid||'3301623'}</td></tr>
-    <tr><td>Designation</td><td>${e.designation||'-'}</td></tr>
-    <tr><td>Coy</td><td>${e.coyCode||'-'}</td></tr>
+    <tr><td>Name</td><td>${e.name}</td></tr><tr><td>Employee ID</td><td>${e.empid||'3301623'}</td></tr>
+    <tr><td>Designation</td><td>${e.designation||'-'}</td></tr><tr><td>Coy</td><td>${e.coyCode||'-'}</td></tr>
     <tr><td>Posted Office</td><td>Office Of Commandant, Maharana Pratap BN RAC Pratapgarh</td></tr></table>`;
 }
 function empOptions() {
   if (!DB.employees.length) return '<option value="">-- Add employee first --</option>';
   return DB.employees.map(e => `<option value="${e.id}">${e.name} (${e.designation||''})</option>`).join('');
 }
-function leaveApplyHTML() {
-  return `<div class="page-title">Leave Application</div>
-    <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
-    <div class="form-row"><label>Leave Type</label><select id="a_type"><option>Casual Leave</option><option>Earned Leave</option><option>Medical Leave</option></select></div>
-    <div class="form-row"><label>From</label><input type="date" id="a_from"></div>
-    <div class="form-row"><label>To</label><input type="date" id="a_to"></div>
-    <div class="form-row"><label>Reason</label><input id="a_reason"></div>
-    <button class="btn" onclick="submitLeave()">Submit</button>
-    <button class="btn dark" onclick="showPage('leave')">Back</button>`;
-}
+function leaveApplyHTML() { return `<div class="page-title">Leave Application</div>
+  <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
+  <div class="form-row"><label>Leave Type</label><select id="a_type"><option>Casual Leave</option><option>Earned Leave</option><option>Medical Leave</option></select></div>
+  <div class="form-row"><label>From</label><input type="date" id="a_from"></div>
+  <div class="form-row"><label>To</label><input type="date" id="a_to"></div>
+  <button class="btn" onclick="submitLeave()">Submit</button>
+  <button class="btn dark" onclick="showPage('leave')">Back</button>`; }
 function submitLeave() {
   const empId = document.getElementById('a_emp').value; if (!empId) return alert('Select employee');
   const appNo = 'LV-'+new Date().getFullYear()+'-'+String(DB.seq.leaves).padStart(3,'0');
@@ -578,14 +521,11 @@ function submitLeave() {
     to: document.getElementById('a_to').value, status: 'Pending', date: new Date().toLocaleDateString() });
   log('LEAVE APPLY', appNo); saveDB(); alert('Leave submitted: '+appNo); showPage('leave');
 }
-function nocApplyHTML() {
-  return `<div class="page-title">NOC Application</div>
-    <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
-    <div class="form-row"><label>Purpose</label><select id="a_purpose"><option>Passport</option><option>Higher Study</option><option>Other</option></select></div>
-    <div class="form-row"><label>Details</label><input id="a_details"></div>
-    <button class="btn" onclick="submitNOC()">Submit</button>
-    <button class="btn dark" onclick="showPage('noc')">Back</button>`;
-}
+function nocApplyHTML() { return `<div class="page-title">NOC Application</div>
+  <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
+  <div class="form-row"><label>Purpose</label><select id="a_purpose"><option>Passport</option><option>Higher Study</option><option>Other</option></select></div>
+  <button class="btn" onclick="submitNOC()">Submit</button>
+  <button class="btn dark" onclick="showPage('noc')">Back</button>`; }
 function submitNOC() {
   const empId = document.getElementById('a_emp').value; if (!empId) return alert('Select employee');
   const appNo = 'NOC-'+new Date().getFullYear()+'-'+String(DB.seq.nocs).padStart(3,'0');
@@ -593,15 +533,12 @@ function submitNOC() {
     purpose: document.getElementById('a_purpose').value, date: new Date().toLocaleDateString(), status: 'Pending' });
   log('NOC APPLY', appNo); saveDB(); alert('NOC submitted: '+appNo); showPage('noc');
 }
-function transferApplyHTML() {
-  return `<div class="page-title">Transfer Application</div>
-    <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
-    <div class="form-row"><label>From Office</label><input id="a_fromOffice"></div>
-    <div class="form-row"><label>To Office</label><input id="a_toOffice"></div>
-    <div class="form-row"><label>Reason</label><input id="a_reason"></div>
-    <button class="btn" onclick="submitTransfer()">Submit</button>
-    <button class="btn dark" onclick="showPage('transfer')">Back</button>`;
-}
+function transferApplyHTML() { return `<div class="page-title">Transfer Application</div>
+  <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
+  <div class="form-row"><label>From Office</label><input id="a_fromOffice"></div>
+  <div class="form-row"><label>To Office</label><input id="a_toOffice"></div>
+  <button class="btn" onclick="submitTransfer()">Submit</button>
+  <button class="btn dark" onclick="showPage('transfer')">Back</button>`; }
 function submitTransfer() {
   const empId = document.getElementById('a_emp').value; if (!empId) return alert('Select employee');
   const orderNo = 'TR-'+new Date().getFullYear()+'-'+String(DB.seq.transfers).padStart(3,'0');
@@ -610,14 +547,12 @@ function submitTransfer() {
     date: new Date().toLocaleDateString(), status: 'Pending' });
   log('TRANSFER APPLY', orderNo); saveDB(); alert('Transfer submitted: '+orderNo); showPage('transfer');
 }
-function storeApplyHTML() {
-  return `<div class="page-title">Store Application</div>
-    <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
-    <div class="form-row"><label>Item</label><input id="a_item"></div>
-    <div class="form-row"><label>Qty</label><input type="number" id="a_qty"></div>
-    <button class="btn" onclick="submitStore()">Submit</button>
-    <button class="btn dark" onclick="showPage('store')">Back</button>`;
-}
+function storeApplyHTML() { return `<div class="page-title">Store Application</div>
+  <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
+  <div class="form-row"><label>Item</label><input id="a_item"></div>
+  <div class="form-row"><label>Qty</label><input type="number" id="a_qty"></div>
+  <button class="btn" onclick="submitStore()">Submit</button>
+  <button class="btn dark" onclick="showPage('store')">Back</button>`; }
 function submitStore() {
   const empId = document.getElementById('a_emp').value; if (!empId) return alert('Select employee');
   const reqNo = 'ST-'+new Date().getFullYear()+'-'+String(DB.seq.stores).padStart(3,'0');
@@ -626,34 +561,16 @@ function submitStore() {
     date: new Date().toLocaleDateString(), status: 'Pending' });
   log('STORE APPLY', reqNo); saveDB(); alert('Store submitted: '+reqNo); showPage('store');
 }
-function accomApplyHTML() {
-  return `<div class="page-title">Accommodation Application</div>
-    <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
-    <div class="form-row"><label>Type</label><select><option>Quarter</option><option>Hostel</option></select></div>
-    <div class="form-row"><label>Location</label><input></div>
-    <button class="btn" onclick="alert('Accommodation submitted (demo)')">Submit</button>`;
-}
-function loanApplyHTML() {
-  return `<div class="page-title">Loan Application</div>
-    <div class="form-row"><label>Employee</label><select id="a_emp">${empOptions()}</select></div>
-    <div class="form-row"><label>Loan Type</label><select><option>House Building</option><option>Vehicle</option><option>Festival</option></select></div>
-    <div class="form-row"><label>Amount</label><input type="number"></div>
-    <button class="btn" onclick="alert('Loan submitted (demo)')">Submit</button>`;
-}
-function leaveAccountHTML() {
-  return `<div class="page-title">Leave Account</div>
-    <table class="data"><tr><th>Leave Type</th><th>Opening</th><th>Availed</th><th>Balance</th></tr>
-    <tr><td>Casual Leave</td><td>12</td><td>4</td><td>8</td></tr>
-    <tr><td>Earned Leave</td><td>30</td><td>10</td><td>20</td></tr>
-    <tr><td>Medical Leave</td><td>20</td><td>2</td><td>18</td></tr></table>`;
-}
-function pensionHTML() {
-  return `<div class="page-title">Pension Calculator</div>
-    <div class="form-row"><label>Basic Pay</label><input type="number" id="basic" style="width:150px"></div>
-    <div class="form-row"><label>Years of Service</label><input type="number" id="yrs" style="width:100px"></div>
-    <button class="btn" onclick="calcPension()">Calculate</button>
-    <div id="pensionResult" style="margin-top:10px;font-weight:bold;color:#34495e"></div>`;
-}
+function leaveAccountHTML() { return `<div class="page-title">Leave Account</div>
+  <table class="data"><tr><th>Leave Type</th><th>Opening</th><th>Availed</th><th>Balance</th></tr>
+  <tr><td>Casual Leave</td><td>12</td><td>4</td><td>8</td></tr>
+  <tr><td>Earned Leave</td><td>30</td><td>10</td><td>20</td></tr>
+  <tr><td>Medical Leave</td><td>20</td><td>2</td><td>18</td></tr></table>`; }
+function pensionHTML() { return `<div class="page-title">Pension Calculator</div>
+  <div class="form-row"><label>Basic Pay</label><input type="number" id="basic" style="width:150px"></div>
+  <div class="form-row"><label>Years of Service</label><input type="number" id="yrs" style="width:100px"></div>
+  <button class="btn" onclick="calcPension()">Calculate</button>
+  <div id="pensionResult" style="margin-top:10px;font-weight:bold;color:#34495e"></div>`; }
 function calcPension() {
   const b = parseFloat(document.getElementById('basic').value)||0;
   const y = parseFloat(document.getElementById('yrs').value)||0;
@@ -662,12 +579,11 @@ function calcPension() {
 
 /* ================= EMPLOYEE MASTER ================= */
 function employeesHTML() {
-  return `<div class="page-title">
-    <span>👥 Employee Master <span class="count-badge">${DB.employees.length}</span></span>
+  return `<div class="page-title"><span>👥 Employee Master <span class="count-badge">${DB.employees.length}</span></span>
     <div class="actions">
       <button class="btn" onclick="openEmployeeModal()">+ Add Employee</button>
-      <button class="btn excel" onclick="importExcel()">⬆ Import Excel</button>
-      <button class="btn excel" onclick="exportTableExcel('employees','Employee Master')">⬇ Export Excel</button>
+      <button class="btn excel" onclick="importEmployeesCSV()">⬆ Import CSV</button>
+      <button class="btn excel" onclick="exportCSV('employees','Employee Master')">⬇ Export CSV</button>
     </div></div>
     <div class="search-bar">
       <input id="empSearch" placeholder="Search employee..." oninput="filterEmpTable()">
@@ -676,7 +592,7 @@ function employeesHTML() {
     <div id="empTableWrap">${renderEmpTable(DB.employees)}</div>`;
 }
 function renderEmpTable(rows) {
-  if (!rows.length) return '<div class="empty">No employees. Click + Add Employee or Import Excel.</div>';
+  if (!rows.length) return '<div class="empty">No employees. Click + Add Employee or Import CSV.</div>';
   return `<table class="data"><tr><th>ID</th><th>Name</th><th>Designation</th><th>Coy</th><th>Deputation</th><th>Attachments</th><th>Action</th></tr>
   ${rows.map(e => `<tr><td>${e.id}</td><td>${e.name}</td><td>${e.designation||'-'}</td><td>${e.coyCode||'-'}</td>
     <td>${e.deputationId ? (DB.deputations.find(d=>d.id==e.deputationId)?.place||'Yes') : 'No'}</td>
@@ -755,13 +671,11 @@ function openDeputation(empId) {
 }
 function deputationHTML() {
   return `<div class="page-title"><span>✈ Deputation Master <span class="count-badge">${DB.deputations.length}</span></span>
-    <div class="actions"><button class="btn excel" onclick="exportTableExcel('deputations','Deputation Master')">⬇ Export Excel</button></div></div>
+    <div class="actions"><button class="btn excel" onclick="exportCSV('deputations','Deputation Master')">⬇ Export CSV</button></div></div>
     <table class="data"><tr><th>ID</th><th>Employee</th><th>Place</th><th>From</th><th>To</th><th>Order No</th><th>Action</th></tr>
-    ${DB.deputations.length ? DB.deputations.map(d => {
-      const e = DB.employees.find(x=>x.id==d.empId);
+    ${DB.deputations.length ? DB.deputations.map(d => { const e = DB.employees.find(x=>x.id==d.empId);
       return `<tr><td>${d.id}</td><td>${e?e.name:'-'}</td><td>${d.place}</td><td>${d.from}</td><td>${d.to}</td><td>${d.orderNo}</td>
-        <td><button class="btn small danger" onclick="deleteDeputation(${d.id})">Delete</button></td></tr>`;
-    }).join('') : '<tr><td colspan="7" class="empty">No deputations.</td></tr>'}</table>`;
+        <td><button class="btn small danger" onclick="deleteDeputation(${d.id})">Delete</button></td></tr>`; }).join('') : '<tr><td colspan="7" class="empty">No deputations.</td></tr>'}</table>`;
 }
 function deleteDeputation(id) {
   if (!confirm('Delete deputation?')) return;
@@ -793,13 +707,11 @@ function openAttachment(empId) {
 function attachmentsHTML() {
   return `<div class="page-title"><span>📎 Attachments <span class="count-badge">${DB.attachments.length}</span></span></div>
     <table class="data"><tr><th>ID</th><th>Employee</th><th>Title</th><th>File</th><th>Size</th><th>Uploaded</th><th>Action</th></tr>
-    ${DB.attachments.length ? DB.attachments.map(a => {
-      const e = DB.employees.find(x=>x.id==a.empId);
+    ${DB.attachments.length ? DB.attachments.map(a => { const e = DB.employees.find(x=>x.id==a.empId);
       return `<tr><td>${a.id}</td><td>${e?e.name:'-'}</td><td>${a.title}</td>
         <td><span class="attach-link" onclick="downloadAttachment(${a.id})">${a.fileName}</span></td>
         <td>${(a.size/1024).toFixed(1)} KB</td><td>${a.uploadedOn}</td>
-        <td><button class="btn small danger" onclick="deleteAttachment(${a.id})">Delete</button></td></tr>`;
-    }).join('') : '<tr><td colspan="7" class="empty">No attachments.</td></tr>'}</table>`;
+        <td><button class="btn small danger" onclick="deleteAttachment(${a.id})">Delete</button></td></tr>`; }).join('') : '<tr><td colspan="7" class="empty">No attachments.</td></tr>'}</table>`;
 }
 function downloadAttachment(id) {
   const a = DB.attachments.find(x=>x.id==id);
@@ -813,7 +725,7 @@ function deleteAttachment(id) {
 function coyHTML() {
   return `<div class="page-title"><span>🏢 Coy Master <span class="count-badge">${DB.coy.length}</span></span>
     <div class="actions"><button class="btn" onclick="openCoyModal()">+ Add Coy</button>
-    <button class="btn excel" onclick="exportTableExcel('coy','Coy Master')">⬇ Export Excel</button></div></div>
+    <button class="btn excel" onclick="exportCSV('coy','Coy Master')">⬇ Export CSV</button></div></div>
     <table class="data"><tr><th>ID</th><th>Code</th><th>Name</th><th>Location</th><th>Action</th></tr>
     ${DB.coy.map(c => `<tr><td>${c.id}</td><td>${c.code}</td><td>${c.name}</td><td>${c.location}</td>
       <td><button class="btn small" onclick="openCoyModal(${c.id})">Edit</button>
@@ -841,72 +753,83 @@ function deleteCoy(id) { if (!confirm('Delete coy?')) return; DB.coy = DB.coy.fi
 function deptHTML() { return genericMaster('Department','departments',['Code','Name'],['code','name']); }
 function officeHTML() { return genericMaster('Office','offices',['Code','Name','District'],['code','name','district']); }
 function designationHTML() { return genericMaster('Designation','designations',['Code','Name','Level'],['code','name','level']); }
-function rolesHTML() { return genericMaster('Role','roles',['Role','Description','Users'],['role','description','users']); }
 function genericMaster(title, table, headers, fields) {
   const rows = DB[table].map(r => `<tr><td>${r.id}</td>${headers.map((h,i)=>`<td>${r[fields[i]]||''}</td>`).join('')}
     <td><button class="btn small" onclick="openGenericModal('${table}','${title}',${r.id})">Edit</button>
     <button class="btn small danger" onclick="deleteGeneric('${table}',${r.id})">Delete</button></td></tr>`).join('');
   return `<div class="page-title"><span>${title} Master <span class="count-badge">${DB[table].length}</span></span>
     <div class="actions"><button class="btn" onclick="openGenericModal('${table}','${title}')">+ Add ${title}</button>
-    <button class="btn excel" onclick="exportTableExcel('${table}','${title} Master')">⬇ Export Excel</button></div></div>
+    <button class="btn excel" onclick="exportCSV('${table}','${title} Master')">⬇ Export CSV</button></div></div>
     <table class="data"><tr><th>ID</th>${headers.map(h=>`<th>${h}</th>`).join('')}<th>Action</th></tr>
     ${rows || `<tr><td colspan="${headers.length+2}" class="empty">No records.</td></tr>`}</table>`;
 }
 function openGenericModal(table, title, id) {
   const rec = id ? DB[table].find(x=>x.id==id) : {};
-  const fieldsMap = {
-    departments: [['code','Code'],['name','Name']], offices: [['code','Code'],['name','Name'],['district','District']],
-    designations: [['code','Code'],['name','Name'],['level','Level']], roles: [['role','Role'],['description','Description'],['users','Users']]
-  };
-  const fields = fieldsMap[table];
+  const fm = { departments:[['code','Code'],['name','Name']], offices:[['code','Code'],['name','Name'],['district','District']],
+    designations:[['code','Code'],['name','Name'],['level','Level']] };
+  const fields = fm[table];
   document.getElementById('modalTitle').textContent = (id?'Edit ':'Add ') + title;
   document.getElementById('modalBody').innerHTML = fields.map(([k,l])=>`<div class="form-row"><label>${l}</label><input id="f_${k}" value="${rec[k]||''}"></div>`).join('');
   document.getElementById('modalSaveBtn').onclick = () => {
     const data = {}; fields.forEach(([k])=> data[k] = document.getElementById('f_'+k).value.trim());
     if (id) { Object.assign(rec, data); log('UPDATE', title+' '+rec.id); }
     else { DB[table].push({ id: nextId(table), ...data }); log('ADD', title+' '+data[fields[0][0]]); }
-    saveDB(); closeModal(); showPage('admin-' + ({departments:'dept',offices:'office',designations:'designation',roles:'roles'}[table]));
+    saveDB(); closeModal(); showPage('admin-' + ({departments:'dept',offices:'office',designations:'designation'}[table]));
   };
   openModal();
 }
 function deleteGeneric(table, id) {
   if (!confirm('Delete?')) return;
   DB[table] = DB[table].filter(x=>x.id!=id); log('DELETE', table+' '+id);
-  saveDB(); showPage('admin-' + ({departments:'dept',offices:'office',designations:'designation',roles:'roles'}[table]));
+  saveDB(); showPage('admin-' + ({departments:'dept',offices:'office',designations:'designation'}[table]));
 }
 function logsHTML() {
   return `<div class="page-title"><span>📜 Audit Logs <span class="count-badge">${DB.logs.length}</span></span>
-    <div class="actions"><button class="btn excel" onclick="exportTableExcel('logs','Audit Logs')">⬇ Export Excel</button></div></div>
+    <div class="actions"><button class="btn excel" onclick="exportCSV('logs','Audit Logs')">⬇ Export CSV</button></div></div>
     <table class="data"><tr><th>ID</th><th>Date</th><th>User</th><th>Action</th><th>Detail</th></tr>
     ${DB.logs.length ? DB.logs.slice().reverse().map(l=>`<tr><td>${l.id}</td><td>${l.date}</td><td>${l.user}</td><td>${l.action}</td><td>${l.detail}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No logs.</td></tr>'}</table>`;
 }
 
-/* ================= EXCEL IMPORT ================= */
-function importExcel() {
+/* ================= EMPLOYEE CSV IMPORT ================= */
+function importEmployeesCSV() {
+  importCSV((rows) => {
+    let added = 0;
+    rows.forEach(row => {
+      const name = row.Name || row.name || row.NAME;
+      if (!name) return;
+      DB.employees.push({ id: nextId('employees'), name: String(name).trim(),
+        designation: row.Designation || row.designation || 'Constable',
+        coyCode: row.Coy || row.coy || 'A',
+        empid: row['Employee ID'] || row.empid || '', deputationId: null });
+      added++;
+    });
+    log('IMPORT CSV', added + ' employees'); saveDB();
+    alert(added + ' employees imported'); showPage('admin-employees');
+  });
+}
+
+/* ================= BACKUP / RESTORE (offline file) ================= */
+function backupData() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'rajkaj_backup_' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+  log('BACKUP', 'Full data backup');
+}
+function restoreData() {
   const input = document.createElement('input');
-  input.type = 'file'; input.accept = '.xlsx,.xls,.csv';
+  input.type = 'file'; input.accept = '.json';
   input.onchange = (ev) => {
     const file = ev.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
-      const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const json = XLSX.utils.sheet_to_json(ws);
-      if (!json.length) return alert('No rows');
-      let added = 0;
-      json.forEach(row => {
-        const name = row.Name || row.name || row.NAME;
-        if (!name) return;
-        DB.employees.push({ id: nextId('employees'), name: String(name).trim(),
-          designation: row.Designation || row.designation || 'Constable',
-          coyCode: row.Coy || row.coy || 'A',
-          empid: row['Employee ID'] || row.empid || '', deputationId: null });
-        added++;
-      });
-      log('IMPORT EXCEL', added + ' employees'); saveDB();
-      alert(added + ' employees imported'); showPage('admin-employees');
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data.employees) return alert('Invalid backup file');
+        if (!confirm('Restore will replace current data. Continue?')) return;
+        DB = data; saveDB(); alert('Data restored'); showPage('dashboard');
+      } catch (err) { alert('Invalid JSON: ' + err.message); }
     };
-    reader.readAsArrayBuffer(file);
+    reader.readAsText(file);
   };
   input.click();
 }
