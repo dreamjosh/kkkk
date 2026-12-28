@@ -5,16 +5,9 @@
 <title>Maharana Pratap BN - HRMS Software v5</title>
 <style>
   :root {
-    --c-header: #34495e;
-    --c-sidebar: #eef5f7;
-    --c-bg: #9DC8D8;
-    --c-accent: #55bab2;
-    --c-accent-dark: #3a9d96;
-    --c-border: #79A9C1;
-    --c-card: #6f8fa8;
-    --c-card-hover: #5a7d99;
-    --c-text: #222;
-    --c-content: #ffffff;
+    --c-header: #34495e; --c-sidebar: #eef5f7; --c-bg: #9DC8D8; --c-accent: #55bab2;
+    --c-accent-dark: #3a9d96; --c-border: #79A9C1; --c-card: #6f8fa8; --c-card-hover: #5a7d99;
+    --c-text: #222; --c-content: #ffffff;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Arial, Helvetica, sans-serif; background: var(--c-bg); color: var(--c-text); }
@@ -56,12 +49,10 @@
   table.data tr:nth-child(even) td { background: #f4f9fb; }
   .btn { background: var(--c-accent); color: #fff; border: none; padding: 6px 12px; border-radius: 3px; cursor: pointer; font-size: 12px; margin: 2px; }
   .btn:hover { background: var(--c-accent-dark); }
-  .btn.dark { background: var(--c-header); }
-  .btn.dark:hover { background: #263545; }
-  .btn.danger { background: #c0392b; }
-  .btn.danger:hover { background: #962d22; }
-  .btn.excel { background: #1f7244; }
-  .btn.excel:hover { background: #145430; }
+  .btn.dark { background: var(--c-header); } .btn.dark:hover { background: #263545; }
+  .btn.danger { background: #c0392b; } .btn.danger:hover { background: #962d22; }
+  .btn.excel { background: #1f7244; } .btn.excel:hover { background: #145430; }
+  .btn.pdf { background: #dc2626; } .btn.pdf:hover { background: #b91c1c; }
   .btn.small { padding: 3px 8px; font-size: 11px; }
   .form-row { margin-bottom: 10px; font-size: 13px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .form-row label { width: 170px; font-weight: 600; }
@@ -90,6 +81,27 @@
   .emp-hint { font-size: 12px; color: var(--c-header); background: #fff; border: 1px dashed var(--c-border); padding: 6px 10px; border-radius: 4px; }
   .theme-swatch { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #ccc; cursor: pointer; margin-right: 6px; }
   .theme-swatch.active { box-shadow: 0 0 0 2px var(--c-header); }
+
+  /* ===== PL FORM PRINT / PDF SHEET ===== */
+  #plSheet {
+    background: #fff; color: #000; max-width: 800px; margin: 0 auto;
+    padding: 18px 22px; border: 1px solid #ccc; font-family: 'Noto Sans Devanagari','Arial',sans-serif;
+    font-size: 12.5px; line-height: 1.6;
+  }
+  #plSheet .pl-title { text-align: center; font-weight: bold; font-size: 14px; margin-bottom: 12px; border-bottom: 1.5px solid #000; padding-bottom: 6px; }
+  #plSheet table { width: 100%; border-collapse: collapse; }
+  #plSheet td { border: 1px solid #000; padding: 5px 8px; vertical-align: top; font-size: 12px; }
+  #plSheet td.n { width: 32px; text-align: center; font-weight: bold; }
+  #plSheet td.q { width: 46%; font-weight: 600; }
+  #plSheet .val { white-space: pre-line; }
+  #plSheet .sign-row { border: none; }
+  #plSheet .sign-row td { border: none; padding-top: 18px; font-size: 12px; }
+  #plSheet .subhead { text-align: center; font-weight: bold; margin: 12px 0 6px; font-size: 13px; }
+  @media print {
+    body * { visibility: hidden; }
+    #plSheet, #plSheet * { visibility: visible; }
+    #plSheet { position: absolute; left: 0; top: 0; width: 100%; max-width: 100%; border: none; }
+  }
 </style>
 </head>
 <body>
@@ -138,7 +150,8 @@
       </ul>
       <li class="has-sub" onclick="toggleSub(this)">📝 Application Corner</li>
       <ul class="submenu">
-        <li onclick="showPage('app-leave')">Leave Application</li>
+        <li onclick="showPage('app-leave')">Leave Application (Auto-Fill)</li>
+        <li onclick="showPage('app-plform')">PL FORM (PDF)</li>
         <li onclick="showPage('app-noc')">NOC Application</li>
         <li onclick="showPage('app-transfer')">Transfer Application</li>
         <li onclick="showPage('app-store')">Store Application</li>
@@ -186,15 +199,14 @@
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const DB_KEY = 'maharana_pratap_bn_v5';
 const DEFAULT_SETTINGS = {
-  orgName: 'Maharana Pratap BN',
-  orgShort: 'HRMS',
+  orgName: 'Maharana Pratap BN', orgShort: 'HRMS',
   deptLabel: 'Office Of Commandant, Maharana Pratap BN',
-  userName: 'Mr. KALU RAM MEENA',
-  userRole: 'AP: Constable — OFFLINE',
-  theme: 'default'
+  userName: 'Mr. KALU RAM MEENA', userRole: 'AP: Constable — OFFLINE', theme: 'default'
 };
 const THEMES = {
   default: { header:'#34495e', sidebar:'#eef5f7', bg:'#9DC8D8', accent:'#55bab2', accentDark:'#3a9d96', border:'#79A9C1', card:'#6f8fa8', cardHover:'#5a7d99' },
@@ -237,18 +249,14 @@ function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
 function nextId(tbl) { return DB.seq[tbl]++; }
 function log(action, detail) { DB.logs.push({ id: nextId('logs'), date: new Date().toLocaleString(), user: DB.settings.userName, action, detail }); saveDB(); }
 
-/* ================= THEME / SETTINGS APPLY ================= */
+/* ================= THEME / SETTINGS ================= */
 function applyTheme() {
   const t = THEMES[DB.settings.theme] || THEMES.default;
   const r = document.documentElement.style;
-  r.setProperty('--c-header', t.header);
-  r.setProperty('--c-sidebar', t.sidebar);
-  r.setProperty('--c-bg', t.bg);
-  r.setProperty('--c-accent', t.accent);
-  r.setProperty('--c-accent-dark', t.accentDark);
-  r.setProperty('--c-border', t.border);
-  r.setProperty('--c-card', t.card);
-  r.setProperty('--c-card-hover', t.cardHover);
+  r.setProperty('--c-header', t.header); r.setProperty('--c-sidebar', t.sidebar);
+  r.setProperty('--c-bg', t.bg); r.setProperty('--c-accent', t.accent);
+  r.setProperty('--c-accent-dark', t.accentDark); r.setProperty('--c-border', t.border);
+  r.setProperty('--c-card', t.card); r.setProperty('--c-card-hover', t.cardHover);
 }
 function applyHeader() {
   const s = DB.settings;
@@ -283,6 +291,7 @@ function showPage(key) {
     'emp-leave': { title: 'Leave Account', html: leaveAccountHTML() },
     'emp-par': { title: 'PAR / APAR', html: dynamicTable('par','PAR / APAR',['कर्मचारी','वर्ष','रिपोर्टिंग अधिकारी','स्थिति']) },
     'app-leave': { title: 'Leave Application (Auto-Fill)', html: leaveApplyHTML() },
+    'app-plform': { title: 'PL FORM (PDF)', html: plFormHTML() },
     'app-noc': { title: 'NOC Application', html: nocApplyHTML() },
     'app-transfer': { title: 'Transfer Application', html: transferApplyHTML() },
     'app-store': { title: 'Store Application', html: storeApplyHTML() },
@@ -308,9 +317,10 @@ function showPage(key) {
   document.getElementById('activeTab').textContent = p.title;
   document.getElementById('contentArea').innerHTML = p.html;
   if (key === 'app-leave') setTimeout(initLeaveAutoFill, 0);
+  if (key === 'app-plform') setTimeout(initPLForm, 0);
 }
 
-/* ================= SETTINGS PAGE ================= */
+/* ================= SETTINGS ================= */
 function settingsHTML() {
   const s = DB.settings;
   const swatches = Object.keys(THEMES).map(k =>
@@ -322,7 +332,7 @@ function settingsHTML() {
     <div class="form-row"><label>कार्यालय / विभाग</label><input id="st_deptLabel" value="${s.deptLabel}"></div>
     <div class="form-row"><label>यूजर का नाम</label><input id="st_userName" value="${s.userName}"></div>
     <div class="form-row"><label>यूजर पद / रोल</label><input id="st_userRole" value="${s.userRole}"></div>
-    <div class="form-row"><label>कलर थीम</label><div>${swatches} <span id="st_themeName" style="font-size:12px;">(${s.theme})</span></div></div>
+    <div class="form-row"><label>कलर थीम</label><div>${swatches} <span style="font-size:12px;">(${s.theme})</span></div></div>
     <div class="form-row"><label>कस्टम कलर</label>
       <input type="color" id="st_customHeader" value="${THEMES[s.theme]?.header||'#34495e'}" onchange="setCustom('header',this.value)">
       <input type="color" id="st_customAccent" value="${THEMES[s.theme]?.accent||'#55bab2'}" onchange="setCustom('accent',this.value)">
@@ -333,22 +343,14 @@ function settingsHTML() {
       <button class="btn dark" onclick="resetSettings()">🔄 डिफ़ॉल्ट सेटिंग</button>
       <button class="btn danger" onclick="clearAllData()">🗑 सारा डेटा मिटाएं</button>
       <button class="btn excel" onclick="loadDemoData()">📥 डेमो डेटा लोड करें</button>
-    </div>
-    <div style="margin-top:14px;font-size:12px;color:#555;">
-      * कलर बदलते ही पूरा पेज (Home, Sidebar, Tables, Buttons) उसी थीम में बदल जाएगा और सेव रहेगा।
     </div>`;
 }
-function pickTheme(k) {
-  DB.settings.theme = k;
-  saveDB(); applyTheme(); showPage('admin-settings');
-}
+function pickTheme(k) { DB.settings.theme = k; saveDB(); applyTheme(); showPage('admin-settings'); }
 function setCustom(which, val) {
   const t = { ...(THEMES[DB.settings.theme] || THEMES.default) };
-  if (which === 'header') { t.header = val; }
+  if (which === 'header') t.header = val;
   if (which === 'accent') { t.accent = val; t.accentDark = val; }
-  THEMES.custom = t;
-  DB.settings.theme = 'custom';
-  saveDB(); applyTheme(); showPage('admin-settings');
+  THEMES.custom = t; DB.settings.theme = 'custom'; saveDB(); applyTheme(); showPage('admin-settings');
 }
 function saveSettings() {
   const s = DB.settings;
@@ -357,19 +359,14 @@ function saveSettings() {
   s.deptLabel = document.getElementById('st_deptLabel').value.trim() || DEFAULT_SETTINGS.deptLabel;
   s.userName = document.getElementById('st_userName').value.trim() || DEFAULT_SETTINGS.userName;
   s.userRole = document.getElementById('st_userRole').value.trim() || DEFAULT_SETTINGS.userRole;
-  saveDB(); applyHeader(); applyTheme();
-  log('SETTINGS', 'Updated'); alert('सेटिंग सेव हो गई'); showPage('admin-settings');
+  saveDB(); applyHeader(); applyTheme(); log('SETTINGS','Updated'); alert('सेटिंग सेव हो गई'); showPage('admin-settings');
 }
-function resetSettings() {
-  if (!confirm('डिफ़ॉल्ट सेटिंग पर लौटें?')) return;
-  DB.settings = { ...DEFAULT_SETTINGS }; saveDB(); applyHeader(); applyTheme(); showPage('admin-settings');
-}
+function resetSettings() { if (!confirm('डिफ़ॉल्ट सेटिंग पर लौटें?')) return; DB.settings = { ...DEFAULT_SETTINGS }; saveDB(); applyHeader(); applyTheme(); showPage('admin-settings'); }
 function clearAllData() {
-  if (!confirm('सारा डेटा (कर्मचारी, अवकाश आदि) मिट जाएगा। जारी रखें?')) return;
+  if (!confirm('सारा डेटा मिट जाएगा। जारी रखें?')) return;
   const keepSettings = { ...DB.settings };
   DB = JSON.parse(JSON.stringify({
-    settings: keepSettings,
-    employees: [], deputations: [], attachments: [],
+    settings: keepSettings, employees: [], deputations: [], attachments: [],
     leaves: [], nocs: [], transfers: [], stores: [], trainings: [], par: [],
     sevanivriti: [], tyagpatra: [], barkhast: [], nilambir: [],
     coy: [ { id: 1, code: 'A', name: 'A Coy', location: 'Pratapgarh' } ],
@@ -443,11 +440,11 @@ function openEmployeeModal(id) {
   const e = id ? DB.employees.find(x=>x.id==id) : {};
   document.getElementById('modalTitle').textContent = id ? 'Edit Employee' : 'Add Employee';
   document.getElementById('modalBody').innerHTML = `
-    <div class="form-row"><label>क्र.सं. (Sr)</label><input id="f_sr" value="${e.sr||''}" placeholder="जैसे: 1"></div>
-    <div class="form-row"><label>नाम अधिकारी/कर्मचारी *</label><input id="f_name" value="${e.name||''}" placeholder="जैसे: MAMTA"></div>
-    <div class="form-row"><label>पिता का नाम</label><input id="f_fatherName" value="${e.fatherName||''}" placeholder="जैसे: MADAN BARODIYA"></div>
-    <div class="form-row"><label>पद / बैज नं.</label><input id="f_beltNo" value="${e.beltNo||''}" placeholder="जैसे: CT/161"></div>
-    <div class="form-row"><label>जाति (Caste)</label><input id="f_caste" value="${e.caste||''}" placeholder="जैसे: MEENA / RAIGAR"></div>
+    <div class="form-row"><label>क्र.सं. (Sr)</label><input id="f_sr" value="${e.sr||''}"></div>
+    <div class="form-row"><label>नाम अधिकारी/कर्मचारी *</label><input id="f_name" value="${e.name||''}"></div>
+    <div class="form-row"><label>पिता का नाम</label><input id="f_fatherName" value="${e.fatherName||''}"></div>
+    <div class="form-row"><label>पद / बैज नं.</label><input id="f_beltNo" value="${e.beltNo||''}"></div>
+    <div class="form-row"><label>जाति (Caste)</label><input id="f_caste" value="${e.caste||''}"></div>
     <div class="form-row"><label>वर्ग (Category)</label><select id="f_category">
       <option ${e.category==='ST'?'selected':''}>ST</option>
       <option ${e.category==='SC'?'selected':''}>SC</option>
@@ -457,22 +454,16 @@ function openEmployeeModal(id) {
       <option ${e.category==='-'?'selected':''}>-</option>
       <option ${!e.category?'selected':''}></option>
     </select></div>
-    <div class="form-row"><label>गृह जिला</label><input id="f_homeDistrict" value="${e.homeDistrict||''}" placeholder="जैसे: DAUSA"></div>
-    <div class="form-row"><label>तैनाती स्थान / कम्पनी</label><input id="f_deputationPlace" value="${e.deputationPlace||''}" placeholder="जैसे: F Coy / HQ PRATAPGARH"></div>
-    <div class="form-row"><label>मो.नं.</label><input id="f_mobile" value="${e.mobile||''}" placeholder="जैसे: 6375286473"></div>`;
+    <div class="form-row"><label>गृह जिला</label><input id="f_homeDistrict" value="${e.homeDistrict||''}"></div>
+    <div class="form-row"><label>तैनाती स्थान / कम्पनी</label><input id="f_deputationPlace" value="${e.deputationPlace||''}"></div>
+    <div class="form-row"><label>मो.नं.</label><input id="f_mobile" value="${e.mobile||''}"></div>`;
   document.getElementById('modalSaveBtn').onclick = () => {
-    const data = {
-      sr: document.getElementById('f_sr').value.trim(),
-      name: document.getElementById('f_name').value.trim(),
-      fatherName: document.getElementById('f_fatherName').value.trim(),
-      beltNo: document.getElementById('f_beltNo').value.trim(),
-      caste: document.getElementById('f_caste').value.trim(),
-      category: document.getElementById('f_category').value,
-      homeDistrict: document.getElementById('f_homeDistrict').value.trim(),
-      deputationPlace: document.getElementById('f_deputationPlace').value.trim(),
-      mobile: document.getElementById('f_mobile').value.trim()
-    };
-    if (!data.name) return alert('नाम अधिकारी/कर्मचारी आवश्यक है');
+    const data = { sr: document.getElementById('f_sr').value.trim(), name: document.getElementById('f_name').value.trim(),
+      fatherName: document.getElementById('f_fatherName').value.trim(), beltNo: document.getElementById('f_beltNo').value.trim(),
+      caste: document.getElementById('f_caste').value.trim(), category: document.getElementById('f_category').value,
+      homeDistrict: document.getElementById('f_homeDistrict').value.trim(), deputationPlace: document.getElementById('f_deputationPlace').value.trim(),
+      mobile: document.getElementById('f_mobile').value.trim() };
+    if (!data.name) return alert('नाम आवश्यक है');
     if (id) { Object.assign(e, data); log('UPDATE','Employee '+e.name); }
     else { DB.employees.push({ id: nextId('employees'), ...data, deputationId: null }); log('ADD','Employee '+data.name); }
     saveDB(); closeModal(); showPage('admin-employees');
@@ -510,13 +501,10 @@ function openDeputation(empId) {
     <div class="form-row"><label>तक</label><input type="date" id="f_to"></div>
     <div class="form-row"><label>आदेश संख्या</label><input id="f_order"></div>`;
   document.getElementById('modalSaveBtn').onclick = () => {
-    const place = document.getElementById('f_place').value.trim();
-    if (!place) return alert('Place required');
-    const d = { id: nextId('deputations'), empId, place,
-      from: document.getElementById('f_from').value, to: document.getElementById('f_to').value,
-      orderNo: document.getElementById('f_order').value };
-    DB.deputations.push(d); e.deputationId = d.id;
-    log('DEPUTATION', e.name + ' → ' + place);
+    const place = document.getElementById('f_place').value.trim(); if (!place) return alert('Place required');
+    const d = { id: nextId('deputations'), empId, place, from: document.getElementById('f_from').value,
+      to: document.getElementById('f_to').value, orderNo: document.getElementById('f_order').value };
+    DB.deputations.push(d); e.deputationId = d.id; log('DEPUTATION', e.name + ' → ' + place);
     saveDB(); closeModal(); showPage('admin-employees');
   };
   openModal();
@@ -535,18 +523,16 @@ function openAttachment(empId) {
     reader.onload = () => {
       DB.attachments.push({ id: nextId('attachments'), empId, title, fileName: file.name,
         size: file.size, data: reader.result, uploadedOn: new Date().toLocaleString() });
-      log('ATTACH', e.name + ' → ' + file.name);
-      saveDB(); closeModal(); showPage('admin-employees');
+      log('ATTACH', e.name + ' → ' + file.name); saveDB(); closeModal(); showPage('admin-employees');
     };
     reader.readAsDataURL(file);
   };
   openModal();
 }
 
-/* ================= CSV EXPORT/IMPORT ================= */
+/* ================= CSV ================= */
 function exportEmployeesCSV() {
-  const rows = DB.employees;
-  if (!rows.length) return alert('No data');
+  const rows = DB.employees; if (!rows.length) return alert('No data');
   const headers = EMP_HEADERS;
   const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => EMP_COLS.map(k => '"' + String(r[k] ?? '').replace(/"/g,'""') + '"').join(','))].join('\r\n');
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
@@ -555,8 +541,7 @@ function exportEmployeesCSV() {
   log('EXPORT CSV', 'Employees (' + rows.length + ')');
 }
 function importEmployeesCSV() {
-  const input = document.createElement('input');
-  input.type = 'file'; input.accept = '.csv';
+  const input = document.createElement('input'); input.type = 'file'; input.accept = '.csv';
   input.onchange = (ev) => {
     const file = ev.target.files[0]; if (!file) return;
     const reader = new FileReader();
@@ -567,27 +552,22 @@ function importEmployeesCSV() {
       const headers = parseCSVLine(lines[0]).map(h => h.trim());
       let added = 0;
       lines.slice(1).forEach(l => {
-        const vals = parseCSVLine(l);
-        const obj = {}; headers.forEach((h,i) => obj[h] = (vals[i]||'').trim());
+        const vals = parseCSVLine(l); const obj = {};
+        headers.forEach((h,i) => obj[h] = (vals[i]||'').trim());
         const name = obj['नाम अधिकारी/कर्मचारी'] || obj.Name || obj.name || obj.NAME;
         if (!name) return;
-        DB.employees.push({
-          id: nextId('employees'),
-          sr: obj['क्र.सं.'] || obj.Sr || obj.sr || '',
-          name: String(name).trim(),
+        DB.employees.push({ id: nextId('employees'),
+          sr: obj['क्र.सं.'] || obj.Sr || obj.sr || '', name: String(name).trim(),
           fatherName: obj['पिता का नाम'] || obj.FatherName || obj.fatherName || '',
           beltNo: obj['पद / बैज नं.'] || obj.BeltNo || obj.beltNo || '',
           caste: obj['जाति'] || obj.Caste || obj.caste || '',
           category: obj['वर्ग'] || obj.Category || obj.category || '',
           homeDistrict: obj['गृह जिला'] || obj.HomeDistrict || obj.homeDistrict || '',
           deputationPlace: obj['तैनाती स्थान / कम्पनी'] || obj.DeputationPlace || obj.deputationPlace || '',
-          mobile: obj['मो.नं.'] || obj.Mobile || obj.mobile || '',
-          deputationId: null
-        });
+          mobile: obj['मो.नं.'] || obj.Mobile || obj.mobile || '', deputationId: null });
         added++;
       });
-      log('IMPORT CSV', added + ' employees'); saveDB();
-      alert(added + ' employees imported'); showPage('admin-employees');
+      log('IMPORT CSV', added + ' employees'); saveDB(); alert(added + ' employees imported'); showPage('admin-employees');
     };
     reader.readAsText(file);
   };
@@ -615,25 +595,22 @@ function renderRows(table, headers, rows, q) {
   return `<table class="data"><tr>${th}</tr>${body}</table>`;
 }
 function getRowVal(r, h) {
-  const map = {
-    'क्र.सं.': r.sr || r.id, 'नाम अधिकारी/कर्मचारी': r.name, 'पिता का नाम': r.fatherName,
+  const map = { 'क्र.सं.': r.sr || r.id, 'नाम अधिकारी/कर्मचारी': r.name, 'पिता का नाम': r.fatherName,
     'पद / बैज नं.': r.beltNo, 'जाति': r.caste, 'वर्ग': r.category, 'गृह जिला': r.homeDistrict,
     'तैनाती स्थान / कम्पनी': r.deputationPlace, 'मो.नं.': r.mobile,
     'कर्मचारी': r.employee || empName(r.empId), 'आवेदन संख्या': r.appNo, 'आदेश संख्या': r.orderNo,
-    'प्रकार': r.type, 'से': r.from, 'तक': r.to, 'स्थिति': r.status,
-    'उद्देश्य': r.purpose, 'दिनांक': r.date, 'पुराना कार्यालय': r.fromOffice, 'नया कार्यालय': r.toOffice,
+    'प्रकार': r.type, 'से': r.from, 'तक': r.to, 'स्थिति': r.status, 'उद्देश्य': r.purpose,
+    'दिनांक': r.date, 'पुराना कार्यालय': r.fromOffice, 'नया कार्यालय': r.toOffice,
     'सेवानिवृत्ति दिनांक': r.retirementDate, 'कारण': r.reason, 'अनुरोध संख्या': r.reqNo,
     'वस्तु': r.item, 'मात्रा': r.qty, 'प्रशिक्षण नाम': r.name, 'स्थान': r.venue,
-    'वर्ष': r.year, 'रिपोर्टिंग अधिकारी': r.reporting
-  };
+    'वर्ष': r.year, 'रिपोर्टिंग अधिकारी': r.reporting };
   return r[h] ?? map[h] ?? '-';
 }
 function empName(id) { const e = DB.employees.find(x=>x.id==id); return e ? e.name : '-'; }
 function renderFiltered(table, searchId, title) {
   const q = document.getElementById(searchId).value;
   const wrap = document.getElementById('tw_' + table + '_' + title.replace(/[^a-zA-Z0-9]/g,''));
-  const hm = {
-    leaves:['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','कारण','स्थिति'],
+  const hm = { leaves:['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','कारण','स्थिति'],
     nocs:['आवेदन संख्या','कर्मचारी','उद्देश्य','दिनांक','स्थिति'],
     transfers:['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति'],
     stores:['अनुरोध संख्या','कर्मचारी','वस्तु','मात्रा','दिनांक','स्थिति'],
@@ -643,15 +620,11 @@ function renderFiltered(table, searchId, title) {
     sevanivriti:['आदेश संख्या','कर्मचारी','सेवानिवृत्ति दिनांक','कारण','स्थिति'],
     tyagpatra:['आवेदन संख्या','कर्मचारी','दिनांक','कारण','स्थिति'],
     barkhast:['आदेश संख्या','कर्मचारी','दिनांक','कारण','स्थिति'],
-    nilambir:['आदेश संख्या','कर्मचारी','से','तक','कारण','स्थिति']
-  };
+    nilambir:['आदेश संख्या','कर्मचारी','से','तक','कारण','स्थिति'] };
   wrap.innerHTML = renderRows(table, hm[table] || [], DB[table] || [], q);
 }
-
-/* ================= CSV EXPORT (generic) ================= */
 function exportCSV(table, title) {
-  const rows = DB[table] || [];
-  if (!rows.length) return alert('No data');
+  const rows = DB[table] || []; if (!rows.length) return alert('No data');
   const headers = Object.keys(rows[0]);
   const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => headers.map(h => '"'+String(r[h]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
@@ -671,8 +644,7 @@ function parseCSVLine(line) {
 
 /* ================= AUTO-FILL LEAVE FORM ================= */
 function initLeaveAutoFill() {
-  const searchInput = document.getElementById('lf_search');
-  if (!searchInput) return;
+  const searchInput = document.getElementById('lf_search'); if (!searchInput) return;
   searchInput.addEventListener('input', function() {
     const q = this.value.toLowerCase().trim();
     const hint = document.getElementById('lf_hint');
@@ -680,16 +652,12 @@ function initLeaveAutoFill() {
     const found = DB.employees.filter(e =>
       String(e.name||'').toLowerCase().includes(q) ||
       String(e.beltNo||'').toLowerCase().includes(q) ||
-      String(e.mobile||'').toLowerCase().includes(q)
-    );
+      String(e.mobile||'').toLowerCase().includes(q));
     if (found.length === 1) {
       hint.innerHTML = `✅ मिल गया: <strong>${found[0].name}</strong> (${found[0].beltNo||''}) — ${found[0].deputationPlace||''}`;
       fillLeaveForm(found[0]);
-    } else if (found.length > 1) {
-      hint.innerHTML = `🔍 ${found.length} मिले — कृपया और टाइप करें...`;
-    } else {
-      hint.textContent = '❌ कोई कर्मचारी नहीं मिला';
-    }
+    } else if (found.length > 1) hint.innerHTML = `🔍 ${found.length} मिले — कृपया और टाइप करें...`;
+    else hint.textContent = '❌ कोई कर्मचारी नहीं मिला';
   });
 }
 function fillLeaveForm(emp) {
@@ -701,18 +669,15 @@ function fillLeaveForm(emp) {
   document.getElementById('lf_empId').value = emp.id;
 }
 function calcLeaveDays() {
-  const from = document.getElementById('lf_from').value;
-  const to = document.getElementById('lf_to').value;
+  const from = document.getElementById('lf_from').value, to = document.getElementById('lf_to').value;
   const out = document.getElementById('lf_days');
   if (!from || !to) { out.value = ''; return; }
   const d1 = new Date(from), d2 = new Date(to);
   if (d2 < d1) { out.value = '⚠ तिथि गलत'; return; }
-  const days = Math.floor((d2 - d1) / (1000*60*60*24)) + 1;
-  out.value = days + ' दिन';
+  out.value = (Math.floor((d2 - d1) / (1000*60*60*24)) + 1) + ' दिन';
 }
 function autoMaternity() {
-  const edd = document.getElementById('lf_edd')?.value;
-  if (!edd) return;
+  const edd = document.getElementById('lf_edd')?.value; if (!edd) return;
   const start = new Date(edd); start.setDate(start.getDate() - 7);
   const end = new Date(edd); end.setDate(end.getDate() + 173);
   document.getElementById('lf_from').value = start.toISOString().slice(0,10);
@@ -730,13 +695,11 @@ function leaveApplyHTML() {
       </div>
       <input type="hidden" id="lf_empId">
     </div>
-
     <div class="form-row"><label>कर्मचारी का नाम</label><input id="lf_name" readonly></div>
     <div class="form-row"><label>पिता का नाम</label><input id="lf_father" readonly></div>
     <div class="form-row"><label>पद / बैज नं.</label><input id="lf_belt" readonly></div>
     <div class="form-row"><label>तैनाती स्थान / कम्पनी</label><input id="lf_coy" readonly></div>
     <div class="form-row"><label>मो.नं.</label><input id="lf_mobile" readonly></div>
-
     <div class="form-row"><label>अवकाश प्रकार *</label>
       <select id="lf_type" onchange="toggleLeaveFields()">
         <option value="">-- चुनें --</option>
@@ -747,24 +710,19 @@ function leaveApplyHTML() {
         <option value="EL">EL — अर्जित अवकाश (Earned Leave)</option>
       </select>
     </div>
-
     <div id="lf_ml_box" style="display:none;">
       <div class="form-row"><label>प्रसव की संभावित तिथि (EDD)</label>
         <input type="date" id="lf_edd" onchange="autoMaternity()">
-        <small style="color:#34495e;">(EDD भरते ही से/तक दिनांक स्वतः सेट हो जाएंगे — 180 दिन)</small>
+        <small style="color:#34495e;">(EDD भरते ही से/तक दिनांक स्वतः सेट — 180 दिन)</small>
       </div>
     </div>
-
     <div class="form-row"><label>से दिनांक *</label><input type="date" id="lf_from" onchange="calcLeaveDays()"></div>
     <div class="form-row"><label>तक दिनांक *</label><input type="date" id="lf_to" onchange="calcLeaveDays()"></div>
     <div class="form-row"><label>कुल दिन</label><input id="lf_days" readonly></div>
-
     <div class="form-row"><label>अवकाश का कारण *</label>
       <textarea id="lf_reason" rows="3" placeholder="जैसे: परिवार में शिशु जन्म / बीमारी / प्रसव..."></textarea>
     </div>
-
     <div class="form-row"><label>आवेदन दिनांक</label><input type="date" id="lf_appdate" value="${today}"></div>
-
     <div style="margin-top:12px;">
       <button class="btn" onclick="submitLeaveAuto()">✅ आवेदन जमा करें</button>
       <button class="btn dark" onclick="showPage('leave')">⬅ वापस</button>
@@ -777,7 +735,7 @@ function toggleLeaveFields() {
   if (t === 'PL') {
     const from = document.getElementById('lf_from').value;
     if (from) {
-      const d1 = new Date(from); const d2 = new Date(from); d2.setDate(d2.getDate()+14);
+      const d2 = new Date(from); d2.setDate(d2.getDate()+14);
       document.getElementById('lf_to').value = d2.toISOString().slice(0,10);
       calcLeaveDays();
     }
@@ -789,31 +747,170 @@ function resetLeaveForm() {
   });
   document.getElementById('lf_type').value = '';
   document.getElementById('lf_hint').textContent = 'कर्मचारी का नाम या बैज नं. टाइप करें...';
-  document.getElementById('lf_empId').value = '';
-  toggleLeaveFields();
+  document.getElementById('lf_empId').value = ''; toggleLeaveFields();
 }
 function submitLeaveAuto() {
-  const empId = document.getElementById('lf_empId').value;
-  if (!empId) return alert('कृपया पहले कर्मचारी खोजें और चुनें');
-  const type = document.getElementById('lf_type').value;
-  if (!type) return alert('अवकाश प्रकार चुनें');
-  const from = document.getElementById('lf_from').value;
-  const to = document.getElementById('lf_to').value;
-  if (!from || !to) return alert('से और तक दिनांक भरें');
-  const reason = document.getElementById('lf_reason').value.trim();
-  if (!reason) return alert('अवकाश का कारण भरें');
-
+  const empId = document.getElementById('lf_empId').value; if (!empId) return alert('पहले कर्मचारी खोजें');
+  const type = document.getElementById('lf_type').value; if (!type) return alert('अवकाश प्रकार चुनें');
+  const from = document.getElementById('lf_from').value, to = document.getElementById('lf_to').value;
+  if (!from || !to) return alert('दिनांक भरें');
+  const reason = document.getElementById('lf_reason').value.trim(); if (!reason) return alert('कारण भरें');
   const appNo = type + '-' + new Date().getFullYear() + '-' + String(DB.seq.leaves).padStart(3,'0');
-  DB.leaves.push({
-    id: nextId('leaves'), appNo, empId, employee: empName(empId),
-    type, from, to, reason,
+  DB.leaves.push({ id: nextId('leaves'), appNo, empId, employee: empName(empId), type, from, to, reason,
     days: document.getElementById('lf_days').value,
-    date: document.getElementById('lf_appdate').value || new Date().toLocaleDateString(),
-    status: 'Pending'
+    date: document.getElementById('lf_appdate').value || new Date().toLocaleDateString(), status: 'Pending' });
+  log('LEAVE APPLY', appNo + ' — ' + type); saveDB(); alert('आवेदन जमा: ' + appNo); showPage('leave');
+}
+
+/* ================= PL FORM (PDF / PRINT) ================= */
+function plFormHTML() {
+  const today = new Date().toISOString().slice(0,10);
+  return `<div class="page-title">PL FORM — राजस्थान सरकार अवकाश आवेदन प्रपत्र (PDF)</div>
+    <div class="autofill-box">
+      <h3>🔍 कर्मचारी खोजें (नाम / बैज नं. / मोबाइल)</h3>
+      <div class="autofill-search">
+        <input id="pl_search" placeholder="जैसे: MAMTA या CT/161">
+        <span class="emp-hint" id="pl_hint">कर्मचारी का नाम या बैज नं. टाइप करें...</span>
+      </div>
+      <input type="hidden" id="pl_empId">
+    </div>
+
+    <div class="form-row"><label>1. आवेदक का नाम</label><input id="pl_name" readonly></div>
+    <div class="form-row"><label>2. पद नाम</label><input id="pl_post" value="Constable (CT)"></div>
+    <div class="form-row"><label>3. विभाग, कार्यालय व अनुभाग</label><input id="pl_dept" value="${DB.settings.deptLabel}"></div>
+    <div class="form-row"><label>4. वेतन</label><input id="pl_salary" placeholder="जैसे: 21700"></div>
+    <div class="form-row"><label>5. HRA/भत्ता</label><input id="pl_allow" placeholder="जैसे: 3400"></div>
+    <div class="form-row"><label>6. अवकाश प्रकार व अवधि</label>
+      <select id="pl_type">
+        <option>पितृत्व अवकाश (Paternity Leave)</option>
+        <option>चिकित्सा अवकाश (Sick Leave)</option>
+        <option>मातृत्व अवकाश (Maternity Leave)</option>
+        <option>आकस्मिक अवकाश (Casual Leave)</option>
+        <option>अर्जित अवकाश (Earned Leave)</option>
+      </select>
+      <input type="date" id="pl_from" onchange="calcPLDays()">
+      <input type="date" id="pl_to" onchange="calcPLDays()">
+      <input id="pl_days" readonly placeholder="दिन" style="min-width:90px;">
+    </div>
+    <div class="form-row"><label>7. रविवार/छुट्टियां जोड़ना</label><input id="pl_holidays" placeholder="जैसे: 2 रविवार"></div>
+    <div class="form-row"><label>8. अवकाश का कारण</label><textarea id="pl_reason" rows="2" placeholder="कारण..."></textarea></div>
+    <div class="form-row"><label>9. गत अवकाश से लौटने का दिनांक</label><input id="pl_last" placeholder="जैसे: 10-01-2026 (CL 2 दिन)"></div>
+    <div class="form-row"><label>11. अवकाश का पता</label><textarea id="pl_addr" rows="2" placeholder="अवकाश के दौरान पता..."></textarea></div>
+    <div class="form-row"><label>आवेदन दिनांक</label><input type="date" id="pl_date" value="${today}"></div>
+
+    <div style="margin:10px 0 16px;">
+      <button class="btn" onclick="buildPLSheet()">👁 प्रीव्यू बनाएं</button>
+      <button class="btn pdf" onclick="downloadPLPDF()">⬇ Download PDF</button>
+      <button class="btn dark" onclick="window.print()">🖨 Print</button>
+    </div>
+
+    <div id="plSheet"></div>`;
+}
+function initPLForm() {
+  const inp = document.getElementById('pl_search'); if (!inp) return;
+  inp.addEventListener('input', function() {
+    const q = this.value.toLowerCase().trim();
+    const hint = document.getElementById('pl_hint');
+    if (q.length < 2) { hint.textContent = 'कर्मचारी का नाम या बैज नं. टाइप करें...'; return; }
+    const found = DB.employees.filter(e =>
+      String(e.name||'').toLowerCase().includes(q) ||
+      String(e.beltNo||'').toLowerCase().includes(q) ||
+      String(e.mobile||'').toLowerCase().includes(q));
+    if (found.length === 1) {
+      hint.innerHTML = `✅ <strong>${found[0].name}</strong> (${found[0].beltNo||''}) — ${found[0].deputationPlace||''}`;
+      document.getElementById('pl_name').value = found[0].name || '';
+      document.getElementById('pl_empId').value = found[0].id;
+      document.getElementById('pl_post').value = found[0].beltNo || '';
+    } else if (found.length > 1) hint.innerHTML = `🔍 ${found.length} मिले — और टाइप करें...`;
+    else hint.textContent = '❌ कोई कर्मचारी नहीं मिला';
   });
-  log('LEAVE APPLY', appNo + ' — ' + type); saveDB();
-  alert('आवेदन जमा हो गया: ' + appNo);
-  showPage('leave');
+}
+function calcPLDays() {
+  const from = document.getElementById('pl_from').value, to = document.getElementById('pl_to').value;
+  const out = document.getElementById('pl_days');
+  if (!from || !to) { out.value = ''; return; }
+  const d1 = new Date(from), d2 = new Date(to);
+  if (d2 < d1) { out.value = '⚠ गलत'; return; }
+  out.value = (Math.floor((d2 - d1) / (1000*60*60*24)) + 1) + ' दिन';
+}
+function fmtDateHi(v) {
+  if (!v) return '..............';
+  const d = new Date(v);
+  return d.getDate() + '-' + (d.getMonth()+1) + '-' + d.getFullYear();
+}
+function buildPLSheet() {
+  const name = document.getElementById('pl_name').value || '..............';
+  const post = document.getElementById('pl_post').value || '..............';
+  const dept = document.getElementById('pl_dept').value || '..............';
+  const salary = document.getElementById('pl_salary').value || '..............';
+  const allow = document.getElementById('pl_allow').value || '..............';
+  const type = document.getElementById('pl_type').value;
+  const from = fmtDateHi(document.getElementById('pl_from').value);
+  const to = fmtDateHi(document.getElementById('pl_to').value);
+  const days = document.getElementById('pl_days').value || '..............';
+  const holidays = document.getElementById('pl_holidays').value || '..............';
+  const reason = document.getElementById('pl_reason').value || '..............';
+  const last = document.getElementById('pl_last').value || '..............';
+  const addr = document.getElementById('pl_addr').value || '..............';
+  const appDate = fmtDateHi(document.getElementById('pl_date').value);
+
+  const html = `
+    <div class="pl-title">राजस्थान सरकार — राजस्थान सेवा नियमों के अन्तर्गत अवकाश के लिए आवेदन—पत्र का प्रपत्र</div>
+    <table>
+      <tr><td class="n">1</td><td class="q">आवेदक का नाम</td><td class="val">${name}</td></tr>
+      <tr><td class="n">2</td><td class="q">पद नाम</td><td class="val">${post}</td></tr>
+      <tr><td class="n">3</td><td class="q">विभाग, कार्यालय और अनुभाग</td><td class="val">${dept}</td></tr>
+      <tr><td class="n">4</td><td class="q">वेतन</td><td class="val">${salary}</td></tr>
+      <tr><td class="n">5</td><td class="q">गृह किराया भत्ता, सवारी भत्ता, या वर्तमान पद पर प्राप्त अन्य क्षतिपूर्ति भत्ता</td><td class="val">${allow}</td></tr>
+      <tr><td class="n">6</td><td class="q">आवेदित अवकाश का प्रकार और उसकी अवधि तथा दिनांक जिससे उसकी आवश्यकता है</td><td class="val">${type}\n${from} से ${to} तक\nअवधि: ${days}</td></tr>
+      <tr><td class="n">7</td><td class="q">रविवार तथा छुट्टियां यदि कोई हों, जिन्हें अवकाश के पहले या बाद में जोड़ने का प्रस्ताव हो</td><td class="val">${holidays}</td></tr>
+      <tr><td class="n">8</td><td class="q">अवकाश के लिए आवेदन देने के कारण (यदि मुख्यालय के बाहर जाने का विचार हो तो विभिन्न स्थानों का पूरा पता)</td><td class="val">${reason}</td></tr>
+      <tr><td class="n">9</td><td class="q">गत अवकाश से लौटने का दिनांक तथा उस अवकाश का प्रकार तथा अवधि</td><td class="val">${last}</td></tr>
+      <tr><td class="n">10</td><td class="q">(क) मैं, रियायती अन्तर्वर्तित (कम्यूटेड अवकाश) के दौरान प्राप्त किया गया अवकाश—वेतन और अर्द्ध—वेतन अवकाश ... वापस अदा करने का वचन देता हूं।<br><br>(ख) मैं, "अवकाश अनोपाजित" ... अवकाश—वेतन को वापस अदा करने का वचन देता हूं।</td><td class="val">स्वीकृत / मान्य</td></tr>
+      <tr><td class="n">11</td><td class="q">अवकाश का पता</td><td class="val">${addr}</td></tr>
+    </table>
+    <table class="sign-row">
+      <tr>
+        <td style="text-align:right;">आवेदक के हस्ताक्षर (दिनांक सहित)<br>दिनांक: ${appDate}<br>पद नाम: ${post}</td>
+      </tr>
+    </table>
+    <div class="subhead">12. नियंत्रण अधिकारी की अनुशंसा व अवकाशकालीन व्यवस्था हेतु प्रस्ताव</div>
+    <table class="sign-row">
+      <tr><td style="text-align:right;">हस्ताक्षर (दिनांक सहित) — पद नाम</td></tr>
+    </table>
+    <div class="subhead">अवकाश अनुमत होने सम्बन्धी प्रमाण-पत्र (राजपत्रित अधिकारियों के मामले में महालेखापाल द्वारा)</div>
+    <table>
+      <tr><td>13. प्रमाणित किया जाता है कि नियमों के नियम ......... के अधीन दिनांक ${from} से ${to} तक ${days} (${type}) का अनुमत है।</td></tr>
+    </table>
+    <table class="sign-row">
+      <tr><td style="text-align:right;">हस्ताक्षर (दिनांक सहित) — पद नाम</td></tr>
+    </table>
+    <div class="subhead">14. अवकाश की स्वीकृति देने वाले प्राधिकारी की आज्ञा</div>
+    <table class="sign-row">
+      <tr><td style="text-align:right;">हस्ताक्षर (दिनांक सहित) — पद नाम</td></tr>
+    </table>`;
+  document.getElementById('plSheet').innerHTML = html;
+}
+async function downloadPLPDF() {
+  if (!document.getElementById('plSheet').innerHTML.trim()) buildPLSheet();
+  const el = document.getElementById('plSheet');
+  const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' });
+  const imgData = canvas.toDataURL('image/jpeg', 0.95);
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+  const pw = 210, ph = 297;
+  const imgW = pw, imgH = (canvas.height * pw) / canvas.width;
+  let heightLeft = imgH, position = 0;
+  pdf.addImage(imgData, 'JPEG', 0, 0, imgW, imgH);
+  heightLeft -= ph;
+  while (heightLeft > 0) {
+    position -= ph;
+    pdf.addPage();
+    pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH);
+    heightLeft -= ph;
+  }
+  pdf.save('PL_FORM_' + (document.getElementById('pl_name').value || 'employee') + '.pdf');
+  log('PL FORM PDF', document.getElementById('pl_name').value || '');
 }
 
 /* ================= MASTER CRUD ================= */
@@ -836,13 +933,10 @@ function renderMasterTable(table, headers, rows) {
   return `<table class="data"><tr>${th}<th>Action</th></tr>${body}</table>`;
 }
 function getMasterVal(r, h) {
-  const map = {
-    'आदेश संख्या': r.orderNo, 'कर्मचारी': r.employee || empName(r.empId),
-    'पुराना कार्यालय': r.fromOffice, 'नया कार्यालय': r.toOffice,
-    'दिनांक': r.date, 'स्थिति': r.status, 'कारण': r.reason,
-    'सेवानिवृत्ति दिनांक': r.retirementDate, 'आवेदन संख्या': r.appNo,
-    'से': r.from, 'तक': r.to
-  };
+  const map = { 'आदेश संख्या': r.orderNo, 'कर्मचारी': r.employee || empName(r.empId),
+    'पुराना कार्यालय': r.fromOffice, 'नया कार्यालय': r.toOffice, 'दिनांक': r.date,
+    'स्थिति': r.status, 'कारण': r.reason, 'सेवानिवृत्ति दिनांक': r.retirementDate,
+    'आवेदन संख्या': r.appNo, 'से': r.from, 'तक': r.to };
   return r[h] ?? map[h] ?? '-';
 }
 function filterMaster(table, title) {
@@ -851,13 +945,11 @@ function filterMaster(table, title) {
     DB[table].filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q))));
 }
 function getMasterHeaders(table) {
-  const m = {
-    transfers:['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति'],
+  const m = { transfers:['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति'],
     sevanivriti:['आदेश संख्या','कर्मचारी','सेवानिवृत्ति दिनांक','कारण','स्थिति'],
     tyagpatra:['आवेदन संख्या','कर्मचारी','दिनांक','कारण','स्थिति'],
     barkhast:['आदेश संख्या','कर्मचारी','दिनांक','कारण','स्थिति'],
-    nilambir:['आदेश संख्या','कर्मचारी','से','तक','कारण','स्थिति']
-  };
+    nilambir:['आदेश संख्या','कर्मचारी','से','तक','कारण','स्थिति'] };
   return m[table] || [];
 }
 function openMasterModal(table, title, id) {
@@ -929,25 +1021,25 @@ function dashboardHTML() {
       <div class="mini-card" onclick="showPage('admin-employees')"><h4>👥 Employees</h4><p>${DB.employees.length} employees</p></div>
       <div class="mini-card" onclick="showPage('leave')"><h4>🌴 Leave</h4><p>${DB.leaves.length} records</p></div>
       <div class="mini-card" onclick="showPage('app-leave')"><h4>📝 Auto-Fill Leave</h4><p>PL / SL / मातृत्व अवकाश</p></div>
+      <div class="mini-card" onclick="showPage('app-plform')"><h4>📄 PL FORM (PDF)</h4><p>राजस्थान सरकार प्रपत्र</p></div>
       <div class="mini-card" onclick="showPage('transfer')"><h4>🔄 Transfer</h4><p>${DB.transfers.length} records</p></div>
       <div class="mini-card" onclick="showPage('sevanivriti')"><h4>🏁 Sevanivriti</h4><p>${DB.sevanivriti.length} records</p></div>
       <div class="mini-card" onclick="showPage('tyagpatra')"><h4>📜 TYAG Patra</h4><p>${DB.tyagpatra.length} records</p></div>
-      <div class="mini-card" onclick="showPage('barkhast')"><h4>🚫 Barkhast</h4><p>${DB.barkhast.length} records</p></div>
       <div class="mini-card" onclick="showPage('admin-coy')"><h4>🏢 Coy Master</h4><p>${DB.coy.length} coys</p></div>
-      <div class="mini-card" onclick="showPage('admin-settings')"><h4>⚙ Settings</h4><p>Theme & सभी सेटिंग बदलें</p></div>
+      <div class="mini-card" onclick="showPage('admin-settings')"><h4>⚙ Settings</h4><p>Theme & सेटिंग</p></div>
     </div>`;
 }
 function profileHTML() {
   const e = DB.employees[0] || { name:'Mr. KALU RAM MEENA', beltNo:'CT/210', homeDistrict:'PRATAPGARH', deputationPlace:'F Coy' };
   return `<div class="page-title">My Profile</div>
     <table class="data"><tr><th>Field</th><th>Details</th></tr>
-    <tr><td>नाम अधिकारी/कर्मचारी</td><td>${e.name}</td></tr>
+    <tr><td>नाम</td><td>${e.name}</td></tr>
     <tr><td>पिता का नाम</td><td>${e.fatherName||'-'}</td></tr>
     <tr><td>पद / बैज नं.</td><td>${e.beltNo||'-'}</td></tr>
     <tr><td>जाति</td><td>${e.caste||'-'}</td></tr>
     <tr><td>वर्ग</td><td>${e.category||'-'}</td></tr>
     <tr><td>गृह जिला</td><td>${e.homeDistrict||'-'}</td></tr>
-    <tr><td>तैनाती स्थान / कम्पनी</td><td>${e.deputationPlace||'-'}</td></tr>
+    <tr><td>तैनाती स्थान</td><td>${e.deputationPlace||'-'}</td></tr>
     <tr><td>मो.नं.</td><td>${e.mobile||'-'}</td></tr>
     <tr><td>कार्यालय</td><td>${DB.settings.deptLabel}</td></tr></table>`;
 }
@@ -1060,8 +1152,7 @@ function openCoyModal(id) {
     <div class="form-row"><label>Location</label><input id="f_loc" value="${c.location||''}"></div>`;
   document.getElementById('modalSaveBtn').onclick = () => {
     const data = { code: document.getElementById('f_code').value.trim(),
-      name: document.getElementById('f_name').value.trim(),
-      location: document.getElementById('f_loc').value.trim() };
+      name: document.getElementById('f_name').value.trim(), location: document.getElementById('f_loc').value.trim() };
     if (!data.code || !data.name) return alert('Code & Name required');
     if (id) { Object.assign(c, data); log('UPDATE','Coy '+c.name); }
     else { DB.coy.push({ id: nextId('coy'), ...data }); log('ADD','Coy '+data.name); }
@@ -1117,8 +1208,7 @@ function backupData() {
   log('BACKUP', 'Full data backup');
 }
 function restoreData() {
-  const input = document.createElement('input');
-  input.type = 'file'; input.accept = '.json';
+  const input = document.createElement('input'); input.type = 'file'; input.accept = '.json';
   input.onchange = (ev) => {
     const file = ev.target.files[0]; if (!file) return;
     const reader = new FileReader();
