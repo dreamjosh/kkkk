@@ -2,126 +2,89 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>RajKaj - Full Menu Demo</title>
+<title>RajKaj - Full Portal (Merged)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Arial, Helvetica, sans-serif; background: #9DC8D8; color: #222; }
 
-  /* ---------- HEADER ---------- */
   .header {
     background: #34495e; color: #fff; padding: 8px 10px;
     display: flex; align-items: center; justify-content: space-between;
     flex-wrap: wrap; border-bottom: 2px solid #79A9C1;
   }
   .header-left { display: flex; align-items: center; gap: 10px; }
-  .logo-box {
-    background: #fff; color: #34495e; font-weight: bold;
-    padding: 6px 10px; border-radius: 4px; font-size: 14px;
-  }
+  .logo-box { background: #fff; color: #34495e; font-weight: bold; padding: 6px 10px; border-radius: 4px; font-size: 14px; }
   .dept-label { font-size: 12pt; font-weight: bold; max-width: 420px; line-height: 1.2; }
   .header-right { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-  .hbtn {
-    padding: 8px 10px; cursor: pointer; border-radius: 3px;
-    font-size: 12px; color: #fff; background: transparent;
-    display: flex; align-items: center; gap: 4px;
-  }
-  .hbtn:hover { background: #55bab2; box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+  .hbtn { padding: 8px 10px; cursor: pointer; border-radius: 3px; font-size: 12px; color: #fff; }
+  .hbtn:hover { background: #55bab2; }
   .welcome { padding: 8px 10px; font-size: 12pt; font-weight: bold; }
   .welcome small { display: block; font-size: 10pt; font-weight: normal; }
 
-  /* ---------- LAYOUT ---------- */
   .layout { display: flex; min-height: calc(100vh - 70px); }
-
-  /* ---------- SIDEBAR ---------- */
-  .sidebar {
-    width: 270px; background: #eef5f7; border-right: 2px solid #79A9C1;
-    padding: 8px; overflow-y: auto;
-  }
+  .sidebar { width: 270px; background: #eef5f7; border-right: 2px solid #79A9C1; padding: 8px; overflow-y: auto; }
   .search-box { display: flex; gap: 4px; margin-bottom: 8px; }
-  .search-box input {
-    flex: 1; padding: 6px 8px; border: 1px solid #79A9C1;
-    border-radius: 3px; font-size: 12px;
-  }
-  .search-box button {
-    background: #34495e; color: #fff; border: none; padding: 6px 10px;
-    border-radius: 3px; cursor: pointer;
-  }
+  .search-box input { flex: 1; padding: 6px 8px; border: 1px solid #79A9C1; border-radius: 3px; font-size: 12px; }
+  .search-box button { background: #34495e; color: #fff; border: none; padding: 6px 10px; border-radius: 3px; cursor: pointer; }
 
   .tree { list-style: none; font-size: 13px; }
-  .tree > li {
-    padding: 7px 8px; border-radius: 3px; cursor: pointer;
-    display: flex; align-items: center; gap: 6px;
-    user-select: none;
-  }
+  .tree > li { padding: 7px 8px; border-radius: 3px; cursor: pointer; display: flex; align-items: center; gap: 6px; user-select: none; }
   .tree > li:hover { background: #d3e6ec; }
   .tree > li.active { background: #55bab2; color: #fff; font-weight: bold; }
-  .tree > li.has-sub::after {
-    content: "▸"; margin-left: auto; font-size: 11px; transition: transform .2s;
-  }
+  .tree > li.has-sub::after { content: "▸"; margin-left: auto; font-size: 11px; transition: transform .2s; }
   .tree > li.has-sub.open::after { transform: rotate(90deg); }
-
-  .submenu {
-    list-style: none; margin-left: 14px; padding-left: 10px;
-    border-left: 2px solid #79A9C1; display: none;
-  }
+  .submenu { list-style: none; margin-left: 14px; padding-left: 10px; border-left: 2px solid #79A9C1; display: none; }
   .submenu.show { display: block; }
-  .submenu li {
-    padding: 5px 8px; border-radius: 3px; cursor: pointer; font-size: 12.5px;
-  }
+  .submenu li { padding: 5px 8px; border-radius: 3px; cursor: pointer; font-size: 12.5px; }
   .submenu li:hover { background: #d3e6ec; }
   .submenu li.active { background: #55bab2; color: #fff; font-weight: bold; }
 
-  /* ---------- MAIN ---------- */
   .main { flex: 1; padding: 10px; background: #9DC8D8; }
   .tabbar { display: flex; background: #34495e; border-radius: 3px 3px 0 0; }
   .tab { padding: 8px 16px; color: #fff; font-size: 13px; cursor: pointer; }
   .tab.active { background: #55bab2; font-weight: bold; }
-  .content {
-    background: #fff; border: 1px solid #79A9C1; border-top: none;
-    padding: 14px; min-height: 520px;
-  }
+  .content { background: #fff; border: 1px solid #79A9C1; border-top: none; padding: 14px; min-height: 540px; }
 
-  /* ---------- PAGE CONTENT ---------- */
-  .page-title {
-    font-size: 16px; font-weight: bold; color: #34495e;
-    border-bottom: 2px solid #55bab2; padding-bottom: 6px; margin-bottom: 12px;
-  }
-  table.data {
-    width: 100%; border-collapse: collapse; font-size: 13px;
-  }
-  table.data th, table.data td {
-    border: 1px solid #c9d8de; padding: 7px 9px; text-align: left;
-  }
+  .page-title { font-size: 16px; font-weight: bold; color: #34495e; border-bottom: 2px solid #55bab2; padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .page-title .actions button { margin-left: 6px; }
+
+  table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.data th, table.data td { border: 1px solid #c9d8de; padding: 7px 9px; text-align: left; }
   table.data th { background: #34495e; color: #fff; font-weight: 600; }
   table.data tr:nth-child(even) td { background: #f4f9fb; }
-  .btn {
-    background: #55bab2; color: #fff; border: none; padding: 6px 12px;
-    border-radius: 3px; cursor: pointer; font-size: 12px; margin: 2px;
-  }
+
+  .btn { background: #55bab2; color: #fff; border: none; padding: 6px 12px; border-radius: 3px; cursor: pointer; font-size: 12px; margin: 2px; }
   .btn:hover { background: #3a9d96; }
   .btn.dark { background: #34495e; }
   .btn.dark:hover { background: #263545; }
-  .form-row { margin-bottom: 10px; font-size: 13px; }
-  .form-row label { display: inline-block; width: 180px; font-weight: 600; }
-  .form-row input, .form-row select {
-    padding: 5px 8px; border: 1px solid #79A9C1; border-radius: 3px; font-size: 12px;
-  }
-  .card-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
-    gap: 12px;
-  }
-  .mini-card {
-    background: #6f8fa8; color: #fff; border-radius: 6px; padding: 12px;
-    box-shadow: 0 4px 10px rgba(0,0,0,.15); cursor: pointer;
-  }
+  .btn.danger { background: #c0392b; }
+  .btn.danger:hover { background: #962d22; }
+  .btn.small { padding: 3px 8px; font-size: 11px; }
+
+  .form-row { margin-bottom: 10px; font-size: 13px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .form-row label { width: 170px; font-weight: 600; }
+  .form-row input, .form-row select, .form-row textarea { padding: 6px 8px; border: 1px solid #79A9C1; border-radius: 3px; font-size: 12px; min-width: 220px; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+  .modal-bg.show { display: flex; }
+  .modal { background: #fff; border-radius: 6px; width: 560px; max-width: 95%; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .modal-header { background: #34495e; color: #fff; padding: 10px 14px; font-weight: bold; display: flex; justify-content: space-between; }
+  .modal-header span { cursor: pointer; }
+  .modal-body { padding: 14px; }
+  .modal-footer { padding: 10px 14px; text-align: right; border-top: 1px solid #eee; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 12px; }
+  .mini-card { background: #6f8fa8; color: #fff; border-radius: 6px; padding: 12px; box-shadow: 0 4px 10px rgba(0,0,0,.15); cursor: pointer; }
   .mini-card:hover { background: #5a7d99; }
   .mini-card h4 { font-size: 14px; margin-bottom: 4px; }
   .mini-card p { font-size: 12px; opacity: .9; }
+
+  .attach-link { color: #2980b9; text-decoration: underline; cursor: pointer; font-size: 12px; }
+  .empty { text-align: center; color: #888; padding: 20px; font-style: italic; }
 </style>
 </head>
 <body>
 
-<!-- ================= HEADER ================= -->
 <header class="header">
   <div class="header-left">
     <div class="logo-box">RajKaj</div>
@@ -129,24 +92,18 @@
     <div class="dept-label">Office Of Commandant, Maharana Pratap BN RAC Pratapgarh</div>
   </div>
   <div class="header-right">
-    <div class="hbtn" onclick="goHome()">🏠 Home</div>
+    <div class="hbtn" onclick="showPage('dashboard')">🏠 Home</div>
     <div class="hbtn">🔍 Search</div>
     <div class="hbtn">👤 Employee</div>
     <div class="hbtn">⚙ Settings</div>
     <div class="hbtn">❓ Help</div>
     <div class="hbtn">↩ Back to SSO</div>
     <div class="hbtn">⏻ Logout</div>
-    <div class="welcome">
-      Mr. KALU RAM MEENA
-      <small>AP: Constable RAC — Last Login: 28-Dec-2026 14:54</small>
-    </div>
+    <div class="welcome">Mr. KALU RAM MEENA<small>AP: Constable RAC — Last Login: 28-Dec-2026 14:54</small></div>
   </div>
 </header>
 
-<!-- ================= LAYOUT ================= -->
 <div class="layout">
-
-  <!-- ---------- SIDEBAR ---------- -->
   <aside class="sidebar">
     <div class="search-box">
       <input type="text" id="treeSearch" placeholder="Type 3 or more characters..." oninput="filterTree()">
@@ -220,36 +177,80 @@
 
       <li class="has-sub" onclick="toggleSub(this)">🛠 Admin Corner</li>
       <ul class="submenu">
-        <li onclick="showPage('admin-users')">User Management</li>
-        <li onclick="showPage('admin-roles')">Role & Permission</li>
-        <li onclick="showPage('admin-dept')">Department Master</li>
-        <li onclick="showPage('admin-office')">Office Master</li>
-        <li onclick="showPage('admin-designation')">Designation Master</li>
-        <li onclick="showPage('admin-logs')">Audit Logs</li>
+        <li onclick="showPage('admin-employees')">👥 Employee Master</li>
+        <li onclick="showPage('admin-coy')">🏢 Coy Master</li>
+        <li onclick="showPage('admin-deputation')">✈ Deputation Master</li>
+        <li onclick="showPage('admin-attachments')">📎 Attachments</li>
+        <li onclick="showPage('admin-dept')">🏛 Department Master</li>
+        <li onclick="showPage('admin-office')">🏤 Office Master</li>
+        <li onclick="showPage('admin-designation')">🎖 Designation Master</li>
+        <li onclick="showPage('admin-roles')">🔐 Role & Permission</li>
+        <li onclick="showPage('admin-logs')">📜 Audit Logs</li>
       </ul>
     </ul>
   </aside>
 
-  <!-- ---------- MAIN ---------- -->
   <main class="main">
-    <div class="tabbar">
-      <div class="tab active" id="activeTab">My Dashboard</div>
-    </div>
+    <div class="tabbar"><div class="tab active" id="activeTab">My Dashboard</div></div>
     <div class="content" id="contentArea"></div>
   </main>
 </div>
 
+<!-- Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-header"><span id="modalTitle">Add</span><span onclick="closeModal()">✕</span></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn dark" onclick="closeModal()">Cancel</button>
+      <button class="btn" id="modalSaveBtn" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
 <script>
-/* ---------- TREE TOGGLE ---------- */
+/* ================= DB ================= */
+const DB_KEY = 'rajkaj_master_v2';
+let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
+  employees: [], deputations: [], attachments: [],
+  coy: [
+    { id: 1, code: 'A', name: 'Coy A', location: 'Pratapgarh' },
+    { id: 2, code: 'B', name: 'Coy B', location: 'Pratapgarh' },
+    { id: 3, code: 'C', name: 'Coy C', location: 'Pratapgarh' },
+    { id: 4, code: 'D', name: 'Coy D', location: 'Pratapgarh' }
+  ],
+  departments: [
+    { id: 1, code: 'RAC', name: 'Rajasthan Armed Constabulary' },
+    { id: 2, code: 'POL', name: 'Rajasthan Police' }
+  ],
+  offices: [
+    { id: 1, code: 'OFF1', name: 'Office of Commandant, MP BN RAC Pratapgarh', district: 'Pratapgarh' }
+  ],
+  designations: [
+    { id: 1, code: 'CON', name: 'Constable', level: 'L-4' },
+    { id: 2, code: 'HC', name: 'Head Constable', level: 'L-5' },
+    { id: 3, code: 'ASI', name: 'ASI', level: 'L-6' }
+  ],
+  roles: [
+    { id: 1, role: 'Admin', description: 'Full access', users: 2 },
+    { id: 2, role: 'Operator', description: 'Data entry', users: 10 }
+  ],
+  logs: [],
+  seq: { employees: 1, coy: 5, deputations: 1, attachments: 1, departments: 3, offices: 2, designations: 4, roles: 3, logs: 1 }
+};
+function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
+function nextId(tbl) { return DB.seq[tbl]++; }
+function log(action, detail) {
+  DB.logs.push({ id: nextId('logs'), date: new Date().toLocaleString(), user: 'KALU RAM MEENA', action, detail });
+  saveDB();
+}
+
+/* ================= NAV ================= */
 function toggleSub(li) {
   li.classList.toggle('open');
   const sub = li.nextElementSibling;
-  if (sub && sub.classList.contains('submenu')) {
-    sub.classList.toggle('show');
-  }
+  if (sub && sub.classList.contains('submenu')) sub.classList.toggle('show');
 }
-
-/* ---------- SEARCH FILTER ---------- */
 function filterTree() {
   const q = document.getElementById('treeSearch').value.toLowerCase();
   document.querySelectorAll('.submenu li').forEach(li => {
@@ -257,75 +258,80 @@ function filterTree() {
   });
 }
 
-/* ---------- NAVIGATION ---------- */
 function showPage(key) {
-  // highlight active
   document.querySelectorAll('.tree > li, .submenu li').forEach(el => el.classList.remove('active'));
   if (event && event.target) event.target.classList.add('active');
 
   const pages = {
-    dashboard:      { title: 'My Dashboard', html: dashboardHTML() },
-    leave:          { title: 'Leave', html: leaveHTML() },
-    'leave-encashment': { title: 'Leave Encashment', html: simpleTable('Leave Encashment', ['Sr','Application No','Date','Status','Action']) },
-    noc:            { title: 'NOC', html: nocHTML() },
-    communique:     { title: 'Communique', html: simpleTable('Communique', ['Sr','Subject','From','Date','Action']) },
-    transfer:       { title: 'Transfer', html: transferHTML() },
-    store:          { title: 'Store', html: storeHTML() },
-    telephone:      { title: 'Telephone', html: simpleTable('Telephone', ['Sr','Name','Designation','Phone','Action']) },
-    eis:            { title: 'EIS', html: eisHTML() },
-    training:       { title: 'Training', html: trainingHTML() },
-    delegated:      { title: 'Delegated Worklist', html: simpleTable('Delegated Worklist', ['Sr','File No','Subject','Date','Action']) },
+    dashboard: { title: 'My Dashboard', html: dashboardHTML() },
 
-    'outbox-leave':    { title: 'Outbox - Leave', html: simpleTable('Outbox - Leave', ['Sr','Application No','Date','Status']) },
-    'outbox-noc':      { title: 'Outbox - NOC', html: simpleTable('Outbox - NOC', ['Sr','Application No','Date','Status']) },
+    /* Inbox */
+    leave: { title: 'Leave', html: leaveHTML() },
+    'leave-encashment': { title: 'Leave Encashment', html: simpleTable('Leave Encashment', ['Sr','Application No','Date','Status','Action']) },
+    noc: { title: 'NOC', html: nocHTML() },
+    communique: { title: 'Communique', html: simpleTable('Communique', ['Sr','Subject','From','Date','Action']) },
+    transfer: { title: 'Transfer', html: transferHTML() },
+    store: { title: 'Store', html: storeHTML() },
+    telephone: { title: 'Telephone', html: simpleTable('Telephone', ['Sr','Name','Designation','Phone','Action']) },
+    eis: { title: 'EIS', html: eisHTML() },
+    training: { title: 'Training', html: trainingHTML() },
+    delegated: { title: 'Delegated Worklist', html: simpleTable('Delegated Worklist', ['Sr','File No','Subject','Date','Action']) },
+
+    /* Outbox */
+    'outbox-leave': { title: 'Outbox - Leave', html: simpleTable('Outbox - Leave', ['Sr','Application No','Date','Status']) },
+    'outbox-noc': { title: 'Outbox - NOC', html: simpleTable('Outbox - NOC', ['Sr','Application No','Date','Status']) },
     'outbox-transfer': { title: 'Outbox - Transfer', html: simpleTable('Outbox - Transfer', ['Sr','Application No','Date','Status']) },
 
-    'emp-profile':  { title: 'My Profile', html: profileHTML() },
-    'emp-service':  { title: 'Service Book', html: simpleTable('Service Book', ['Sr','Event','Date','Office','Remarks']) },
-    'emp-salary':   { title: 'Salary Details', html: simpleTable('Salary Details', ['Month','Basic','DA','HRA','Deduction','Net Pay']) },
-    'emp-leave':    { title: 'Leave Account', html: leaveAccountHTML() },
-    'emp-par':      { title: 'PAR / APAR', html: simpleTable('PAR / APAR', ['Year','Reporting Officer','Status','Action']) },
-    'emp-eis':      { title: 'EIS', html: eisHTML() },
+    /* Employee Corner */
+    'emp-profile': { title: 'My Profile', html: profileHTML() },
+    'emp-service': { title: 'Service Book', html: simpleTable('Service Book', ['Sr','Event','Date','Office','Remarks']) },
+    'emp-salary': { title: 'Salary Details', html: simpleTable('Salary Details', ['Month','Basic','DA','HRA','Deduction','Net Pay']) },
+    'emp-leave': { title: 'Leave Account', html: leaveAccountHTML() },
+    'emp-par': { title: 'PAR / APAR', html: simpleTable('PAR / APAR', ['Year','Reporting Officer','Status','Action']) },
+    'emp-eis': { title: 'EIS', html: eisHTML() },
     'emp-training': { title: 'Training', html: trainingHTML() },
 
-    'app-leave':        { title: 'Leave Application', html: leaveApplyHTML() },
-    'app-noc':          { title: 'NOC Application', html: nocApplyHTML() },
-    'app-transfer':     { title: 'Transfer Application', html: transferApplyHTML() },
-    'app-store':        { title: 'Store Application', html: storeApplyHTML() },
+    /* Application Corner */
+    'app-leave': { title: 'Leave Application', html: leaveApplyHTML() },
+    'app-noc': { title: 'NOC Application', html: nocApplyHTML() },
+    'app-transfer': { title: 'Transfer Application', html: transferApplyHTML() },
+    'app-store': { title: 'Store Application', html: storeApplyHTML() },
     'app-accomodation': { title: 'Accommodation Application', html: accomApplyHTML() },
-    'app-loan':         { title: 'Loan Application', html: loanApplyHTML() },
+    'app-loan': { title: 'Loan Application', html: loanApplyHTML() },
 
-    'util-circular':  { title: 'Circulars', html: simpleTable('Circulars', ['Sr','Circular No','Date','Subject','Download']) },
-    'util-forms':     { title: 'Forms / Downloads', html: simpleTable('Forms', ['Sr','Form Name','Category','Download']) },
-    'util-holiday':   { title: 'Holiday List', html: holidayHTML() },
-    'util-phone':     { title: 'Telephone Directory', html: simpleTable('Telephone Directory', ['Sr','Name','Designation','Office','Phone']) },
-    'util-pension':   { title: 'Pension Calculator', html: pensionHTML() },
-    'util-ipr':       { title: 'IPR / Property Return', html: iprHTML() },
+    /* Utilities */
+    'util-circular': { title: 'Circulars', html: simpleTable('Circulars', ['Sr','Circular No','Date','Subject','Download']) },
+    'util-forms': { title: 'Forms / Downloads', html: simpleTable('Forms', ['Sr','Form Name','Category','Download']) },
+    'util-holiday': { title: 'Holiday List', html: holidayHTML() },
+    'util-phone': { title: 'Telephone Directory', html: simpleTable('Telephone Directory', ['Sr','Name','Designation','Office','Phone']) },
+    'util-pension': { title: 'Pension Calculator', html: pensionHTML() },
+    'util-ipr': { title: 'IPR / Property Return', html: iprHTML() },
 
-    'mis-worklist':  { title: 'Worklist Summary', html: simpleTable('Worklist Summary', ['Category','Pending','Approved','Total']) },
-    'mis-leave':     { title: 'Leave Report', html: simpleTable('Leave Report', ['Employee','Pending','Approved','Total']) },
-    'mis-noc':       { title: 'NOC Report', html: simpleTable('NOC Report', ['Employee','Pending','Approved','Total']) },
-    'mis-par':       { title: 'PAR Report', html: simpleTable('PAR Report', ['Employee','Reporting','Reviewing','Completed']) },
-    'mis-store':     { title: 'Store Report', html: simpleTable('Store Report', ['Employee','Pending','Approved','Total']) },
-    'mis-attendance':{ title: 'Attendance Report', html: simpleTable('Attendance Report', ['Month','Working Days','Present','Absent','Leave']) },
+    /* MIS */
+    'mis-worklist': { title: 'Worklist Summary', html: simpleTable('Worklist Summary', ['Category','Pending','Approved','Total']) },
+    'mis-leave': { title: 'Leave Report', html: simpleTable('Leave Report', ['Employee','Pending','Approved','Total']) },
+    'mis-noc': { title: 'NOC Report', html: simpleTable('NOC Report', ['Employee','Pending','Approved','Total']) },
+    'mis-par': { title: 'PAR Report', html: simpleTable('PAR Report', ['Employee','Reporting','Reviewing','Completed']) },
+    'mis-store': { title: 'Store Report', html: simpleTable('Store Report', ['Employee','Pending','Approved','Total']) },
+    'mis-attendance': { title: 'Attendance Report', html: simpleTable('Attendance Report', ['Month','Working Days','Present','Absent','Leave']) },
 
-    'admin-users':       { title: 'User Management', html: simpleTable('User Management', ['Sr','User ID','Name','Role','Status','Action']) },
-    'admin-roles':       { title: 'Role & Permission', html: simpleTable('Role & Permission', ['Role','Description','Users','Action']) },
-    'admin-dept':        { title: 'Department Master', html: simpleTable('Department Master', ['Code','Department Name','Action']) },
-    'admin-office':      { title: 'Office Master', html: simpleTable('Office Master', ['Code','Office Name','District','Action']) },
-    'admin-designation': { title: 'Designation Master', html: simpleTable('Designation Master', ['Code','Designation','Level','Action']) },
-    'admin-logs':        { title: 'Audit Logs', html: simpleTable('Audit Logs', ['Date','User','Action','IP']) }
+    /* Admin Corner — full CRUD */
+    'admin-employees': { title: 'Employee Master', html: employeesHTML() },
+    'admin-coy': { title: 'Coy Master', html: coyHTML() },
+    'admin-deputation': { title: 'Deputation Master', html: deputationHTML() },
+    'admin-attachments': { title: 'Attachments', html: attachmentsHTML() },
+    'admin-dept': { title: 'Department Master', html: deptHTML() },
+    'admin-office': { title: 'Office Master', html: officeHTML() },
+    'admin-designation': { title: 'Designation Master', html: designationHTML() },
+    'admin-roles': { title: 'Role & Permission', html: rolesHTML() },
+    'admin-logs': { title: 'Audit Logs', html: logsHTML() }
   };
-
-  const p = pages[key] || { title: 'Unknown', html: '<p>Page not found.</p>' };
+  const p = pages[key] || { title: 'Unknown', html: '<p>Not found</p>' };
   document.getElementById('activeTab').textContent = p.title;
   document.getElementById('contentArea').innerHTML = p.html;
 }
 
-function goHome() { showPage('dashboard'); }
-
-/* ================= PAGE HTML BUILDERS ================= */
-
+/* ================= DASHBOARD ================= */
 function dashboardHTML() {
   return `
     <div class="page-title">My Dashboard</div>
@@ -336,165 +342,119 @@ function dashboardHTML() {
       <div class="mini-card" onclick="showPage('training')"><h4>🎓 Training</h4><p>View trainings & nominations</p></div>
       <div class="mini-card" onclick="showPage('transfer')"><h4>🔄 Transfer</h4><p>Transfer orders & requests</p></div>
       <div class="mini-card" onclick="showPage('emp-profile')"><h4>🧑‍💼 Employee Corner</h4><p>Profile, salary, service book</p></div>
+      <div class="mini-card" onclick="showPage('admin-employees')"><h4>🛠 Admin — Employees</h4><p>${DB.employees.length} employees</p></div>
+      <div class="mini-card" onclick="showPage('admin-coy')"><h4>🏢 Coy Master</h4><p>${DB.coy.length} coys</p></div>
     </div>`;
 }
 
+/* ================= INBOX / OUTBOX / EMP / APP / UTIL / MIS (same as before) ================= */
 function leaveHTML() {
-  return `
-    <div class="page-title">Leave</div>
-    <table class="data">
-      <tr><th>Sr</th><th>Application No</th><th>Type</th><th>From</th><th>To</th><th>Status</th><th>Action</th></tr>
-      <tr><td>1</td><td>LV-2026-001</td><td>Casual Leave</td><td>10-Dec-2026</td><td>12-Dec-2026</td><td>Pending</td><td><button class="btn">View</button></td></tr>
-      <tr><td>2</td><td>LV-2026-002</td><td>Earned Leave</td><td>20-Nov-2026</td><td>25-Nov-2026</td><td>Approved</td><td><button class="btn">View</button></td></tr>
-    </table>
+  return `<div class="page-title">Leave</div>
+    <table class="data"><tr><th>Sr</th><th>Application No</th><th>Type</th><th>From</th><th>To</th><th>Status</th><th>Action</th></tr>
+    <tr><td>1</td><td>LV-2026-001</td><td>Casual Leave</td><td>10-Dec-2026</td><td>12-Dec-2026</td><td>Pending</td><td><button class="btn">View</button></td></tr>
+    <tr><td>2</td><td>LV-2026-002</td><td>Earned Leave</td><td>20-Nov-2026</td><td>25-Nov-2026</td><td>Approved</td><td><button class="btn">View</button></td></tr></table>
     <div style="margin-top:12px"><button class="btn dark" onclick="showPage('app-leave')">+ New Leave Application</button></div>`;
 }
-
 function leaveApplyHTML() {
-  return `
-    <div class="page-title">Leave Application</div>
+  return `<div class="page-title">Leave Application</div>
     <div class="form-row"><label>Leave Type</label><select><option>Casual Leave</option><option>Earned Leave</option><option>Medical Leave</option></select></div>
     <div class="form-row"><label>From Date</label><input type="date"></div>
     <div class="form-row"><label>To Date</label><input type="date"></div>
-    <div class="form-row"><label>Reason</label><input type="text" style="width:300px" placeholder="Enter reason"></div>
+    <div class="form-row"><label>Reason</label><input type="text" style="width:300px"></div>
     <button class="btn" onclick="alert('Application submitted (demo)')">Submit</button>
     <button class="btn dark" onclick="showPage('leave')">Back</button>`;
 }
-
 function leaveAccountHTML() {
-  return `
-    <div class="page-title">Leave Account</div>
-    <table class="data">
-      <tr><th>Leave Type</th><th>Opening</th><th>Availed</th><th>Balance</th></tr>
-      <tr><td>Casual Leave</td><td>12</td><td>4</td><td>8</td></tr>
-      <tr><td>Earned Leave</td><td>30</td><td>10</td><td>20</td></tr>
-      <tr><td>Medical Leave</td><td>20</td><td>2</td><td>18</td></tr>
-    </table>`;
+  return `<div class="page-title">Leave Account</div>
+    <table class="data"><tr><th>Leave Type</th><th>Opening</th><th>Availed</th><th>Balance</th></tr>
+    <tr><td>Casual Leave</td><td>12</td><td>4</td><td>8</td></tr>
+    <tr><td>Earned Leave</td><td>30</td><td>10</td><td>20</td></tr>
+    <tr><td>Medical Leave</td><td>20</td><td>2</td><td>18</td></tr></table>`;
 }
-
 function nocHTML() {
-  return `
-    <div class="page-title">NOC</div>
-    <table class="data">
-      <tr><th>Sr</th><th>Application No</th><th>Purpose</th><th>Date</th><th>Status</th><th>Action</th></tr>
-      <tr><td>1</td><td>NOC-2026-001</td><td>Passport</td><td>05-Dec-2026</td><td>Pending</td><td><button class="btn">View</button></td></tr>
-      <tr><td>2</td><td>NOC-2026-002</td><td>Higher Study</td><td>15-Nov-2026</td><td>Approved</td><td><button class="btn">View</button></td></tr>
-    </table>
+  return `<div class="page-title">NOC</div>
+    <table class="data"><tr><th>Sr</th><th>Application No</th><th>Purpose</th><th>Date</th><th>Status</th><th>Action</th></tr>
+    <tr><td>1</td><td>NOC-2026-001</td><td>Passport</td><td>05-Dec-2026</td><td>Pending</td><td><button class="btn">View</button></td></tr>
+    <tr><td>2</td><td>NOC-2026-002</td><td>Higher Study</td><td>15-Nov-2026</td><td>Approved</td><td><button class="btn">View</button></td></tr></table>
     <div style="margin-top:12px"><button class="btn dark" onclick="showPage('app-noc')">+ New NOC Application</button></div>`;
 }
-
 function nocApplyHTML() {
-  return `
-    <div class="page-title">NOC Application</div>
+  return `<div class="page-title">NOC Application</div>
     <div class="form-row"><label>Purpose</label><select><option>Passport</option><option>Higher Study</option><option>Other</option></select></div>
     <div class="form-row"><label>Details</label><input type="text" style="width:300px"></div>
-    <button class="btn" onclick="alert('NOC application submitted (demo)')">Submit</button>
+    <button class="btn" onclick="alert('NOC submitted (demo)')">Submit</button>
     <button class="btn dark" onclick="showPage('noc')">Back</button>`;
 }
-
 function transferHTML() {
-  return `
-    <div class="page-title">Transfer</div>
-    <table class="data">
-      <tr><th>Sr</th><th>Order No</th><th>From Office</th><th>To Office</th><th>Date</th><th>Status</th></tr>
-      <tr><td>1</td><td>TR-2026-001</td><td>RAC Pratapgarh</td><td>RAC Udaipur</td><td>01-Dec-2026</td><td>Pending</td></tr>
-      <tr><td>2</td><td>TR-2026-002</td><td>RAC Udaipur</td><td>RAC Jaipur</td><td>10-Oct-2026</td><td>Completed</td></tr>
-    </table>
+  return `<div class="page-title">Transfer</div>
+    <table class="data"><tr><th>Sr</th><th>Order No</th><th>From Office</th><th>To Office</th><th>Date</th><th>Status</th></tr>
+    <tr><td>1</td><td>TR-2026-001</td><td>RAC Pratapgarh</td><td>RAC Udaipur</td><td>01-Dec-2026</td><td>Pending</td></tr>
+    <tr><td>2</td><td>TR-2026-002</td><td>RAC Udaipur</td><td>RAC Jaipur</td><td>10-Oct-2026</td><td>Completed</td></tr></table>
     <div style="margin-top:12px"><button class="btn dark" onclick="showPage('app-transfer')">+ New Transfer Application</button></div>`;
 }
-
 function transferApplyHTML() {
-  return `
-    <div class="page-title">Transfer Application</div>
+  return `<div class="page-title">Transfer Application</div>
     <div class="form-row"><label>Preferred Office</label><input type="text" style="width:300px"></div>
     <div class="form-row"><label>Reason</label><input type="text" style="width:300px"></div>
-    <button class="btn" onclick="alert('Transfer application submitted (demo)')">Submit</button>
+    <button class="btn" onclick="alert('Transfer submitted (demo)')">Submit</button>
     <button class="btn dark" onclick="showPage('transfer')">Back</button>`;
 }
-
 function storeHTML() {
-  return `
-    <div class="page-title">Store</div>
-    <table class="data">
-      <tr><th>Sr</th><th>Request No</th><th>Item</th><th>Qty</th><th>Date</th><th>Status</th></tr>
-      <tr><td>1</td><td>ST-2026-001</td><td>Uniform</td><td>2</td><td>05-Dec-2026</td><td>Pending</td></tr>
-      <tr><td>2</td><td>ST-2026-002</td><td>Stationery</td><td>10</td><td>20-Nov-2026</td><td>Approved</td></tr>
-    </table>
+  return `<div class="page-title">Store</div>
+    <table class="data"><tr><th>Sr</th><th>Request No</th><th>Item</th><th>Qty</th><th>Date</th><th>Status</th></tr>
+    <tr><td>1</td><td>ST-2026-001</td><td>Uniform</td><td>2</td><td>05-Dec-2026</td><td>Pending</td></tr>
+    <tr><td>2</td><td>ST-2026-002</td><td>Stationery</td><td>10</td><td>20-Nov-2026</td><td>Approved</td></tr></table>
     <div style="margin-top:12px"><button class="btn dark" onclick="showPage('app-store')">+ New Store Request</button></div>`;
 }
-
 function storeApplyHTML() {
-  return `
-    <div class="page-title">Store Application</div>
+  return `<div class="page-title">Store Application</div>
     <div class="form-row"><label>Item</label><input type="text" style="width:300px"></div>
     <div class="form-row"><label>Quantity</label><input type="number" style="width:100px"></div>
     <button class="btn" onclick="alert('Store request submitted (demo)')">Submit</button>
     <button class="btn dark" onclick="showPage('store')">Back</button>`;
 }
-
 function eisHTML() {
-  return `
-    <div class="page-title">EIS</div>
-    <table class="data">
-      <tr><th>Sr</th><th>Year</th><th>Entries</th><th>Status</th><th>Action</th></tr>
-      <tr><td>1</td><td>2026</td><td>15</td><td>Open</td><td><button class="btn">View</button></td></tr>
-      <tr><td>2</td><td>2025</td><td>20</td><td>Closed</td><td><button class="btn">View</button></td></tr>
-    </table>`;
+  return `<div class="page-title">EIS</div>
+    <table class="data"><tr><th>Sr</th><th>Year</th><th>Entries</th><th>Status</th><th>Action</th></tr>
+    <tr><td>1</td><td>2026</td><td>15</td><td>Open</td><td><button class="btn">View</button></td></tr>
+    <tr><td>2</td><td>2025</td><td>20</td><td>Closed</td><td><button class="btn">View</button></td></tr></table>`;
 }
-
 function trainingHTML() {
-  return `
-    <div class="page-title">Training</div>
-    <table class="data">
-      <tr><th>Sr</th><th>Training Name</th><th>From</th><th>To</th><th>Venue</th><th>Status</th><th>Action</th></tr>
-      <tr><td>1</td><td>Cyber Security Awareness</td><td>10-Jan-2027</td><td>12-Jan-2027</td><td>Jaipur</td><td>Nominated</td><td><button class="btn">View</button></td></tr>
-      <tr><td>2</td><td>Leadership Development</td><td>01-Feb-2027</td><td>05-Feb-2027</td><td>Udaipur</td><td>Available</td><td><button class="btn">Apply</button></td></tr>
-    </table>`;
+  return `<div class="page-title">Training</div>
+    <table class="data"><tr><th>Sr</th><th>Training Name</th><th>From</th><th>To</th><th>Venue</th><th>Status</th><th>Action</th></tr>
+    <tr><td>1</td><td>Cyber Security Awareness</td><td>10-Jan-2027</td><td>12-Jan-2027</td><td>Jaipur</td><td>Nominated</td><td><button class="btn">View</button></td></tr>
+    <tr><td>2</td><td>Leadership Development</td><td>01-Feb-2027</td><td>05-Feb-2027</td><td>Udaipur</td><td>Available</td><td><button class="btn">Apply</button></td></tr></table>`;
 }
-
 function profileHTML() {
-  return `
-    <div class="page-title">My Profile</div>
-    <table class="data">
-      <tr><th>Field</th><th>Details</th></tr>
-      <tr><td>Name</td><td>Mr. KALU RAM MEENA</td></tr>
-      <tr><td>Employee ID</td><td>3301623</td></tr>
-      <tr><td>Designation</td><td>Constable RAC</td></tr>
-      <tr><td>Posted Office</td><td>Office Of Commandant, Maharana Pratap BN RAC Pratapgarh</td></tr>
-      <tr><td>Last Login</td><td>28-Dec-2026 14:54</td></tr>
-    </table>`;
+  return `<div class="page-title">My Profile</div>
+    <table class="data"><tr><th>Field</th><th>Details</th></tr>
+    <tr><td>Name</td><td>Mr. KALU RAM MEENA</td></tr>
+    <tr><td>Employee ID</td><td>3301623</td></tr>
+    <tr><td>Designation</td><td>Constable RAC</td></tr>
+    <tr><td>Posted Office</td><td>Office Of Commandant, Maharana Pratap BN RAC Pratapgarh</td></tr>
+    <tr><td>Last Login</td><td>28-Dec-2026 14:54</td></tr></table>`;
 }
-
 function accomApplyHTML() {
-  return `
-    <div class="page-title">Accommodation Application</div>
+  return `<div class="page-title">Accommodation Application</div>
     <div class="form-row"><label>Type</label><select><option>Quarter</option><option>Hostel</option></select></div>
     <div class="form-row"><label>Location</label><input type="text" style="width:300px"></div>
-    <button class="btn" onclick="alert('Accommodation application submitted (demo)')">Submit</button>`;
+    <button class="btn" onclick="alert('Accommodation submitted (demo)')">Submit</button>`;
 }
-
 function loanApplyHTML() {
-  return `
-    <div class="page-title">Loan Application</div>
+  return `<div class="page-title">Loan Application</div>
     <div class="form-row"><label>Loan Type</label><select><option>House Building</option><option>Vehicle</option><option>Festival</option></select></div>
     <div class="form-row"><label>Amount</label><input type="number" style="width:150px"></div>
-    <button class="btn" onclick="alert('Loan application submitted (demo)')">Submit</button>`;
+    <button class="btn" onclick="alert('Loan submitted (demo)')">Submit</button>`;
 }
-
 function holidayHTML() {
-  return `
-    <div class="page-title">Holiday List 2027</div>
-    <table class="data">
-      <tr><th>Date</th><th>Day</th><th>Holiday</th></tr>
-      <tr><td>01-Jan-2027</td><td>Friday</td><td>New Year</td></tr>
-      <tr><td>26-Jan-2027</td><td>Tuesday</td><td>Republic Day</td></tr>
-      <tr><td>15-Aug-2027</td><td>Sunday</td><td>Independence Day</td></tr>
-    </table>`;
+  return `<div class="page-title">Holiday List 2027</div>
+    <table class="data"><tr><th>Date</th><th>Day</th><th>Holiday</th></tr>
+    <tr><td>01-Jan-2027</td><td>Friday</td><td>New Year</td></tr>
+    <tr><td>26-Jan-2027</td><td>Tuesday</td><td>Republic Day</td></tr>
+    <tr><td>15-Aug-2027</td><td>Sunday</td><td>Independence Day</td></tr></table>`;
 }
-
 function pensionHTML() {
-  return `
-    <div class="page-title">Pension Calculator</div>
+  return `<div class="page-title">Pension Calculator</div>
     <div class="form-row"><label>Basic Pay</label><input type="number" id="basic" style="width:150px"></div>
     <div class="form-row"><label>Years of Service</label><input type="number" id="yrs" style="width:100px"></div>
     <button class="btn" onclick="calcPension()">Calculate</button>
@@ -506,18 +466,12 @@ function calcPension() {
   const pension = Math.min(b * 0.5, (b * y / 2) / 33);
   document.getElementById('pensionResult').textContent = 'Estimated Pension: ₹ ' + pension.toFixed(2);
 }
-
 function iprHTML() {
-  return `
-    <div class="page-title">IPR / Property Return</div>
-    <table class="data">
-      <tr><th>Year</th><th>Status</th><th>Submitted On</th><th>Action</th></tr>
-      <tr><td>2026</td><td>Submitted</td><td>15-Dec-2026</td><td><button class="btn">View</button></td></tr>
-      <tr><td>2025</td><td>Submitted</td><td>20-Dec-2025</td><td><button class="btn">View</button></td></tr>
-    </table>`;
+  return `<div class="page-title">IPR / Property Return</div>
+    <table class="data"><tr><th>Year</th><th>Status</th><th>Submitted On</th><th>Action</th></tr>
+    <tr><td>2026</td><td>Submitted</td><td>15-Dec-2026</td><td><button class="btn">View</button></td></tr>
+    <tr><td>2025</td><td>Submitted</td><td>20-Dec-2025</td><td><button class="btn">View</button></td></tr></table>`;
 }
-
-/* Generic table builder */
 function simpleTable(title, headers) {
   let th = headers.map(h => `<th>${h}</th>`).join('');
   let rows = '';
@@ -532,9 +486,223 @@ function simpleTable(title, headers) {
   return `<div class="page-title">${title}</div><table class="data"><tr>${th}</tr>${rows}</table>`;
 }
 
+/* ================= ADMIN — FULL CRUD ================= */
+function employeesHTML() {
+  return `<div class="page-title"><span>👥 Employee Master</span>
+    <div class="actions"><button class="btn" onclick="openEmployeeModal()">+ Add Employee</button></div></div>
+    <table class="data"><tr><th>ID</th><th>Name</th><th>Designation</th><th>Coy</th><th>Deputation</th><th>Attachments</th><th>Action</th></tr>
+    ${DB.employees.length ? DB.employees.map(e => `<tr>
+      <td>${e.id}</td><td>${e.name}</td><td>${e.designation||'-'}</td><td>${e.coyCode||'-'}</td>
+      <td>${e.deputationId ? (DB.deputations.find(d=>d.id==e.deputationId)?.place || 'Yes') : 'No'}</td>
+      <td>${DB.attachments.filter(a=>a.empId==e.id).length}</td>
+      <td>
+        <button class="btn small" onclick="openEmployeeModal(${e.id})">Edit</button>
+        <button class="btn small danger" onclick="deleteEmployee(${e.id})">Delete</button>
+        <button class="btn small dark" onclick="openCoyChange(${e.id})">Coy Change</button>
+        <button class="btn small dark" onclick="openDeputation(${e.id})">Deputation</button>
+        <button class="btn small dark" onclick="openAttachment(${e.id})">Attach</button>
+      </td></tr>`).join('') : '<tr><td colspan="7" class="empty">No employees. Click + Add Employee.</td></tr>'}</table>`;
+}
+function openEmployeeModal(id) {
+  const e = id ? DB.employees.find(x=>x.id==id) : {};
+  document.getElementById('modalTitle').textContent = id ? 'Edit Employee' : 'Add Employee';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label>Name</label><input id="f_name" value="${e.name||''}"></div>
+    <div class="form-row"><label>Designation</label><select id="f_designation">${DB.designations.map(d=>`<option ${e.designation===d.name?'selected':''}>${d.name}</option>`).join('')}</select></div>
+    <div class="form-row"><label>Coy</label><select id="f_coy">${DB.coy.map(c=>`<option value="${c.code}" ${e.coyCode===c.code?'selected':''}>${c.name}</option>`).join('')}</select></div>
+    <div class="form-row"><label>Employee ID</label><input id="f_empid" value="${e.empid||''}"></div>`;
+  document.getElementById('modalSaveBtn').onclick = () => {
+    const data = { name: document.getElementById('f_name').value.trim(),
+      designation: document.getElementById('f_designation').value,
+      coyCode: document.getElementById('f_coy').value,
+      empid: document.getElementById('f_empid').value.trim() };
+    if (!data.name) return alert('Name required');
+    if (id) { Object.assign(e, data); log('UPDATE', 'Employee ' + e.name); }
+    else { DB.employees.push({ id: nextId('employees'), ...data, deputationId: null }); log('ADD', 'Employee ' + data.name); }
+    saveDB(); closeModal(); showPage('admin-employees');
+  };
+  openModal();
+}
+function deleteEmployee(id) {
+  if (!confirm('Delete this employee?')) return;
+  const e = DB.employees.find(x=>x.id==id);
+  DB.employees = DB.employees.filter(x=>x.id!=id);
+  DB.attachments = DB.attachments.filter(a=>a.empId!=id);
+  log('DELETE', 'Employee ' + (e?e.name:id));
+  saveDB(); showPage('admin-employees');
+}
+function openCoyChange(id) {
+  const e = DB.employees.find(x=>x.id==id);
+  document.getElementById('modalTitle').textContent = 'Coy Change — ' + e.name;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label>Current Coy</label><input value="${e.coyCode}" disabled></div>
+    <div class="form-row"><label>New Coy</label><select id="f_newcoy">${DB.coy.map(c=>`<option value="${c.code}">${c.name}</option>`).join('')}</select></div>
+    <div class="form-row"><label>Effective Date</label><input type="date" id="f_eff"></div>`;
+  document.getElementById('modalSaveBtn').onclick = () => {
+    e.coyCode = document.getElementById('f_newcoy').value;
+    e.coyChangedOn = document.getElementById('f_eff').value;
+    log('COY CHANGE', e.name + ' → ' + e.coyCode);
+    saveDB(); closeModal(); showPage('admin-employees');
+  };
+  openModal();
+}
+function openDeputation(empId) {
+  const e = DB.employees.find(x=>x.id==empId);
+  document.getElementById('modalTitle').textContent = 'Deputation — ' + e.name;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label>Deputation Place</label><input id="f_place" placeholder="e.g. RAC Udaipur"></div>
+    <div class="form-row"><label>From</label><input type="date" id="f_from"></div>
+    <div class="form-row"><label>To</label><input type="date" id="f_to"></div>
+    <div class="form-row"><label>Order No</label><input id="f_order"></div>`;
+  document.getElementById('modalSaveBtn').onclick = () => {
+    const place = document.getElementById('f_place').value.trim();
+    if (!place) return alert('Place required');
+    const d = { id: nextId('deputations'), empId, place,
+      from: document.getElementById('f_from').value, to: document.getElementById('f_to').value,
+      orderNo: document.getElementById('f_order').value };
+    DB.deputations.push(d); e.deputationId = d.id;
+    log('DEPUTATION', e.name + ' → ' + place);
+    saveDB(); closeModal(); showPage('admin-employees');
+  };
+  openModal();
+}
+function deputationHTML() {
+  return `<div class="page-title"><span>✈ Deputation Master</span></div>
+    <table class="data"><tr><th>ID</th><th>Employee</th><th>Place</th><th>From</th><th>To</th><th>Order No</th><th>Action</th></tr>
+    ${DB.deputations.length ? DB.deputations.map(d => {
+      const e = DB.employees.find(x=>x.id==d.empId);
+      return `<tr><td>${d.id}</td><td>${e?e.name:'-'}</td><td>${d.place}</td><td>${d.from}</td><td>${d.to}</td><td>${d.orderNo}</td>
+        <td><button class="btn small danger" onclick="deleteDeputation(${d.id})">Delete</button></td></tr>`;
+    }).join('') : '<tr><td colspan="7" class="empty">No deputations.</td></tr>'}</table>`;
+}
+function deleteDeputation(id) {
+  if (!confirm('Delete deputation?')) return;
+  DB.deputations = DB.deputations.filter(d=>d.id!=id);
+  DB.employees.forEach(e=>{ if(e.deputationId==id) e.deputationId=null; });
+  log('DELETE', 'Deputation ' + id);
+  saveDB(); showPage('admin-deputation');
+}
+function openAttachment(empId) {
+  const e = DB.employees.find(x=>x.id==empId);
+  document.getElementById('modalTitle').textContent = 'Attachment — ' + e.name;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label>Title</label><input id="f_title" placeholder="Document title"></div>
+    <div class="form-row"><label>File</label><input type="file" id="f_file"></div>`;
+  document.getElementById('modalSaveBtn').onclick = () => {
+    const title = document.getElementById('f_title').value.trim();
+    const file = document.getElementById('f_file').files[0];
+    if (!title || !file) return alert('Title and file required');
+    const reader = new FileReader();
+    reader.onload = () => {
+      DB.attachments.push({ id: nextId('attachments'), empId, title, fileName: file.name,
+        size: file.size, data: reader.result, uploadedOn: new Date().toLocaleString() });
+      log('ATTACH', e.name + ' → ' + file.name);
+      saveDB(); closeModal(); showPage('admin-employees');
+    };
+    reader.readAsDataURL(file);
+  };
+  openModal();
+}
+function attachmentsHTML() {
+  return `<div class="page-title"><span>📎 Attachments</span></div>
+    <table class="data"><tr><th>ID</th><th>Employee</th><th>Title</th><th>File</th><th>Size</th><th>Uploaded</th><th>Action</th></tr>
+    ${DB.attachments.length ? DB.attachments.map(a => {
+      const e = DB.employees.find(x=>x.id==a.empId);
+      return `<tr><td>${a.id}</td><td>${e?e.name:'-'}</td><td>${a.title}</td>
+        <td><span class="attach-link" onclick="downloadAttachment(${a.id})">${a.fileName}</span></td>
+        <td>${(a.size/1024).toFixed(1)} KB</td><td>${a.uploadedOn}</td>
+        <td><button class="btn small danger" onclick="deleteAttachment(${a.id})">Delete</button></td></tr>`;
+    }).join('') : '<tr><td colspan="7" class="empty">No attachments.</td></tr>'}</table>`;
+}
+function downloadAttachment(id) {
+  const a = DB.attachments.find(x=>x.id==id);
+  const link = document.createElement('a'); link.href = a.data; link.download = a.fileName; link.click();
+}
+function deleteAttachment(id) {
+  if (!confirm('Delete attachment?')) return;
+  DB.attachments = DB.attachments.filter(a=>a.id!=id);
+  log('DELETE', 'Attachment ' + id);
+  saveDB(); showPage('admin-attachments');
+}
+function coyHTML() {
+  return `<div class="page-title"><span>🏢 Coy Master</span>
+    <div class="actions"><button class="btn" onclick="openCoyModal()">+ Add Coy</button></div></div>
+    <table class="data"><tr><th>ID</th><th>Code</th><th>Name</th><th>Location</th><th>Action</th></tr>
+    ${DB.coy.map(c => `<tr><td>${c.id}</td><td>${c.code}</td><td>${c.name}</td><td>${c.location}</td>
+      <td><button class="btn small" onclick="openCoyModal(${c.id})">Edit</button>
+      <button class="btn small danger" onclick="deleteCoy(${c.id})">Delete</button></td></tr>`).join('')}</table>`;
+}
+function openCoyModal(id) {
+  const c = id ? DB.coy.find(x=>x.id==id) : {};
+  document.getElementById('modalTitle').textContent = id ? 'Edit Coy' : 'Add Coy';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-row"><label>Code</label><input id="f_code" value="${c.code||''}"></div>
+    <div class="form-row"><label>Name</label><input id="f_name" value="${c.name||''}"></div>
+    <div class="form-row"><label>Location</label><input id="f_loc" value="${c.location||''}"></div>`;
+  document.getElementById('modalSaveBtn').onclick = () => {
+    const data = { code: document.getElementById('f_code').value.trim(),
+      name: document.getElementById('f_name').value.trim(),
+      location: document.getElementById('f_loc').value.trim() };
+    if (!data.code || !data.name) return alert('Code & Name required');
+    if (id) { Object.assign(c, data); log('UPDATE','Coy ' + c.name); }
+    else { DB.coy.push({ id: nextId('coy'), ...data }); log('ADD','Coy ' + data.name); }
+    saveDB(); closeModal(); showPage('admin-coy');
+  };
+  openModal();
+}
+function deleteCoy(id) {
+  if (!confirm('Delete coy?')) return;
+  DB.coy = DB.coy.filter(c=>c.id!=id); log('DELETE','Coy '+id); saveDB(); showPage('admin-coy');
+}
+function deptHTML() { return genericMaster('Department','departments',['Code','Name'],['code','name']); }
+function officeHTML() { return genericMaster('Office','offices',['Code','Name','District'],['code','name','district']); }
+function designationHTML() { return genericMaster('Designation','designations',['Code','Name','Level'],['code','name','level']); }
+function rolesHTML() { return genericMaster('Role','roles',['Role','Description','Users'],['role','description','users']); }
+function genericMaster(title, table, headers, fields) {
+  const rows = DB[table].map(r => `<tr><td>${r.id}</td>${headers.map((h,i)=>`<td>${r[fields[i]]||''}</td>`).join('')}
+    <td><button class="btn small" onclick="openGenericModal('${table}','${title}',${r.id})">Edit</button>
+    <button class="btn small danger" onclick="deleteGeneric('${table}',${r.id})">Delete</button></td></tr>`).join('');
+  return `<div class="page-title"><span>${title} Master</span>
+    <div class="actions"><button class="btn" onclick="openGenericModal('${table}','${title}')">+ Add ${title}</button></div></div>
+    <table class="data"><tr><th>ID</th>${headers.map(h=>`<th>${h}</th>`).join('')}<th>Action</th></tr>
+    ${rows || `<tr><td colspan="${headers.length+2}" class="empty">No records.</td></tr>`}</table>`;
+}
+function openGenericModal(table, title, id) {
+  const rec = id ? DB[table].find(x=>x.id==id) : {};
+  const fieldsMap = {
+    departments: [['code','Code'],['name','Name']],
+    offices: [['code','Code'],['name','Name'],['district','District']],
+    designations: [['code','Code'],['name','Name'],['level','Level']],
+    roles: [['role','Role'],['description','Description'],['users','Users']]
+  };
+  const fields = fieldsMap[table];
+  document.getElementById('modalTitle').textContent = (id?'Edit ':'Add ') + title;
+  document.getElementById('modalBody').innerHTML = fields.map(([k,l])=>`<div class="form-row"><label>${l}</label><input id="f_${k}" value="${rec[k]||''}"></div>`).join('');
+  document.getElementById('modalSaveBtn').onclick = () => {
+    const data = {}; fields.forEach(([k])=> data[k] = document.getElementById('f_'+k).value.trim());
+    if (id) { Object.assign(rec, data); log('UPDATE', title + ' ' + rec.id); }
+    else { DB[table].push({ id: nextId(table), ...data }); log('ADD', title + ' ' + data[fields[0][0]]); }
+    saveDB(); closeModal(); showPage('admin-' + ({departments:'dept',offices:'office',designations:'designation',roles:'roles'}[table]));
+  };
+  openModal();
+}
+function deleteGeneric(table, id) {
+  if (!confirm('Delete?')) return;
+  DB[table] = DB[table].filter(x=>x.id!=id); log('DELETE', table + ' ' + id);
+  saveDB(); showPage('admin-' + ({departments:'dept',offices:'office',designations:'designation',roles:'roles'}[table]));
+}
+function logsHTML() {
+  return `<div class="page-title"><span>📜 Audit Logs</span></div>
+    <table class="data"><tr><th>ID</th><th>Date</th><th>User</th><th>Action</th><th>Detail</th></tr>
+    ${DB.logs.length ? DB.logs.slice().reverse().map(l=>`<tr><td>${l.id}</td><td>${l.date}</td><td>${l.user}</td><td>${l.action}</td><td>${l.detail}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No logs.</td></tr>'}</table>`;
+}
+
+/* ================= MODAL ================= */
+function openModal() { document.getElementById('modalBg').classList.add('show'); }
+function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+
 /* ---------- INIT ---------- */
 showPage('dashboard');
 </script>
-
 </body>
 </html>
