@@ -82,25 +82,49 @@
   .theme-swatch { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #ccc; cursor: pointer; margin-right: 6px; }
   .theme-swatch.active { box-shadow: 0 0 0 2px var(--c-header); }
 
-  /* ===== PL FORM PRINT / PDF SHEET ===== */
+  /* ===== PL FORM — LEGAL SIZE, NO COLUMN/TABLE, PLAIN LINES ===== */
   #plSheet {
-    background: #fff; color: #000; max-width: 800px; margin: 0 auto;
-    padding: 18px 22px; border: 1px solid #ccc; font-family: 'Noto Sans Devanagari','Arial',sans-serif;
-    font-size: 12.5px; line-height: 1.6;
+    background: #fff; color: #000;
+    width: 8.5in; height: 14in;          /* Legal size */
+    padding: 0.45in 0.5in 0.4in 0.55in;
+    margin: 10px auto;
+    border: 1px solid #999;
+    font-family: 'Noto Sans Devanagari','Arial',sans-serif;
+    font-size: 11.5px; line-height: 1.45;
+    overflow: hidden;
   }
-  #plSheet .pl-title { text-align: center; font-weight: bold; font-size: 14px; margin-bottom: 12px; border-bottom: 1.5px solid #000; padding-bottom: 6px; }
-  #plSheet table { width: 100%; border-collapse: collapse; }
-  #plSheet td { border: 1px solid #000; padding: 5px 8px; vertical-align: top; font-size: 12px; }
-  #plSheet td.n { width: 32px; text-align: center; font-weight: bold; }
-  #plSheet td.q { width: 46%; font-weight: 600; }
-  #plSheet .val { white-space: pre-line; }
-  #plSheet .sign-row { border: none; }
-  #plSheet .sign-row td { border: none; padding-top: 18px; font-size: 12px; }
-  #plSheet .subhead { text-align: center; font-weight: bold; margin: 12px 0 6px; font-size: 13px; }
+  #plSheet .pl-title {
+    text-align: center; font-weight: bold; font-size: 13px;
+    margin-bottom: 8px; text-decoration: underline;
+  }
+  #plSheet .pl-gov {
+    text-align: center; font-weight: bold; font-size: 12.5px; margin-bottom: 2px;
+  }
+  #plSheet .pl-item { margin-bottom: 5px; }
+  #plSheet .pl-item .num { font-weight: bold; }
+  #plSheet .pl-item .q { font-weight: 600; }
+  #plSheet .pl-val {
+    margin: 1px 0 0 22px; white-space: pre-line; font-weight: 500;
+    border-bottom: 1px dotted #000; min-height: 15px; padding: 0 4px 1px;
+  }
+  #plSheet .pl-long { font-size: 10.5px; line-height: 1.35; margin: 3px 0 3px 22px; white-space: pre-line; }
+  #plSheet .pl-sign {
+    margin-top: 10px; text-align: right; font-size: 11px; line-height: 1.35;
+    white-space: pre-line;
+  }
+  #plSheet .pl-subhead {
+    font-weight: bold; font-size: 11.5px; margin: 8px 0 3px; text-decoration: underline;
+  }
+  #plSheet .pl-line { margin: 4px 0 0 0; font-size: 11px; }
+  @page { size: legal portrait; margin: 0; }
   @media print {
     body * { visibility: hidden; }
     #plSheet, #plSheet * { visibility: visible; }
-    #plSheet { position: absolute; left: 0; top: 0; width: 100%; max-width: 100%; border: none; }
+    #plSheet {
+      position: absolute; left: 0; top: 0;
+      width: 8.5in; height: 14in; margin: 0; border: none;
+      page-break-after: avoid; page-break-inside: avoid;
+    }
   }
 </style>
 </head>
@@ -151,7 +175,7 @@
       <li class="has-sub" onclick="toggleSub(this)">📝 Application Corner</li>
       <ul class="submenu">
         <li onclick="showPage('app-leave')">Leave Application (Auto-Fill)</li>
-        <li onclick="showPage('app-plform')">PL FORM (PDF)</li>
+        <li onclick="showPage('app-plform')">PL FORM (PDF - Legal)</li>
         <li onclick="showPage('app-noc')">NOC Application</li>
         <li onclick="showPage('app-transfer')">Transfer Application</li>
         <li onclick="showPage('app-store')">Store Application</li>
@@ -291,7 +315,7 @@ function showPage(key) {
     'emp-leave': { title: 'Leave Account', html: leaveAccountHTML() },
     'emp-par': { title: 'PAR / APAR', html: dynamicTable('par','PAR / APAR',['कर्मचारी','वर्ष','रिपोर्टिंग अधिकारी','स्थिति']) },
     'app-leave': { title: 'Leave Application (Auto-Fill)', html: leaveApplyHTML() },
-    'app-plform': { title: 'PL FORM (PDF)', html: plFormHTML() },
+    'app-plform': { title: 'PL FORM (PDF - Legal)', html: plFormHTML() },
     'app-noc': { title: 'NOC Application', html: nocApplyHTML() },
     'app-transfer': { title: 'Transfer Application', html: transferApplyHTML() },
     'app-store': { title: 'Store Application', html: storeApplyHTML() },
@@ -762,10 +786,10 @@ function submitLeaveAuto() {
   log('LEAVE APPLY', appNo + ' — ' + type); saveDB(); alert('आवेदन जमा: ' + appNo); showPage('leave');
 }
 
-/* ================= PL FORM (PDF / PRINT) ================= */
+/* ================= PL FORM (LEGAL SIZE, NO COLUMNS, ALL LEAVES) ================= */
 function plFormHTML() {
   const today = new Date().toISOString().slice(0,10);
-  return `<div class="page-title">PL FORM — राजस्थान सरकार अवकाश आवेदन प्रपत्र (PDF)</div>
+  return `<div class="page-title">PL FORM — राजस्थान सरकार अवकाश आवेदन प्रपत्र (Legal Size, PDF)</div>
     <div class="autofill-box">
       <h3>🔍 कर्मचारी खोजें (नाम / बैज नं. / मोबाइल)</h3>
       <div class="autofill-search">
@@ -781,18 +805,20 @@ function plFormHTML() {
     <div class="form-row"><label>4. वेतन</label><input id="pl_salary" placeholder="जैसे: 21700"></div>
     <div class="form-row"><label>5. HRA/भत्ता</label><input id="pl_allow" placeholder="जैसे: 3400"></div>
     <div class="form-row"><label>6. अवकाश प्रकार व अवधि</label>
-      <select id="pl_type">
-        <option>पितृत्व अवकाश (Paternity Leave)</option>
-        <option>चिकित्सा अवकाश (Sick Leave)</option>
-        <option>मातृत्व अवकाश (Maternity Leave)</option>
-        <option>आकस्मिक अवकाश (Casual Leave)</option>
-        <option>अर्जित अवकाश (Earned Leave)</option>
+      <select id="pl_type" onchange="onPLTypeChange()">
+        <option value="पितृत्व अवकाश (Paternity Leave)">PL — पितृत्व अवकाश (Paternity Leave)</option>
+        <option value="चिकित्सा अवकाश (Sick Leave)">SL — चिकित्सा अवकाश (Sick Leave)</option>
+        <option value="मातृत्व अवकाश (Maternity Leave)">ML — मातृत्व अवकाश (Maternity Leave)</option>
+        <option value="आकस्मिक अवकाश (Casual Leave)">CL — आकस्मिक अवकाश (Casual Leave)</option>
+        <option value="अर्जित अवकाश (Earned Leave)">EL — अर्जित अवकाश (Earned Leave)</option>
+        <option value="अर्द्ध वेतन अवकाश (Half Pay Leave)">HPL — अर्द्ध वेतन अवकाश</option>
+        <option value="असाधारण अवकाश (Extraordinary Leave)">EOL — असाधारण अवकाश</option>
       </select>
       <input type="date" id="pl_from" onchange="calcPLDays()">
       <input type="date" id="pl_to" onchange="calcPLDays()">
       <input id="pl_days" readonly placeholder="दिन" style="min-width:90px;">
     </div>
-    <div class="form-row"><label>7. रविवार/छुट्टियां जोड़ना</label><input id="pl_holidays" placeholder="जैसे: 2 रविवार"></div>
+    <div class="form-row"><label>7. रविवार/छुट्टियां</label><input id="pl_holidays" placeholder="जैसे: 2 रविवार"></div>
     <div class="form-row"><label>8. अवकाश का कारण</label><textarea id="pl_reason" rows="2" placeholder="कारण..."></textarea></div>
     <div class="form-row"><label>9. गत अवकाश से लौटने का दिनांक</label><input id="pl_last" placeholder="जैसे: 10-01-2026 (CL 2 दिन)"></div>
     <div class="form-row"><label>11. अवकाश का पता</label><textarea id="pl_addr" rows="2" placeholder="अवकाश के दौरान पता..."></textarea></div>
@@ -800,8 +826,8 @@ function plFormHTML() {
 
     <div style="margin:10px 0 16px;">
       <button class="btn" onclick="buildPLSheet()">👁 प्रीव्यू बनाएं</button>
-      <button class="btn pdf" onclick="downloadPLPDF()">⬇ Download PDF</button>
-      <button class="btn dark" onclick="window.print()">🖨 Print</button>
+      <button class="btn pdf" onclick="downloadPLPDF()">⬇ Download PDF (Legal)</button>
+      <button class="btn dark" onclick="window.print()">🖨 Print (Legal)</button>
     </div>
 
     <div id="plSheet"></div>`;
@@ -825,6 +851,20 @@ function initPLForm() {
     else hint.textContent = '❌ कोई कर्मचारी नहीं मिला';
   });
 }
+function onPLTypeChange() {
+  const t = document.getElementById('pl_type').value;
+  const fromEl = document.getElementById('pl_from'), toEl = document.getElementById('pl_to');
+  if (!fromEl.value) return;
+  const d1 = new Date(fromEl.value); let days = 15;
+  if (t.indexOf('Paternity') >= 0) days = 15;
+  else if (t.indexOf('Maternity') >= 0) days = 180;
+  else if (t.indexOf('Sick') >= 0) days = 7;
+  else if (t.indexOf('Casual') >= 0) days = 3;
+  else if (t.indexOf('Earned') >= 0) days = 30;
+  const d2 = new Date(d1); d2.setDate(d2.getDate() + days - 1);
+  toEl.value = d2.toISOString().slice(0,10);
+  calcPLDays();
+}
 function calcPLDays() {
   const from = document.getElementById('pl_from').value, to = document.getElementById('pl_to').value;
   const out = document.getElementById('pl_days');
@@ -836,7 +876,7 @@ function calcPLDays() {
 function fmtDateHi(v) {
   if (!v) return '..............';
   const d = new Date(v);
-  return d.getDate() + '-' + (d.getMonth()+1) + '-' + d.getFullYear();
+  return String(d.getDate()).padStart(2,'0') + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + d.getFullYear();
 }
 function buildPLSheet() {
   const name = document.getElementById('pl_name').value || '..............';
@@ -855,60 +895,72 @@ function buildPLSheet() {
   const appDate = fmtDateHi(document.getElementById('pl_date').value);
 
   const html = `
-    <div class="pl-title">राजस्थान सरकार — राजस्थान सेवा नियमों के अन्तर्गत अवकाश के लिए आवेदन—पत्र का प्रपत्र</div>
-    <table>
-      <tr><td class="n">1</td><td class="q">आवेदक का नाम</td><td class="val">${name}</td></tr>
-      <tr><td class="n">2</td><td class="q">पद नाम</td><td class="val">${post}</td></tr>
-      <tr><td class="n">3</td><td class="q">विभाग, कार्यालय और अनुभाग</td><td class="val">${dept}</td></tr>
-      <tr><td class="n">4</td><td class="q">वेतन</td><td class="val">${salary}</td></tr>
-      <tr><td class="n">5</td><td class="q">गृह किराया भत्ता, सवारी भत्ता, या वर्तमान पद पर प्राप्त अन्य क्षतिपूर्ति भत्ता</td><td class="val">${allow}</td></tr>
-      <tr><td class="n">6</td><td class="q">आवेदित अवकाश का प्रकार और उसकी अवधि तथा दिनांक जिससे उसकी आवश्यकता है</td><td class="val">${type}\n${from} से ${to} तक\nअवधि: ${days}</td></tr>
-      <tr><td class="n">7</td><td class="q">रविवार तथा छुट्टियां यदि कोई हों, जिन्हें अवकाश के पहले या बाद में जोड़ने का प्रस्ताव हो</td><td class="val">${holidays}</td></tr>
-      <tr><td class="n">8</td><td class="q">अवकाश के लिए आवेदन देने के कारण (यदि मुख्यालय के बाहर जाने का विचार हो तो विभिन्न स्थानों का पूरा पता)</td><td class="val">${reason}</td></tr>
-      <tr><td class="n">9</td><td class="q">गत अवकाश से लौटने का दिनांक तथा उस अवकाश का प्रकार तथा अवधि</td><td class="val">${last}</td></tr>
-      <tr><td class="n">10</td><td class="q">(क) मैं, रियायती अन्तर्वर्तित (कम्यूटेड अवकाश) के दौरान प्राप्त किया गया अवकाश—वेतन और अर्द्ध—वेतन अवकाश ... वापस अदा करने का वचन देता हूं।<br><br>(ख) मैं, "अवकाश अनोपाजित" ... अवकाश—वेतन को वापस अदा करने का वचन देता हूं।</td><td class="val">स्वीकृत / मान्य</td></tr>
-      <tr><td class="n">11</td><td class="q">अवकाश का पता</td><td class="val">${addr}</td></tr>
-    </table>
-    <table class="sign-row">
-      <tr>
-        <td style="text-align:right;">आवेदक के हस्ताक्षर (दिनांक सहित)<br>दिनांक: ${appDate}<br>पद नाम: ${post}</td>
-      </tr>
-    </table>
-    <div class="subhead">12. नियंत्रण अधिकारी की अनुशंसा व अवकाशकालीन व्यवस्था हेतु प्रस्ताव</div>
-    <table class="sign-row">
-      <tr><td style="text-align:right;">हस्ताक्षर (दिनांक सहित) — पद नाम</td></tr>
-    </table>
-    <div class="subhead">अवकाश अनुमत होने सम्बन्धी प्रमाण-पत्र (राजपत्रित अधिकारियों के मामले में महालेखापाल द्वारा)</div>
-    <table>
-      <tr><td>13. प्रमाणित किया जाता है कि नियमों के नियम ......... के अधीन दिनांक ${from} से ${to} तक ${days} (${type}) का अनुमत है।</td></tr>
-    </table>
-    <table class="sign-row">
-      <tr><td style="text-align:right;">हस्ताक्षर (दिनांक सहित) — पद नाम</td></tr>
-    </table>
-    <div class="subhead">14. अवकाश की स्वीकृति देने वाले प्राधिकारी की आज्ञा</div>
-    <table class="sign-row">
-      <tr><td style="text-align:right;">हस्ताक्षर (दिनांक सहित) — पद नाम</td></tr>
-    </table>`;
+    <div class="pl-gov">राजस्थान सरकार</div>
+    <div class="pl-title">राजस्थान सेवा नियमों के अन्तर्गत अवकाश के लिए आवेदन—पत्र का प्रपत्र</div>
+
+    <div class="pl-item"><span class="num">1.</span> <span class="q">आवेदक का नाम</span>
+      <div class="pl-val">${name}</div></div>
+
+    <div class="pl-item"><span class="num">2.</span> <span class="q">पद नाम</span>
+      <div class="pl-val">${post}</div></div>
+
+    <div class="pl-item"><span class="num">3.</span> <span class="q">विभाग, कार्यालय और अनुभाग</span>
+      <div class="pl-val">${dept}</div></div>
+
+    <div class="pl-item"><span class="num">4.</span> <span class="q">वेतन</span>
+      <div class="pl-val">${salary}</div></div>
+
+    <div class="pl-item"><span class="num">5.</span> <span class="q">गृह किराया भत्ता, सवारी भत्ता, या वर्तमान पद पर प्राप्त अन्य क्षतिपूर्ति भत्ता</span>
+      <div class="pl-val">${allow}</div></div>
+
+    <div class="pl-item"><span class="num">6.</span> <span class="q">आवेदित अवकाश का प्रकार और उसकी अवधि तथा दिनांक जिससे उसकी आवश्यकता है</span>
+      <div class="pl-val">${type} — ${from} से ${to} तक (अवधि: ${days})</div></div>
+
+    <div class="pl-item"><span class="num">7.</span> <span class="q">रविवार तथा छुट्टियां यदि कोई हों, जिन्हें अवकाश के पहले या बाद में जोड़ने का प्रस्ताव हो</span>
+      <div class="pl-val">${holidays}</div></div>
+
+    <div class="pl-item"><span class="num">8.</span> <span class="q">अवकाश के लिए आवेदन देने के कारण (यदि वह मुख्यालय के बाहर जाने का विचार रखता हो तो विभिन्न स्थानों का पूरा पता, जहां उनके जाने की सम्भावना हो)</span>
+      <div class="pl-val">${reason}</div></div>
+
+    <div class="pl-item"><span class="num">9.</span> <span class="q">गत अवकाश से लौटने का दिनांक तथा उस अवकाश का प्रकार तथा अवधि</span>
+      <div class="pl-val">${last}</div></div>
+
+    <div class="pl-item"><span class="num">10.</span> <span class="q">(क) मैं, रियायती अन्तर्वर्तित (कम्यूटेड अवकाश) के दौरान प्राप्त किया गया अवकाश—वेतन और अर्द्ध—वेतन अवकाश ... वापस अदा करने का वचन देता हूं।</span>
+      <div class="pl-long">(ख) मैं, "अवकाश अनोपाजित" ... अनुमत नहीं होता, की अवधि में प्राप्त किये गये अवकाश—वेतन को वापस अदा करने का वचन देता हूं।</div></div>
+
+    <div class="pl-item"><span class="num">11.</span> <span class="q">अवकाश का पता</span>
+      <div class="pl-val">${addr}</div></div>
+
+    <div class="pl-sign">आवेदक के हस्ताक्षर (दिनांक सहित)
+दिनांक: ${appDate}
+पद नाम: ${post}</div>
+
+    <div class="pl-subhead">12. नियंत्रण अधिकारी की अनुशंसा व अवकाशकालीन व्यवस्था हेतु प्रस्ताव एवं यदि आवेदक अधिकारी प्रभारी सचिव/प्रमुख शासन सचिव/अतिरिक्त मुख्य सचिव हो तो स्वयं का चार्ज देने बाबत् सुझाव:-</div>
+    <div class="pl-sign">हस्ताक्षर (दिनांक सहित)
+पद नाम</div>
+
+    <div class="pl-subhead">अवकाश अनुमत होने सम्बन्धी प्रमाण-पत्र (राजपत्रित अधिकारियों के मामले में महालेखापाल द्वारा)</div>
+    <div class="pl-line">13. प्रमाणित किया जाता है कि नियमों के नियम ......... के अधीन दिनांक ${from} से ${to} तक ${days} (${type}) का अनुमत है।</div>
+    <div class="pl-sign">हस्ताक्षर (दिनांक सहित)
+पद नाम</div>
+
+    <div class="pl-subhead">14. अवकाश की स्वीकृति देने वाले प्राधिकारी की आज्ञा</div>
+    <div class="pl-sign">हस्ताक्षर (दिनांक सहित)
+पद नाम</div>`;
   document.getElementById('plSheet').innerHTML = html;
 }
 async function downloadPLPDF() {
   if (!document.getElementById('plSheet').innerHTML.trim()) buildPLSheet();
   const el = document.getElementById('plSheet');
-  const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' });
+  const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', width: el.scrollWidth, height: el.scrollHeight });
   const imgData = canvas.toDataURL('image/jpeg', 0.95);
   const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
-  const pw = 210, ph = 297;
-  const imgW = pw, imgH = (canvas.height * pw) / canvas.width;
-  let heightLeft = imgH, position = 0;
-  pdf.addImage(imgData, 'JPEG', 0, 0, imgW, imgH);
-  heightLeft -= ph;
-  while (heightLeft > 0) {
-    position -= ph;
-    pdf.addPage();
-    pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH);
-    heightLeft -= ph;
-  }
+  const pdf = new jsPDF({ unit: 'in', format: [8.5, 14], orientation: 'portrait' });
+  // Legal size 8.5 x 14 in, एक ही पेज में पूरा फॉर्म
+  const imgW = 8.5, imgH = (canvas.height * imgW) / canvas.width;
+  const ph = 14;
+  const finalH = Math.min(imgH, ph);
+  pdf.addImage(imgData, 'JPEG', 0, 0, imgW, finalH);
   pdf.save('PL_FORM_' + (document.getElementById('pl_name').value || 'employee') + '.pdf');
   log('PL FORM PDF', document.getElementById('pl_name').value || '');
 }
@@ -1021,7 +1073,7 @@ function dashboardHTML() {
       <div class="mini-card" onclick="showPage('admin-employees')"><h4>👥 Employees</h4><p>${DB.employees.length} employees</p></div>
       <div class="mini-card" onclick="showPage('leave')"><h4>🌴 Leave</h4><p>${DB.leaves.length} records</p></div>
       <div class="mini-card" onclick="showPage('app-leave')"><h4>📝 Auto-Fill Leave</h4><p>PL / SL / मातृत्व अवकाश</p></div>
-      <div class="mini-card" onclick="showPage('app-plform')"><h4>📄 PL FORM (PDF)</h4><p>राजस्थान सरकार प्रपत्र</p></div>
+      <div class="mini-card" onclick="showPage('app-plform')"><h4>📄 PL FORM (PDF)</h4><p>Legal Size — सभी Leave</p></div>
       <div class="mini-card" onclick="showPage('transfer')"><h4>🔄 Transfer</h4><p>${DB.transfers.length} records</p></div>
       <div class="mini-card" onclick="showPage('sevanivriti')"><h4>🏁 Sevanivriti</h4><p>${DB.sevanivriti.length} records</p></div>
       <div class="mini-card" onclick="showPage('tyagpatra')"><h4>📜 TYAG Patra</h4><p>${DB.tyagpatra.length} records</p></div>
