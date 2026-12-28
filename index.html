@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RajKaj - Full Menu Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; background: #9DC8D8; color: #222; }
+
+  /* ---------- HEADER ---------- */
+  .header {
+    background: #34495e; color: #fff; padding: 8px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; border-bottom: 2px solid #79A9C1;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .logo-box {
+    background: #fff; color: #34495e; font-weight: bold;
+    padding: 6px 10px; border-radius: 4px; font-size: 14px;
+  }
+  .dept-label { font-size: 12pt; font-weight: bold; max-width: 420px; line-height: 1.2; }
+  .header-right { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .hbtn {
+    padding: 8px 10px; cursor: pointer; border-radius: 3px;
+    font-size: 12px; color: #fff; background: transparent;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .hbtn:hover { background: #55bab2; box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+  .welcome { padding: 8px 10px; font-size: 12pt; font-weight: bold; }
+  .welcome small { display: block; font-size: 10pt; font-weight: normal; }
+
+  /* ---------- LAYOUT ---------- */
+  .layout { display: flex; min-height: calc(100vh - 70px); }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar {
+    width: 270px; background: #eef5f7; border-right: 2px solid #79A9C1;
+    padding: 8px; overflow-y: auto;
+  }
+  .search-box { display: flex; gap: 4px; margin-bottom: 8px; }
+  .search-box input {
+    flex: 1; padding: 6px 8px; border: 1px solid #79A9C1;
+    border-radius: 3px; font-size: 12px;
+  }
+  .search-box button {
+    background: #34495e; color: #fff; border: none; padding: 6px 10px;
+    border-radius: 3px; cursor: pointer;
+  }
+
+  .tree { list-style: none; font-size: 13px; }
+  .tree > li {
+    padding: 7px 8px; border-radius: 3px; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    user-select: none;
+  }
+  .tree > li:hover { background: #d3e6ec; }
+  .tree > li.active { background: #55bab2; color: #fff; font-weight: bold; }
+  .tree > li.has-sub::after {
+    content: "▸"; margin-left: auto; font-size: 11px; transition: transform .2s;
+  }
+  .tree > li.has-sub.open::after { transform: rotate(90deg); }
+
+  .submenu {
+    list-style: none; margin-left: 14px; padding-left: 10px;
+    border-left: 2px solid #79A9C1; display: none;
+  }
+  .submenu.show { display: block; }
+  .submenu li {
+    padding: 5px 8px; border-radius: 3px; cursor: pointer; font-size: 12.5px;
+  }
+  .submenu li:hover { background: #d3e6ec; }
+  .submenu li.active { background: #55bab2; color: #fff; font-weight: bold; }
+
+  /* ---------- MAIN ---------- */
+  .main { flex: 1; padding: 10px; background: #9DC8D8; }
+  .tabbar { display: flex; background: #34495e; border-radius: 3px 3px 0 0; }
+  .tab { padding: 8px 16px; color: #fff; font-size: 13px; cursor: pointer; }
+  .tab.active { background: #55bab2; font-weight: bold; }
+  .content {
+    background: #fff; border: 1px solid #79A9C1; border-top: none;
+    padding: 14px; min-height: 520px;
+  }
+
+  /* ---------- PAGE CONTENT ---------- */
+  .page-title {
+    font-size: 16px; font-weight: bold; color: #34495e;
+    border-bottom: 2px solid #55bab2; padding-bottom: 6px; margin-bottom: 12px;
+  }
+  table.data {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+  }
+  table.data th, table.data td {
+    border: 1px solid #c9d8de; padding: 7px 9px; text-align: left;
+  }
+  table.data th { background: #34495e; color: #fff; font-weight: 600; }
+  table.data tr:nth-child(even) td { background: #f4f9fb; }
+  .btn {
+    background: #55bab2; color: #fff; border: none; padding: 6px 12px;
+    border-radius: 3px; cursor: pointer; font-size: 12px; margin: 2px;
+  }
+  .btn:hover { background: #3a9d96; }
+  .btn.dark { background: #34495e; }
+  .btn.dark:hover { background: #263545; }
+  .form-row { margin-bottom: 10px; font-size: 13px; }
+  .form-row label { display: inline-block; width: 180px; font-weight: 600; }
+  .form-row input, .form-row select {
+    padding: 5px 8px; border: 1px solid #79A9C1; border-radius: 3px; font-size: 12px;
+  }
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+    gap: 12px;
+  }
+  .mini-card {
+    background: #6f8fa8; color: #fff; border-radius: 6px; padding: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.15); cursor: pointer;
+  }
+  .mini-card:hover { background: #5a7d99; }
+  .mini-card h4 { font-size: 14px; margin-bottom: 4px; }
+  .mini-card p { font-size: 12px; opacity: .9; }
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-box">RajKaj</div>
+    <div class="logo-box">AKAM</div>
+    <div class="dept-label">Office Of Commandant, Maharana Pratap BN RAC Pratapgarh</div>
+  </div>
+  <div class="header-right">
+    <div class="hbtn" onclick="goHome()">🏠 Home</div>
+    <div class="hbtn">🔍 Search</div>
+    <div class="hbtn">👤 Employee</div>
+    <div class="hbtn">⚙ Settings</div>
+    <div class="hbtn">❓ Help</div>
+    <div class="hbtn">↩ Back to SSO</div>
+    <div class="hbtn">⏻ Logout</div>
+    <div class="welcome">
+      Mr. KALU RAM MEENA
+      <small>AP: Constable RAC — Last Login: 28-Dec-2026 14:54</small>
+    </div>
+  </div>
+</header>
+
+<!-- ================= LAYOUT ================= -->
+<div class="layout">
+
+  <!-- ---------- SIDEBAR ---------- -->
+  <aside class="sidebar">
+    <div class="search-box">
+      <input type="text" id="treeSearch" placeholder="Type 3 or more characters..." oninput="filterTree()">
+      <button onclick="filterTree()">🔍</button>
+    </div>
+
+    <ul class="tree" id="mainTree">
+      <li onclick="showPage('dashboard')">📊 Dashboard</li>
+
+      <li class="has-sub" onclick="toggleSub(this)">📥 Inbox</li>
+      <ul class="submenu">
+        <li onclick="showPage('leave')">Leave</li>
+        <li onclick="showPage('leave-encashment')">Leave Encashment</li>
+        <li onclick="showPage('noc')">NOC</li>
+        <li onclick="showPage('communique')">Communique</li>
+        <li onclick="showPage('transfer')">Transfer</li>
+        <li onclick="showPage('store')">Store</li>
+        <li onclick="showPage('telephone')">Telephone</li>
+        <li onclick="showPage('eis')">EIS</li>
+        <li onclick="showPage('training')">Training</li>
+        <li onclick="showPage('delegated')">Delegated Worklist</li>
+      </ul>
+
+      <li class="has-sub" onclick="toggleSub(this)">📤 Outbox</li>
+      <ul class="submenu">
+        <li onclick="showPage('outbox-leave')">Leave</li>
+        <li onclick="showPage('outbox-noc')">NOC</li>
+        <li onclick="showPage('outbox-transfer')">Transfer</li>
+      </ul>
+
+      <li class="has-sub" onclick="toggleSub(this)">🧑‍💼 Employee Corner</li>
+      <ul class="submenu">
+        <li onclick="showPage('emp-profile')">My Profile</li>
+        <li onclick="showPage('emp-service')">Service Book</li>
+        <li onclick="showPage('emp-salary')">Salary Details</li>
+        <li onclick="showPage('emp-leave')">Leave Account</li>
+        <li onclick="showPage('emp-par')">PAR / APAR</li>
+        <li onclick="showPage('emp-eis')">EIS</li>
+        <li onclick="showPage('emp-training')">Training</li>
+      </ul>
+
+      <li class="has-sub" onclick="toggleSub(this)">📝 Application Corner</li>
+      <ul class="submenu">
+        <li onclick="showPage('app-leave')">Leave Application</li>
+        <li onclick="showPage('app-noc')">NOC Application</li>
+        <li onclick="showPage('app-transfer')">Transfer Application</li>
+        <li onclick="showPage('app-store')">Store Application</li>
+        <li onclick="showPage('app-accomodation')">Accommodation Application</li>
+        <li onclick="showPage('app-loan')">Loan Application</li>
+      </ul>
+
+      <li class="has-sub" onclick="toggleSub(this)">🧰 Utilities</li>
+      <ul class="submenu">
+        <li onclick="showPage('util-circular')">Circulars</li>
+        <li onclick="showPage('util-forms')">Forms / Downloads</li>
+        <li onclick="showPage('util-holiday')">Holiday List</li>
+        <li onclick="showPage('util-phone')">Telephone Directory</li>
+        <li onclick="showPage('util-pension')">Pension Calculator</li>
+        <li onclick="showPage('util-ipr')">IPR / Property Return</li>
+      </ul>
+
+      <li class="has-sub" onclick="toggleSub(this)">📈 Management Info. System</li>
+      <ul class="submenu">
+        <li onclick="showPage('mis-worklist')">Worklist Summary</li>
+        <li onclick="showPage('mis-leave')">Leave Report</li>
+        <li onclick="showPage('mis-noc')">NOC Report</li>
+        <li onclick="showPage('mis-par')">PAR Report</li>
+        <li onclick="showPage('mis-store')">Store Report</li>
+        <li onclick="showPage('mis-attendance')">Attendance Report</li>
+      </ul>
+
+      <li class="has-sub" onclick="toggleSub(this)">🛠 Admin Corner</li>
+      <ul class="submenu">
+        <li onclick="showPage('admin-users')">User Management</li>
+        <li onclick="showPage('admin-roles')">Role & Permission</li>
+        <li onclick="showPage('admin-dept')">Department Master</li>
+        <li onclick="showPage('admin-office')">Office Master</li>
+        <li onclick="showPage('admin-designation')">Designation Master</li>
+        <li onclick="showPage('admin-logs')">Audit Logs</li>
+      </ul>
+    </ul>
+  </aside>
+
+  <!-- ---------- MAIN ---------- -->
+  <main class="main">
+    <div class="tabbar">
+      <div class="tab active" id="activeTab">My Dashboard</div>
+    </div>
+    <div class="content" id="contentArea"></div>
+  </main>
+</div>
+
+<script>
+/* ---------- TREE TOGGLE ---------- */
+function toggleSub(li) {
+  li.classList.toggle('open');
+  const sub = li.nextElementSibling;
+  if (sub && sub.classList.contains('submenu')) {
+    sub.classList.toggle('show');
+  }
+}
+
+/* ---------- SEARCH FILTER ---------- */
+function filterTree() {
+  const q = document.getElementById('treeSearch').value.toLowerCase();
+  document.querySelectorAll('.submenu li').forEach(li => {
+    li.style.display = li.textContent.toLowerCase().includes(q) || q.length < 3 ? '' : 'none';
+  });
+}
+
+/* ---------- NAVIGATION ---------- */
+function showPage(key) {
+  // highlight active
+  document.querySelectorAll('.tree > li, .submenu li').forEach(el => el.classList.remove('active'));
+  if (event && event.target) event.target.classList.add('active');
+
+  const pages = {
+    dashboard:      { title: 'My Dashboard', html: dashboardHTML() },
+    leave:          { title: 'Leave', html: leaveHTML() },
+    'leave-encashment': { title: 'Leave Encashment', html: simpleTable('Leave Encashment', ['Sr','Application No','Date','Status','Action']) },
+    noc:            { title: 'NOC', html: nocHTML() },
+    communique:     { title: 'Communique', html: simpleTable('Communique', ['Sr','Subject','From','Date','Action']) },
+    transfer:       { title: 'Transfer', html: transferHTML() },
+    store:          { title: 'Store', html: storeHTML() },
+    telephone:      { title: 'Telephone', html: simpleTable('Telephone', ['Sr','Name','Designation','Phone','Action']) },
+    eis:            { title: 'EIS', html: eisHTML() },
+    training:       { title: 'Training', html: trainingHTML() },
+    delegated:      { title: 'Delegated Worklist', html: simpleTable('Delegated Worklist', ['Sr','File No','Subject','Date','Action']) },
+
+    'outbox-leave':    { title: 'Outbox - Leave', html: simpleTable('Outbox - Leave', ['Sr','Application No','Date','Status']) },
+    'outbox-noc':      { title: 'Outbox - NOC', html: simpleTable('Outbox - NOC', ['Sr','Application No','Date','Status']) },
+    'outbox-transfer': { title: 'Outbox - Transfer', html: simpleTable('Outbox - Transfer', ['Sr','Application No','Date','Status']) },
+
+    'emp-profile':  { title: 'My Profile', html: profileHTML() },
+    'emp-service':  { title: 'Service Book', html: simpleTable('Service Book', ['Sr','Event','Date','Office','Remarks']) },
+    'emp-salary':   { title: 'Salary Details', html: simpleTable('Salary Details', ['Month','Basic','DA','HRA','Deduction','Net Pay']) },
+    'emp-leave':    { title: 'Leave Account', html: leaveAccountHTML() },
+    'emp-par':      { title: 'PAR / APAR', html: simpleTable('PAR / APAR', ['Year','Reporting Officer','Status','Action']) },
+    'emp-eis':      { title: 'EIS', html: eisHTML() },
+    'emp-training': { title: 'Training', html: trainingHTML() },
+
+    'app-leave':        { title: 'Leave Application', html: leaveApplyHTML() },
+    'app-noc':          { title: 'NOC Application', html: nocApplyHTML() },
+    'app-transfer':     { title: 'Transfer Application', html: transferApplyHTML() },
+    'app-store':        { title: 'Store Application', html: storeApplyHTML() },
+    'app-accomodation': { title: 'Accommodation Application', html: accomApplyHTML() },
+    'app-loan':         { title: 'Loan Application', html: loanApplyHTML() },
+
+    'util-circular':  { title: 'Circulars', html: simpleTable('Circulars', ['Sr','Circular No','Date','Subject','Download']) },
+    'util-forms':     { title: 'Forms / Downloads', html: simpleTable('Forms', ['Sr','Form Name','Category','Download']) },
+    'util-holiday':   { title: 'Holiday List', html: holidayHTML() },
+    'util-phone':     { title: 'Telephone Directory', html: simpleTable('Telephone Directory', ['Sr','Name','Designation','Office','Phone']) },
+    'util-pension':   { title: 'Pension Calculator', html: pensionHTML() },
+    'util-ipr':       { title: 'IPR / Property Return', html: iprHTML() },
+
+    'mis-worklist':  { title: 'Worklist Summary', html: simpleTable('Worklist Summary', ['Category','Pending','Approved','Total']) },
+    'mis-leave':     { title: 'Leave Report', html: simpleTable('Leave Report', ['Employee','Pending','Approved','Total']) },
+    'mis-noc':       { title: 'NOC Report', html: simpleTable('NOC Report', ['Employee','Pending','Approved','Total']) },
+    'mis-par':       { title: 'PAR Report', html: simpleTable('PAR Report', ['Employee','Reporting','Reviewing','Completed']) },
+    'mis-store':     { title: 'Store Report', html: simpleTable('Store Report', ['Employee','Pending','Approved','Total']) },
+    'mis-attendance':{ title: 'Attendance Report', html: simpleTable('Attendance Report', ['Month','Working Days','Present','Absent','Leave']) },
+
+    'admin-users':       { title: 'User Management', html: simpleTable('User Management', ['Sr','User ID','Name','Role','Status','Action']) },
+    'admin-roles':       { title: 'Role & Permission', html: simpleTable('Role & Permission', ['Role','Description','Users','Action']) },
+    'admin-dept':        { title: 'Department Master', html: simpleTable('Department Master', ['Code','Department Name','Action']) },
+    'admin-office':      { title: 'Office Master', html: simpleTable('Office Master', ['Code','Office Name','District','Action']) },
+    'admin-designation': { title: 'Designation Master', html: simpleTable('Designation Master', ['Code','Designation','Level','Action']) },
+    'admin-logs':        { title: 'Audit Logs', html: simpleTable('Audit Logs', ['Date','User','Action','IP']) }
+  };
+
+  const p = pages[key] || { title: 'Unknown', html: '<p>Page not found.</p>' };
+  document.getElementById('activeTab').textContent = p.title;
+  document.getElementById('contentArea').innerHTML = p.html;
+}
+
+function goHome() { showPage('dashboard'); }
+
+/* ================= PAGE HTML BUILDERS ================= */
+
+function dashboardHTML() {
+  return `
+    <div class="page-title">My Dashboard</div>
+    <div class="card-grid">
+      <div class="mini-card" onclick="showPage('leave')"><h4>🌴 My Leave Requests</h4><p>Pending: 1 | Approved: 1 | Total: 2</p></div>
+      <div class="mini-card" onclick="showPage('noc')"><h4>📄 My NOC Requests</h4><p>Pending: 1 | Approved: 1 | Total: 2</p></div>
+      <div class="mini-card" onclick="showPage('store')"><h4>📦 My Store Requests</h4><p>Pending: 1 | Approved: 1 | Total: 2</p></div>
+      <div class="mini-card" onclick="showPage('training')"><h4>🎓 Training</h4><p>View trainings & nominations</p></div>
+      <div class="mini-card" onclick="showPage('transfer')"><h4>🔄 Transfer</h4><p>Transfer orders & requests</p></div>
+      <div class="mini-card" onclick="showPage('emp-profile')"><h4>🧑‍💼 Employee Corner</h4><p>Profile, salary, service book</p></div>
+    </div>`;
+}
+
+function leaveHTML() {
+  return `
+    <div class="page-title">Leave</div>
+    <table class="data">
+      <tr><th>Sr</th><th>Application No</th><th>Type</th><th>From</th><th>To</th><th>Status</th><th>Action</th></tr>
+      <tr><td>1</td><td>LV-2026-001</td><td>Casual Leave</td><td>10-Dec-2026</td><td>12-Dec-2026</td><td>Pending</td><td><button class="btn">View</button></td></tr>
+      <tr><td>2</td><td>LV-2026-002</td><td>Earned Leave</td><td>20-Nov-2026</td><td>25-Nov-2026</td><td>Approved</td><td><button class="btn">View</button></td></tr>
+    </table>
+    <div style="margin-top:12px"><button class="btn dark" onclick="showPage('app-leave')">+ New Leave Application</button></div>`;
+}
+
+function leaveApplyHTML() {
+  return `
+    <div class="page-title">Leave Application</div>
+    <div class="form-row"><label>Leave Type</label><select><option>Casual Leave</option><option>Earned Leave</option><option>Medical Leave</option></select></div>
+    <div class="form-row"><label>From Date</label><input type="date"></div>
+    <div class="form-row"><label>To Date</label><input type="date"></div>
+    <div class="form-row"><label>Reason</label><input type="text" style="width:300px" placeholder="Enter reason"></div>
+    <button class="btn" onclick="alert('Application submitted (demo)')">Submit</button>
+    <button class="btn dark" onclick="showPage('leave')">Back</button>`;
+}
+
+function leaveAccountHTML() {
+  return `
+    <div class="page-title">Leave Account</div>
+    <table class="data">
+      <tr><th>Leave Type</th><th>Opening</th><th>Availed</th><th>Balance</th></tr>
+      <tr><td>Casual Leave</td><td>12</td><td>4</td><td>8</td></tr>
+      <tr><td>Earned Leave</td><td>30</td><td>10</td><td>20</td></tr>
+      <tr><td>Medical Leave</td><td>20</td><td>2</td><td>18</td></tr>
+    </table>`;
+}
+
+function nocHTML() {
+  return `
+    <div class="page-title">NOC</div>
+    <table class="data">
+      <tr><th>Sr</th><th>Application No</th><th>Purpose</th><th>Date</th><th>Status</th><th>Action</th></tr>
+      <tr><td>1</td><td>NOC-2026-001</td><td>Passport</td><td>05-Dec-2026</td><td>Pending</td><td><button class="btn">View</button></td></tr>
+      <tr><td>2</td><td>NOC-2026-002</td><td>Higher Study</td><td>15-Nov-2026</td><td>Approved</td><td><button class="btn">View</button></td></tr>
+    </table>
+    <div style="margin-top:12px"><button class="btn dark" onclick="showPage('app-noc')">+ New NOC Application</button></div>`;
+}
+
+function nocApplyHTML() {
+  return `
+    <div class="page-title">NOC Application</div>
+    <div class="form-row"><label>Purpose</label><select><option>Passport</option><option>Higher Study</option><option>Other</option></select></div>
+    <div class="form-row"><label>Details</label><input type="text" style="width:300px"></div>
+    <button class="btn" onclick="alert('NOC application submitted (demo)')">Submit</button>
+    <button class="btn dark" onclick="showPage('noc')">Back</button>`;
+}
+
+function transferHTML() {
+  return `
+    <div class="page-title">Transfer</div>
+    <table class="data">
+      <tr><th>Sr</th><th>Order No</th><th>From Office</th><th>To Office</th><th>Date</th><th>Status</th></tr>
+      <tr><td>1</td><td>TR-2026-001</td><td>RAC Pratapgarh</td><td>RAC Udaipur</td><td>01-Dec-2026</td><td>Pending</td></tr>
+      <tr><td>2</td><td>TR-2026-002</td><td>RAC Udaipur</td><td>RAC Jaipur</td><td>10-Oct-2026</td><td>Completed</td></tr>
+    </table>
+    <div style="margin-top:12px"><button class="btn dark" onclick="showPage('app-transfer')">+ New Transfer Application</button></div>`;
+}
+
+function transferApplyHTML() {
+  return `
+    <div class="page-title">Transfer Application</div>
+    <div class="form-row"><label>Preferred Office</label><input type="text" style="width:300px"></div>
+    <div class="form-row"><label>Reason</label><input type="text" style="width:300px"></div>
+    <button class="btn" onclick="alert('Transfer application submitted (demo)')">Submit</button>
+    <button class="btn dark" onclick="showPage('transfer')">Back</button>`;
+}
+
+function storeHTML() {
+  return `
+    <div class="page-title">Store</div>
+    <table class="data">
+      <tr><th>Sr</th><th>Request No</th><th>Item</th><th>Qty</th><th>Date</th><th>Status</th></tr>
+      <tr><td>1</td><td>ST-2026-001</td><td>Uniform</td><td>2</td><td>05-Dec-2026</td><td>Pending</td></tr>
+      <tr><td>2</td><td>ST-2026-002</td><td>Stationery</td><td>10</td><td>20-Nov-2026</td><td>Approved</td></tr>
+    </table>
+    <div style="margin-top:12px"><button class="btn dark" onclick="showPage('app-store')">+ New Store Request</button></div>`;
+}
+
+function storeApplyHTML() {
+  return `
+    <div class="page-title">Store Application</div>
+    <div class="form-row"><label>Item</label><input type="text" style="width:300px"></div>
+    <div class="form-row"><label>Quantity</label><input type="number" style="width:100px"></div>
+    <button class="btn" onclick="alert('Store request submitted (demo)')">Submit</button>
+    <button class="btn dark" onclick="showPage('store')">Back</button>`;
+}
+
+function eisHTML() {
+  return `
+    <div class="page-title">EIS</div>
+    <table class="data">
+      <tr><th>Sr</th><th>Year</th><th>Entries</th><th>Status</th><th>Action</th></tr>
+      <tr><td>1</td><td>2026</td><td>15</td><td>Open</td><td><button class="btn">View</button></td></tr>
+      <tr><td>2</td><td>2025</td><td>20</td><td>Closed</td><td><button class="btn">View</button></td></tr>
+    </table>`;
+}
+
+function trainingHTML() {
+  return `
+    <div class="page-title">Training</div>
+    <table class="data">
+      <tr><th>Sr</th><th>Training Name</th><th>From</th><th>To</th><th>Venue</th><th>Status</th><th>Action</th></tr>
+      <tr><td>1</td><td>Cyber Security Awareness</td><td>10-Jan-2027</td><td>12-Jan-2027</td><td>Jaipur</td><td>Nominated</td><td><button class="btn">View</button></td></tr>
+      <tr><td>2</td><td>Leadership Development</td><td>01-Feb-2027</td><td>05-Feb-2027</td><td>Udaipur</td><td>Available</td><td><button class="btn">Apply</button></td></tr>
+    </table>`;
+}
+
+function profileHTML() {
+  return `
+    <div class="page-title">My Profile</div>
+    <table class="data">
+      <tr><th>Field</th><th>Details</th></tr>
+      <tr><td>Name</td><td>Mr. KALU RAM MEENA</td></tr>
+      <tr><td>Employee ID</td><td>3301623</td></tr>
+      <tr><td>Designation</td><td>Constable RAC</td></tr>
+      <tr><td>Posted Office</td><td>Office Of Commandant, Maharana Pratap BN RAC Pratapgarh</td></tr>
+      <tr><td>Last Login</td><td>28-Dec-2026 14:54</td></tr>
+    </table>`;
+}
+
+function accomApplyHTML() {
+  return `
+    <div class="page-title">Accommodation Application</div>
+    <div class="form-row"><label>Type</label><select><option>Quarter</option><option>Hostel</option></select></div>
+    <div class="form-row"><label>Location</label><input type="text" style="width:300px"></div>
+    <button class="btn" onclick="alert('Accommodation application submitted (demo)')">Submit</button>`;
+}
+
+function loanApplyHTML() {
+  return `
+    <div class="page-title">Loan Application</div>
+    <div class="form-row"><label>Loan Type</label><select><option>House Building</option><option>Vehicle</option><option>Festival</option></select></div>
+    <div class="form-row"><label>Amount</label><input type="number" style="width:150px"></div>
+    <button class="btn" onclick="alert('Loan application submitted (demo)')">Submit</button>`;
+}
+
+function holidayHTML() {
+  return `
+    <div class="page-title">Holiday List 2027</div>
+    <table class="data">
+      <tr><th>Date</th><th>Day</th><th>Holiday</th></tr>
+      <tr><td>01-Jan-2027</td><td>Friday</td><td>New Year</td></tr>
+      <tr><td>26-Jan-2027</td><td>Tuesday</td><td>Republic Day</td></tr>
+      <tr><td>15-Aug-2027</td><td>Sunday</td><td>Independence Day</td></tr>
+    </table>`;
+}
+
+function pensionHTML() {
+  return `
+    <div class="page-title">Pension Calculator</div>
+    <div class="form-row"><label>Basic Pay</label><input type="number" id="basic" style="width:150px"></div>
+    <div class="form-row"><label>Years of Service</label><input type="number" id="yrs" style="width:100px"></div>
+    <button class="btn" onclick="calcPension()">Calculate</button>
+    <div id="pensionResult" style="margin-top:10px;font-weight:bold;color:#34495e"></div>`;
+}
+function calcPension() {
+  const b = parseFloat(document.getElementById('basic').value) || 0;
+  const y = parseFloat(document.getElementById('yrs').value) || 0;
+  const pension = Math.min(b * 0.5, (b * y / 2) / 33);
+  document.getElementById('pensionResult').textContent = 'Estimated Pension: ₹ ' + pension.toFixed(2);
+}
+
+function iprHTML() {
+  return `
+    <div class="page-title">IPR / Property Return</div>
+    <table class="data">
+      <tr><th>Year</th><th>Status</th><th>Submitted On</th><th>Action</th></tr>
+      <tr><td>2026</td><td>Submitted</td><td>15-Dec-2026</td><td><button class="btn">View</button></td></tr>
+      <tr><td>2025</td><td>Submitted</td><td>20-Dec-2025</td><td><button class="btn">View</button></td></tr>
+    </table>`;
+}
+
+/* Generic table builder */
+function simpleTable(title, headers) {
+  let th = headers.map(h => `<th>${h}</th>`).join('');
+  let rows = '';
+  for (let i = 1; i <= 3; i++) {
+    rows += '<tr>' + headers.map((h, idx) => {
+      if (idx === 0) return `<td>${i}</td>`;
+      if (h === 'Action') return '<td><button class="btn">View</button></td>';
+      if (h === 'Download') return '<td><button class="btn">Download</button></td>';
+      return `<td>Sample ${h} ${i}</td>`;
+    }).join('') + '</tr>';
+  }
+  return `<div class="page-title">${title}</div><table class="data"><tr>${th}</tr>${rows}</table>`;
+}
+
+/* ---------- INIT ---------- */
+showPage('dashboard');
+</script>
+
+</body>
+</html>
