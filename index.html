@@ -2,7 +2,12 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#34495e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Maharana Pratap BN - HRMS Software v5</title>
+<link rel="manifest" href="manifest.json">
 <style>
   :root {
     --c-header: #34495e; --c-sidebar: #eef5f7; --c-bg: #9DC8D8; --c-accent: #55bab2;
@@ -146,6 +151,8 @@
     <div class="hbtn" onclick="showPage('dashboard')">🏠 Home</div>
     <div class="hbtn" onclick="backupData()">💾 Backup</div>
     <div class="hbtn" onclick="restoreData()">📂 Restore</div>
+    <div class="hbtn" id="syncBtn" onclick="syncNow()" title="Cloud Sync (online only)">☁️ Sync</div>
+    <div class="hbtn" id="netStatus" title="Network Status" style="font-size:11px;opacity:.9;">🟢 Online</div>
     <div class="welcome" id="hdrUser">Mr. KALU RAM MEENA<small>AP: Constable — OFFLINE</small></div>
     <div class="hbtn" onclick="logout()">🚪 Logout</div>
   </div>
@@ -233,12 +240,34 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
+/* ============================================================
+   SERVICE WORKER REGISTRATION (Offline support)
+   ============================================================ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      console.log('[App] Service Worker registered:', reg.scope);
+    } catch (e) {
+      console.warn('[App] SW registration failed (file:// पर SW काम नहीं करता — HTTP server use करें):', e.message);
+    }
+  });
+}
+
+/* CDN fallback warning */
+window.addEventListener('load', () => {
+  if (typeof html2canvas === 'undefined' || (window.jspdf && !window.jspdf.jsPDF)) {
+    console.warn('[App] PDF libraries not loaded. PDF generation needs internet on first load.');
+  }
+});
+
 const DB_KEY = 'maharana_pratap_bn_v5';
 const SESSION_KEY = 'mpbn_session';
 const DEFAULT_SETTINGS = {
   orgName: 'Maharana Pratap BN', orgShort: 'HRMS',
   deptLabel: 'Office Of Commandant, Maharana Pratap BN',
-  userName: 'Mr. KALU RAM MEENA', userRole: 'AP: Constable — OFFLINE', theme: 'default'
+  userName: 'Mr. KALU RAM MEENA', userRole: 'AP: Constable — OFFLINE', theme: 'default',
+  syncUrl: '', autoSync: false, lastSync: null
 };
 const THEMES = {
   default: { header:'#34495e', sidebar:'#eef5f7', bg:'#9DC8D8', accent:'#55bab2', accentDark:'#3a9d96', border:'#79A9C1', card:'#6f8fa8', cardHover:'#5a7d99' },
@@ -277,6 +306,9 @@ let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
          sevanivriti:1, tyagpatra:1, barkhast:1, nilambir:1, apos:1, users:1 }
 };
 if (!DB.settings) DB.settings = { ...DEFAULT_SETTINGS };
+if (DB.settings.syncUrl === undefined) DB.settings.syncUrl = '';
+if (DB.settings.autoSync === undefined) DB.settings.autoSync = false;
+if (DB.settings.lastSync === undefined) DB.settings.lastSync = null;
 if (!DB.apos) DB.apos = [];
 if (!DB.users) DB.users = [];
 if (!DB.seq.apos) DB.seq.apos = 1;
@@ -293,11 +325,9 @@ function val(id){ const el=document.getElementById(id); return el?el.value.trim(
 
 /* ================= AUTH / ROLES ================= */
 function syncUsers(){
-  // ensure admin
   if(!DB.users.find(u=>u.username==='admin')){
     DB.users.push({ id: nextId('users'), username:'admin', password:'admin123', role:'admin', name:'Admin', coyId:null });
   }
-  // ensure one user per coy
   DB.coy.forEach(c=>{
     const uname = 'coy' + c.code;
     if(!DB.users.find(u=>u.coyId==c.id && u.role==='coy')){
@@ -391,6 +421,92 @@ function applyHeader() {
   document.title = s.orgName + ' - HRMS Software v5';
 }
 
+/* ================= NETWORK STATUS ================= */
+function updateNetStatus() {
+  const el = document.getElementById('netStatus');
+  if (!el) return;
+  if (navigator.onLine) {
+    el.textContent = '🟢 Online';
+    el.style.opacity = '1';
+    el.style.background = '';
+  } else {
+    el.textContent = '🔴 Offline';
+    el.style.opacity = '0.85';
+    el.style.background = 'rgba(192,57,43,0.7)';
+  }
+}
+window.addEventListener('online', () => {
+  updateNetStatus();
+  if (DB.settings.autoSync && DB.settings.syncUrl && currentUser()) {
+    console.log('[App] Connection restored — auto-syncing...');
+    syncNow(true);
+  }
+});
+window.addEventListener('offline', updateNetStatus);
+setInterval(updateNetStatus, 5000);
+
+/* ================= CLOUD SYNC ================= */
+async function syncNow(silent) {
+  if (typeof silent !== 'boolean') silent = false;
+  if (!navigator.onLine) {
+    if (!silent) alert('❌ आप offline हैं। Sync के लिए internet ज़रूरी है।\n(बाकी सारा काम offline हो सकता है)');
+    return;
+  }
+  const url = DB.settings.syncUrl;
+  if (!url) {
+    if (!silent) alert('⚙ Settings → Cloud Sync में पहले Sync URL सेट करें।');
+    return;
+  }
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...DB, _syncedAt: new Date().toISOString() })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    DB.settings.lastSync = new Date().toLocaleString();
+    saveDB();
+    log('SYNC', 'Pushed to cloud');
+    if (!silent) {
+      alert('✅ Sync successful\n' + DB.settings.lastSync);
+      if (document.getElementById('activeTab').textContent === 'Settings') showPage('admin-settings');
+    }
+  } catch (e) {
+    console.error('[Sync] failed:', e);
+    if (!silent) alert('❌ Sync failed: ' + e.message);
+  }
+}
+
+async function pullFromCloud() {
+  if (!navigator.onLine) return alert('❌ Offline — cloud pull के लिए internet ज़रूरी है');
+  const url = DB.settings.syncUrl;
+  if (!url) return alert('⚙ Settings में पहले Sync URL सेट करें');
+  if (!confirm('Cloud से data लाकर current data replace करें?\n(Current data चला जाएगा)')) return;
+  try {
+    const res = await fetch(url, { method: 'GET' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data.employees) throw new Error('Invalid cloud data (no employees field)');
+    DB = data;
+    if (!DB.settings) DB.settings = { ...DEFAULT_SETTINGS };
+    DB.settings.lastSync = new Date().toLocaleString();
+    saveDB();
+    log('PULL', 'Pulled from cloud');
+    alert('✅ Data restored from cloud');
+    applyHeader(); applyTheme(); showPage('dashboard');
+  } catch (e) {
+    alert('❌ Pull failed: ' + e.message);
+  }
+}
+
+function saveSyncSettings() {
+  DB.settings.syncUrl = document.getElementById('st_syncUrl').value.trim();
+  DB.settings.autoSync = document.getElementById('st_autoSync').checked;
+  saveDB();
+  alert('✅ Sync settings saved');
+  showPage('admin-settings');
+}
+
 /* ================= NAV ================= */
 function toggleSub(li) { li.classList.toggle('open'); const sub = li.nextElementSibling; if (sub && sub.classList.contains('submenu')) sub.classList.toggle('show'); }
 function filterTree() { const q = document.getElementById('treeSearch').value.toLowerCase(); document.querySelectorAll('.submenu li').forEach(li => { li.style.display = li.textContent.toLowerCase().includes(q) || q.length < 3 ? '' : 'none'; }); }
@@ -475,9 +591,59 @@ function settingsHTML() {
       <button class="btn danger" onclick="clearAllData()">🗑 सारा डेटा मिटाएं</button>
       <button class="btn excel" onclick="loadDemoData()">📥 डेमो डेटा लोड करें</button>
     </div>
+
+    <div class="page-title" style="margin-top:22px;">☁️ Cloud Sync (Optional — सिर्फ़ online होने पर)</div>
+    <div class="form-row"><label>Sync URL</label>
+      <input id="st_syncUrl" value="${s.syncUrl||''}" placeholder="https://your-server.com/sync.php">
+      <small style="color:#555;">खाली छोड़ें तो सिर्फ़ offline (localStorage) काम करेगा</small>
+    </div>
+    <div class="form-row"><label>Auto Sync</label>
+      <input type="checkbox" id="st_autoSync" ${s.autoSync?'checked':''} style="min-width:auto;width:18px;height:18px;">
+      <small>Internet वापस आने पर अपने-आप sync करे</small>
+    </div>
+    <div class="form-row"><label>Last Sync</label>
+      <span style="font-size:12px;color:#34495e;">${s.lastSync || 'कभी नहीं'}</span>
+    </div>
+    <div style="margin-top:10px;">
+      <button class="btn" onclick="saveSyncSettings()">💾 Sync Settings Save</button>
+      <button class="btn dark" onclick="syncNow()">☁️ Sync Now (Push to Cloud)</button>
+      <button class="btn dark" onclick="pullFromCloud()">⬇ Pull from Cloud</button>
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:#666;line-height:1.5;">
+      <b>Note:</b> Sync के लिए कोई simple endpoint चाहिए जो JSON accept करे (POST) और return करे (GET)।<br>
+      नीचे PHP example दिया गया है। बाकी पूरा app <b>100% offline</b> चलता है — data localStorage में सेव रहता है।
+    </div>
+
     <div class="page-title" style="margin-top:22px;">🔐 Company Babu / Admin Logins</div>
     <table class="data"><tr><th>कंपनी / रोल</th><th>Username</th><th>Password</th></tr>${userRows}</table>
     <button class="btn" onclick="saveUserPasswords()">💾 पासवर्ड सेव करें</button>
+
+    <div class="page-title" style="margin-top:22px;">📱 PWA / Offline Status</div>
+    <div style="font-size:12px;line-height:1.7;">
+      Service Worker: <b id="swStatus">checking...</b><br>
+      Cache Storage: <b id="cacheStatus">checking...</b><br>
+      Mode: <b>${navigator.onLine?'Online':'Offline'}</b> — app हमेशा offline काम करेगा (localStorage)
+    </div>
+    <script>
+      (function(){
+        const swEl = document.getElementById('swStatus');
+        const cEl = document.getElementById('cacheStatus');
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.ready.then(() => {
+            if (swEl) swEl.textContent = '✅ Active — offline support ready';
+          }).catch(() => {
+            if (swEl) swEl.textContent = '⚠ Not active (file:// पर SW काम नहीं करता)';
+          });
+        } else {
+          if (swEl) swEl.textContent = '❌ Not supported';
+        }
+        if ('caches' in window) {
+          caches.keys().then(keys => {
+            if (cEl) cEl.textContent = keys.length ? '✅ ' + keys.length + ' cache(s) active' : '⚠ No cache yet';
+          });
+        }
+      })();
+    </script>
   `;
 }
 function saveUserPasswords(){
@@ -760,26 +926,6 @@ function actAPO(id){
 }
 function actDeputation(id){
   openDeputation(id);
-}
-function openCoyChange(id) {
-  if(!isAdmin()) return alert('Coy Change केवल एडमिन कर सकता है');
-  const e = DB.employees.find(x=>x.id==id);
-  document.getElementById('modalTitle').textContent = 'Coy Change — ' + e.name;
-  document.getElementById('modalSaveBtn').style.display='inline-block';
-  document.getElementById('modalBody').innerHTML = `
-    <div class="form-row"><label>वर्तमान स्थान</label><input value="${e.deputationPlace||''}" disabled></div>
-    <div class="form-row"><label>नया स्थान</label><select id="f_newcoy">${DB.coy.map(c=>`<option value="${c.name}">${c.name}</option>`).join('')}</select></div>
-    <div class="form-row"><label>प्रभावी दिनांक</label><input type="date" id="f_eff"></div>`;
-  document.getElementById('modalSaveBtn').onclick = () => {
-    const newName = document.getElementById('f_newcoy').value;
-    const coy = DB.coy.find(c=>c.name===newName);
-    e.deputationPlace = newName;
-    e.coyId = coy ? coy.id : null;
-    e.coyChangedOn = document.getElementById('f_eff').value;
-    log('COY CHANGE', e.name + ' → ' + e.deputationPlace);
-    saveDB(); closeModal(); showPage('admin-employees');
-  };
-  openModal();
 }
 function openDeputation(empId) {
   if(!isVisibleEmpId(empId)) return alert('अनुमति नहीं');
@@ -1197,6 +1343,9 @@ function buildPLSheet() {
   document.getElementById('plSheet').innerHTML = html;
 }
 async function downloadPLPDF() {
+  if (typeof html2canvas === 'undefined' || !window.jspdf) {
+    return alert('PDF library load नहीं हुई।\nपहली बार internet से app खोलें — इसके बाद offline भी PDF बनेगी।');
+  }
   if (!document.getElementById('plSheet').innerHTML.trim()) buildPLSheet();
   const el = document.getElementById('plSheet');
   const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', width: el.scrollWidth, height: el.scrollHeight });
@@ -1538,19 +1687,9 @@ function closeModal() { document.getElementById('modalBg').classList.remove('sho
 
 /* ================= INIT ================= */
 syncUsers();
+updateNetStatus();
 applyTheme();
 applyHeader();
-
-(function init(){
-  const u = currentUser();
-  if(u){
-    document.getElementById('loginScreen').style.display='none';
-    applyRoleUI();
-    showPage('dashboard');
-  } else {
-    document.getElementById('loginScreen').style.display='flex';
-  }
-})();
 </script>
 </body>
 </html>
