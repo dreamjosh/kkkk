@@ -314,7 +314,7 @@ const DEFAULT_SETTINGS={
   userName:'Mr. KALU RAM MEENA', userRole:'AP: Constable — OFFLINE',
   theme:'navy', customTheme:null, syncUrl:'', syncKey:'', autoSync:false,
   logoData:'', faviconData:'', bannerData:'',
-  plLang:'devlys', /* 'devlys' or 'unicode' */
+  plLang:'devlys',
   pageNames:Object.assign({},DEFAULT_PAGE_NAMES),
   plTemplate:Object.assign({},DEFAULT_PL_TEMPLATE)
 };
@@ -1015,24 +1015,22 @@ function exportTableWord(table,title){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title.replace(/[^a-zA-Z0-9]/g,'_')+'.doc';a.click();
 }
 
-/* ====== Hindi → KrutiDev 010 converter (basic) ====== */
+/* ====== Hindi → KrutiDev 010 converter (fixed) ====== */
 const HD2KD={
- 'अ':'v','आ':'vk','इ':'b','ई':'b','उ':'m','ऊ':'Å','ए':'s','ऐ':'S','ओ':'ks','औ':'kS',
- 'क':'d','ख':'[k','ग':'x','घ':'?k','ङ':'³','च':'p','छ':'N','ज':'t','झ':'~','ञ':'¥',
- 'ट':'V','ठ':'B','ड':'M','ढ':'<','ण':' .k'.trim(),'त':'r','थ':'F','द':'n','ध':'/k','न':'u',
- 'प':'i','फ':'Q','ब':'c','भ':'Hk','म':'e','य':';','र':'j','ल':'y','व':'o','श':''k','ष':'"k','स':'l','ह':'g',
- 'ा':'k','ि':'f','ी':'h','ु':'q','ू':'w','ृ':'`','े':'s','ै':'S','ो':'ks','ौ':'kS','ं':'a','ः':'%','ँ':'¡','्':'~',
- '।':'A','०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'
+  'अ':'v','आ':'vk','इ':'b','ई':'b','उ':'m','ऊ':'Å','ए':'s','ऐ':'S','ओ':'ks','औ':'kS',
+  'क':'d','ख':'[k','ग':'x','घ':'?k','ङ':'³','च':'p','छ':'N','ज':'t','झ':'~','ञ':'¥',
+  'ट':'V','ठ':'B','ड':'M','ढ':'<','ण':' .k'.trim(),'त':'r','थ':'F','द':'n','ध':'/k','न':'u',
+  'प':'i','फ':'Q','ब':'c','भ':'Hk','म':'e','य':';','र':'j','ल':'y','व':'o','श':'"k','ष':'"k','स':'l','ह':'g',
+  'ा':'k','ि':'f','ी':'h','ु':'q','ू':'w','ृ':'`','े':'s','ै':'S','ो':'ks','ौ':'kS','ं':'a','ः':'%','ँ':'¡','्':'~',
+  '।':'A','०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'
 };
 function hiToKrutiDev(s){
   if(!s)return '';
   let out='';
   for(let i=0;i<s.length;i++){
     const ch=s[i];
-    // handle two-char matras
-    if(s.substr(i,2)==='ा' && false){}
-    if(HD2KD[ch]){out+=HD2KD[ch];}
-    else{out+=ch;}
+    if(HD2KD[ch])out+=HD2KD[ch];
+    else out+=ch;
   }
   return out;
 }
@@ -1155,7 +1153,6 @@ function buildPLSheet(){
 
   const item=(n,q,v)=>`<div class="pl-item"><span class="pl-num">${n}-</span><div class="pl-body"><span class="pl-q">${esc(q)}</span><span class="pl-val">${esc(v)}</span></div></div>`;
 
-  // Custom fields marked showInPL get appended as extra rows
   let extra='';
   const cfList=customFields().filter(c=>c.showInPL);
   if(cfList.length){
