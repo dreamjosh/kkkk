@@ -7,6 +7,11 @@
 <link id="faviconLink" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230f2740'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23d4af37' font-family='Arial' font-weight='bold'>M</text></svg>">
 <link href="https://fonts.cdnfonts.com/css/kruti-dev-010" rel="stylesheet">
 <style>
+@font-face{
+  font-family:'DevLys 010';
+  src:url('DevLys010.ttf') format('truetype');
+  font-display:swap;
+}
 :root{
   --c-header:#0f2740; --c-header2:#163a5f;
   --c-sidebar:#eaf2f8; --c-bg:#c7dcea;
@@ -98,13 +103,13 @@ table.data tr:hover td{background:#e8f4f8;}
 .login-box h2{font-size:18px;color:#0f2740;margin-bottom:4px;text-align:center;}
 .login-box p{font-size:12px;color:#555;margin-bottom:12px;text-align:center;}
 
-/* ===== PL SHEET — KrutiDev 010, Legal 8.5x14, LINE KE SAMNE DATA ===== */
+/* ===== PL SHEET — DevLys 010, Legal 8.5x14, LINE KE SAMNE DATA ===== */
 #plSheet{
   background:#fff;color:#000;
   width:8.5in;min-height:14in;
   padding:0.45in 0.5in 0.4in 0.55in;
   margin:10px auto;border:1px solid #999;
-  font-family:'Kruti Dev 010','KrutiDev010','Noto Sans Devanagari',Arial,sans-serif;
+  font-family:'DevLys 010','Kruti Dev 010','KrutiDev010','Noto Sans Devanagari',Arial,sans-serif;
   font-size:14px;line-height:1.5;overflow:hidden;
 }
 #plSheet .pl-top{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin-bottom:4px;}
@@ -122,6 +127,7 @@ table.data tr:hover td{background:#e8f4f8;}
 #plSheet .pl-line{margin:5px 0 0 0;font-size:12.5px;line-height:1.6;}
 #plSheet .pl-note{font-size:11.5px;margin-top:8px;font-style:italic;}
 #plSheet .pl-hr{border-top:1px dashed #999;margin:10px 0;}
+#plSheet .pl-bottom{margin-top:18px;text-align:center;font-weight:bold;font-size:15px;letter-spacing:.5px;border-top:1px dashed #999;padding-top:8px;font-family:'DevLys 010','Kruti Dev 010','Noto Sans Devanagari',Arial,sans-serif;}
 
 @page{size:legal portrait;margin:0;}
 @media print{
@@ -273,22 +279,24 @@ const DEFAULT_PL_TEMPLATE={
   q7:'रविवार तथा छुट्टियां यदि कोई हों, जिन्हें अवकाश के पहले या बाद में जोड़ने का प्रस्ताव हो',
   q8:'अवकाश के लिए आवेदन देने के कारण (यदि वह मुख्यालय के बाहर जाने का विचार रखता हो तो विभिन्न स्थानों का पूरा पता, जहां उनके जाने की सम्भावना हो)',
   q9:'गत अवकाश से लौटने का दिनांक तथा उस अवकाश का प्रकार तथा अवधि',
-  q10a:'(क) मैं, रियायती अन्तर्वर्तित (कम्यूटेड अवकाश) के दौरान प्राप्त किया गया अवकाश-वेतन और अर्ध-वेतन अवकाश जो उस दशा में जबकि राजस्थान सर्विस रूल्स के नियम 93 के उप-नियम (ग) के खण्ड (3) के नीचे दिये गये परन्तुक के प्रावधान, उक्त अवकाश की समाप्ति पर अथवा उसके दौरान, सर्विस से मेरे रिटायर होसकने की स्थिति में प्रयुक्त नहीं किये गये होंगे, अनुमत नहीं होगा की अवधि में अनुमेय वेतन की अन्तर राशि वापिस अदा करने का वचन देता हूँ।',
-  q10b:'(ख) मैं, "अवकाश अनोपाजिंत" जो कि उस दशा में जबकि राजस्थान सर्विस रूल्स के नियम 93 (ग), उक्त अवकाश की समाप्ति पर अथवा उसके दौरान, सर्विस से मेरे स्वेच्छानुगत रिटायर होने की स्थिति में प्रयुक्त नहीं किया गया होगा, अनुमत नहीं होगा की अवधि में प्राप्त किये गये अवकाश-वेतन को वापिस अदा करने का वचन देता हूँ।',
-  q11:'अवकाश का पता :- सेवा रिकार्ड अनुसार',
-  q12:'नियंत्रण अधिकारी की अनुशंसा व अवकाशकालीन व्यवस्था हेतु प्रस्ताव एवं यदि आवेदक अधिकारी प्रभारी सचिव/प्रमुख शासन सचिव/अतिरिक्त मुख्य सचिव हों तो स्वयं का चार्ज देने बाबत सुझाव :-',
-  q12note:'(* विभाग के प्रभारी सचिव/प्रमुख शासन सचिव/अतिरिक्त मुख्य सचिव के नियंत्रण अधिकारी मुख्य सचिव महोदय होंगे।)',
+  q10a:'(क) मैं, रियायती अन्तर्वर्तित (कम्प्यूटेड अवकाश) के दौरान प्राप्त किया गया अवकाश-वेतन और अर्द्ध-वेतन अवकाश जो उस दशा में जबकि राजस्थान सर्विस रूल्स के नियम 93 के उप-नियम (ग) के खण्ड (3) के नीचे दिये गये परन्तुक के प्रावधान, उक्त अवकाश की समाप्ति पर अथवा उसके दौरान, सर्विस से मेरे रिटायर होने की स्थिति में प्रयुक्त नहीं किये गये होते, अनुमत नहीं होता ________ की अवधि में अनुमत वेतन की अन्तर राशि वापस अदा करने का वचन देता हूं।',
+  q10b:'(ख) मैं, "अवकाश अनोपार्जित" जो कि उस दशा में जबकि राजस्थान सर्विस रूल्स के नियम 93 (ग), उक्त अवकाश की समाप्ति पर अथवा उसके दौरान, सर्विस से मेरे स्वेच्छानुगत रिटायर होने की स्थिति में प्रयुक्त नहीं किया गया होता, अनुमत नहीं होता, की अवधि में प्राप्त किये गये अवकाश-वेतन को वापस अदा करने का वचन देता हूं।',
+  q11:'अवकाश का पता :- सेवा रिकॉर्ड अनुसार',
+  q12:'नियंत्रण अधिकारी की अनुशंशा व अवकाशकालीन व्यवस्था हेतु प्रस्ताव एवं यदि आवेदक अधिकारी प्रभारी सचिव/प्रमुख शासन सचिव/अतिरिक्त मुख्य सचिव हो तो स्वयं का चार्ज देने बाबत् सुझाव:-',
+  q12note:'(* विभाग के प्रभारी सचिव/प्रमुख शासन सचीव/अतिरिक्त मुख्य सचिव के नियंत्रण अधिकारी मुख्य सचिव महोदय है।)',
   q13head:'अवकाश अनुमत होने सम्बन्धी प्रमाण-पत्र',
-  q13note:'(राजपत्रित अधिकारियों के मामलों में महालेखाकार द्वारा)',
-  q13:'प्रमाणित किया जाता है कि .................................................... नियमों के नियम .................... के अधीन (अवकाश का प्रकार) .................... दिनांक .................... से .................... तक .................... (अवधि) का अनुमत है।',
+  q13note:'(राजपत्रित अधिकारियों के मामले में महालेखापाल द्वारा)',
+  q13:'प्रमाणित किया जाता है कि ..................................................नियमों के नियम.................... के अधीन (अवकाश का प्रकार) दिनांक .................................... से .................................... तक .................................... का अनुमत है। (अवधि)',
   q14:'अवकाश की स्वीकृति देने वाले प्राधिकारी की आज्ञा।',
-  q14note:'यदि आवेदक क्षतिपूर्ति भत्ता प्राप्त कर रहा हो तो अवकाश की स्वीकृति देने वाले पदाधिकारी को लिखना चाहिए कि वह अवकाश की समाप्ति पर उसी पद पर या ऐसे पद पर जहां ऐसा ही अनुमत हो, कार्य करेगा।',
-  signLine:'आवेदक के हस्ताक्षर',
+  q14note:'',
+  signLine:'आवेदक के हस्ताक्षर (दिनांक सहित)',
+  signNamePost:'नाम मय पद:- शान्ति लाल रोत, कम्पनी कमाण्डर, महाराणा प्रताप बटालियन आर.ए.सी. (आई.आर.) प्रतापगढ़।',
   signOrg1:'महाराणा प्रताप बटालियन',
   signOrg2:'आर.ए.सी. (आई.आर.)',
   signOrg3:'प्रतापगढ़।',
   signOfficer:'हस्ताक्षर (दिनांक सहित)',
-  signPost:'पद नाम'
+  signPost:'पद नाम',
+  bottomLine:'lQy gksus ds fy, lQyrk dh bPNk] vlQyrk ds Hk; ls vfèkd gksuh pkfg,A 1234567890'
 };
 
 const DEFAULT_SETTINGS={
@@ -416,7 +424,6 @@ function doLogin(){
 function logout(){if(!confirm('लॉगआउट करें?'))return;clearSession();location.reload();}
 function applyRoleUI(){document.querySelectorAll('.admin-only').forEach(el=>{el.style.display=isAdmin()?'':'none';});}
 
-/* Apply custom page names to sidebar */
 function applyPageNames(){
   document.querySelectorAll('.submenu li[data-pk]').forEach(li=>{
     const pk=li.getAttribute('data-pk');
@@ -476,7 +483,6 @@ function showPage(key){
   document.getElementById('contentArea').innerHTML=p.html;
   if(key==='app-leave')setTimeout(initPLAutoFill,0);
   if(key==='admin-sync')setTimeout(updateSyncBadge,0);
-  if(key==='admin-settings')setTimeout(initSettingsTheme,0);
 }
 
 function buildPages(){
@@ -585,14 +591,16 @@ function plFormEditorHTML(){
     ['q12','12. नियंत्रण अधिकारी अनुशंसा'],['q12note','12. नोट'],
     ['q13head','13. प्रमाण-पत्र हेडिंग'],['q13note','13. प्रमाण-पत्र नोट'],['q13','13. प्रमाण-पत्र टेक्स्ट'],
     ['q14','14. स्वीकृति आदेश'],['q14note','14. नोट'],
-    ['signLine','हस्ताक्षर लाइन'],['signOrg1','संस्था लाइन 1'],['signOrg2','संस्था लाइन 2'],['signOrg3','संस्था लाइन 3'],
-    ['signOfficer','अधिकारी हस्ताक्षर'],['signPost','पद नाम']
+    ['signLine','हस्ताक्षर लाइन'],['signNamePost','नाम मय पद'],
+    ['signOrg1','संस्था लाइन 1'],['signOrg2','संस्था लाइन 2'],['signOrg3','संस्था लाइन 3'],
+    ['signOfficer','अधिकारी हस्ताक्षर'],['signPost','पद नाम'],
+    ['bottomLine','Bottom Line (DevLys 010)']
   ];
   return `<div class="page-title"><span>📄 PL Form Editor — पूरा फॉर्म एडिट करें</span>
     <div class="actions"><button class="btn" onclick="savePLTemplate()">💾 सेव करें</button>
     <button class="btn dark" onclick="resetPLTemplate()">🔄 डिफ़ॉल्ट</button>
     <button class="btn pdf" onclick="showPage('app-leave')">👁 प्रीव्यू</button></div></div>
-    <div style="font-size:12px;color:#555;margin-bottom:12px;">यहाँ जो भी टेक्स्ट बदलेंगे, वही PL Form में दिखेगा (कृतिदेव 010 में)।</div>
+    <div style="font-size:12px;color:#555;margin-bottom:12px;">यहाँ जो भी टेक्स्ट बदलेंगे, वही PL Form में दिखेगा (DevLys 010 में)।</div>
     ${fields.map(([k,l])=>`<div class="form-row"><label>${esc(l)}</label><textarea id="plt_${k}" rows="1" style="min-width:340px;min-height:30px;">${esc(t[k]||'')}</textarea></div>`).join('')}`;
 }
 function savePLTemplate(){
@@ -997,13 +1005,13 @@ function exportTableWord(table,title){
 /* ====== APPLICATION CORNER — Leave Application REMOVED (only PL Form) ====== */
 function leaveApplyHTML(){
   const today=new Date().toISOString().slice(0,10);
-  return `<div class="page-title">📄 PL FORM — Legal Size Print / PDF / Word (कृतिदेव 010)</div>
+  return `<div class="page-title">📄 PL FORM — Legal Size Print / PDF / Word (DevLys 010)</div>
     <div class="autofill-box"><h3>🔍 कर्मचारी खोजें — केवल Post / Belt Number से</h3>
       <div class="autofill-search"><input id="pl_search" placeholder="बैज नं. या पद (जैसे CT/161)"><span class="emp-hint" id="pl_hint">टाइप करें...</span></div>
       <input type="hidden" id="pl_empId"></div>
-    <div class="form-row"><label>1. नाम</label><input id="pl_name" readonly></div>
-    <div class="form-row"><label>2. पद</label><input id="pl_post" value="Constable (CT)"></div>
-    <div class="form-row"><label>3. विभाग</label><input id="pl_dept" value="${esc(DB.settings.deptLabel)}"></div>
+    <div class="form-row"><label>1. नाम</label><input id="pl_name" value="शान्ति लाल रोत" readonly></div>
+    <div class="form-row"><label>2. पद</label><input id="pl_post" value="कम्पनी कमाण्डर"></div>
+    <div class="form-row"><label>3. विभाग</label><input id="pl_dept" value="महाराणा प्रताप बटालियन आर.ए.सी. (आई.आर.) प्रतापगढ़"></div>
     <div class="form-row"><label>4. वेतन</label><input id="pl_salary"></div>
     <div class="form-row"><label>5. HRA/भत्ता</label><input id="pl_allow"></div>
     <div class="form-row"><label>6. प्रकार</label>
@@ -1038,11 +1046,12 @@ function initPLAutoFill(){
     }else if(found.length>1)hint.innerHTML='🔍 '+found.length+' मिले — और टाइप करें';
     else hint.textContent='❌ नहीं मिला';
   });
+  buildPLSheet();
 }
 function calcPLDays(){const from=document.getElementById('pl_from').value,to=document.getElementById('pl_to').value,out=document.getElementById('pl_days');if(!from||!to){out.value='';return;}const d1=new Date(from),d2=new Date(to);if(d2<d1){out.value='⚠ गलत';return;}out.value=(Math.floor((d2-d1)/86400000)+1)+' दिन';}
 function fmtDateHi(v){if(!v)return '............. ';const d=new Date(v);return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();}
 
-/* ====== PL SHEET — LINE KE SAMNE DATA, KRUTIDEV 010, SOFT COPY FORMAT ====== */
+/* ====== PL SHEET — DevLys 010, LINE KE SAMNE DATA ====== */
 function buildPLSheet(){
   const t=plTpl();
   const dots='............. ';
@@ -1085,7 +1094,7 @@ function buildPLSheet(){
 
     ${item('11',t.q11,addr)}
 
-    <div class="pl-sign">${esc(t.signLine)}<br>दिनांक: ${esc(appDate)}<br><br>${esc(t.signPost)}: ${esc(post)}<br>${esc(t.signOrg1)}<br>${esc(t.signOrg2)}<br>${esc(t.signOrg3)}</div>
+    <div class="pl-sign">${esc(t.signLine)}<br>दिनांक: ${esc(appDate)}<br><br>${esc(t.signNamePost)}</div>
 
     <div class="pl-hr"></div>
 
@@ -1099,7 +1108,8 @@ function buildPLSheet(){
 
     <div class="pl-subhead">14- ${esc(t.q14)}</div>
     <div class="pl-sign">${esc(t.signOfficer)}<br>${esc(t.signPost)}</div>
-    <div class="pl-note">${esc(t.q14note)}</div>`;
+
+    <div class="pl-bottom">${esc(t.bottomLine)}</div>`;
 }
 
 function printPLForm(){const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();log('PL FORM',document.getElementById('pl_name').value||'');setTimeout(()=>window.print(),150);}
@@ -1108,8 +1118,9 @@ function downloadPLPDF(){
   const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();
   const html='<html><head><meta charset="utf-8"><title>PL Form</title>'
     +'<link href="https://fonts.cdnfonts.com/css/kruti-dev-010" rel="stylesheet">'
-    +'<style>@page{size:legal portrait;margin:0.45in 0.5in 0.4in 0.55in}'
-    +'body{font-family:"Kruti Dev 010","Noto Sans Devanagari",Arial;font-size:14px;line-height:1.5;color:#000}'
+    +'<style>@font-face{font-family:"DevLys 010";src:url("DevLys010.ttf") format("truetype");}'
+    +'@page{size:legal portrait;margin:0.45in 0.5in 0.4in 0.55in}'
+    +'body{font-family:"DevLys 010","Kruti Dev 010","Noto Sans Devanagari",Arial;font-size:14px;line-height:1.5;color:#000}'
     +'.pl-top{display:flex;justify-content:space-between;font-weight:bold;font-size:13px}'
     +'.pl-gov{text-align:center;font-weight:bold;font-size:16px}'
     +'.pl-title{text-align:center;font-weight:bold;text-decoration:underline;margin-bottom:10px}'
@@ -1119,6 +1130,7 @@ function downloadPLPDF(){
     +'.pl-sign{text-align:right;margin-top:14px;white-space:pre-line;font-size:12.5px}'
     +'.pl-subhead{font-weight:bold;text-decoration:underline;margin:12px 0 4px;font-size:13.5px}'
     +'.pl-note{font-style:italic;font-size:11.5px}.pl-hr{border-top:1px dashed #999;margin:10px 0}'
+    +'.pl-bottom{margin-top:18px;text-align:center;font-weight:bold;font-size:15px;border-top:1px dashed #999;padding-top:8px}'
     +'</style></head><body>'+s.innerHTML+'</body></html>';
   const w=window.open('','_blank');w.document.write(html);w.document.close();
   setTimeout(()=>w.print(),400);
@@ -1127,8 +1139,9 @@ function downloadPLPDF(){
 function downloadPLWord(){
   const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();
   const wordHtml='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>PL Form</title>'
-    +'<style>@page{size:21.59cm 35.56cm;margin:1.1cm 1.3cm 1.0cm 1.4cm}'
-    +'body{font-family:"Kruti Dev 010","Noto Sans Devanagari",Arial;font-size:11pt;line-height:1.5;color:#000}'
+    +'<style>@font-face{font-family:"DevLys 010";src:url("DevLys010.ttf") format("truetype");}'
+    +'@page{size:21.59cm 35.56cm;margin:1.1cm 1.3cm 1.0cm 1.4cm}'
+    +'body{font-family:"DevLys 010","Kruti Dev 010","Noto Sans Devanagari",Arial;font-size:11pt;line-height:1.5;color:#000}'
     +'.pl-top{display:flex;justify-content:space-between;font-weight:bold;font-size:10pt}'
     +'.pl-gov{text-align:center;font-weight:bold;font-size:13pt}'
     +'.pl-title{text-align:center;font-weight:bold;text-decoration:underline;margin-bottom:8pt}'
@@ -1138,9 +1151,10 @@ function downloadPLWord(){
     +'.pl-sign{text-align:right;margin-top:10pt;white-space:pre-line}'
     +'.pl-subhead{font-weight:bold;text-decoration:underline;margin:10pt 0 3pt}'
     +'.pl-note{font-style:italic;font-size:9pt}.pl-hr{border-top:1px dashed #999;margin:8pt 0}'
+    +'.pl-bottom{margin-top:14pt;text-align:center;font-weight:bold;font-size:12pt;border-top:1px dashed #999;padding-top:6pt}'
     +'</style></head><body contenteditable="true">'+s.innerHTML+'</body></html>';
   const blob=new Blob(['\ufeff'+wordHtml],{type:'application/msword'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PL_Form_KrutiDev010.doc';a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PL_Form_DevLys010.doc';a.click();
   log('PL WORD','Downloaded');
 }
 
@@ -1207,7 +1221,7 @@ function dashboardHTML(){
     <div class="card-grid">
       <div class="mini-card" onclick="showPage('admin-employees')"><h4>👥 Employees</h4><p>${visibleEmployees().length} employees</p></div>
       <div class="mini-card" onclick="showPage('leave')"><h4>🌴 Leave</h4><p>${tableRows('leaves').length} records</p></div>
-      <div class="mini-card" onclick="showPage('app-leave')"><h4>📄 PL Form</h4><p>KrutiDev 010 / Legal</p></div>
+      <div class="mini-card" onclick="showPage('app-leave')"><h4>📄 PL Form</h4><p>DevLys 010 / Legal</p></div>
       <div class="mini-card" onclick="showPage('transfer')"><h4>🔄 Transfer</h4><p>${tableRows('transfers').length} records</p></div>
       <div class="mini-card" onclick="showPage('sevanivriti')"><h4>🏁 Sevanivriti</h4><p>${tableRows('sevanivriti').length} records</p></div>
       <div class="mini-card" onclick="showPage('tyagpatra')"><h4>📜 TYAG Patra</h4><p>${tableRows('tyagpatra').length} records</p></div>
