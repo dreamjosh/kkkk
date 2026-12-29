@@ -6,10 +6,13 @@
 <title>Maharana Pratap BN - HRMS v9</title>
 <link id="faviconLink" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230f2740'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23d4af37' font-family='Arial' font-weight='bold'>M</text></svg>">
 <link href="https://fonts.cdnfonts.com/css/kruti-dev-010" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 @font-face{
   font-family:'DevLys 010';
-  src:url('DevLys010.ttf') format('truetype');
+  src:local('DevLys 010'),local('Kruti Dev 010'),local('KrutiDev010'),
+      url('DevLys010.ttf') format('truetype'),
+      url('https://fonts.cdnfonts.com/css/kruti-dev-010') format('woff');
   font-display:swap;
 }
 :root{
@@ -103,7 +106,6 @@ table.data tr:hover td{background:#e8f4f8;}
 .login-box h2{font-size:18px;color:#0f2740;margin-bottom:4px;text-align:center;}
 .login-box p{font-size:12px;color:#555;margin-bottom:12px;text-align:center;}
 
-/* Language switch box */
 .lang-box{background:#fff8e1;border:1px solid var(--c-gold);border-left:5px solid var(--c-accent);border-radius:8px;padding:10px 12px;margin-bottom:12px;}
 .lang-box h3{font-size:13px;color:var(--c-header);margin-bottom:6px;}
 .lang-box .lang-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
@@ -111,7 +113,7 @@ table.data tr:hover td{background:#e8f4f8;}
 .lang-box input[type=text]{padding:6px 9px;border:1px solid var(--c-border);border-radius:5px;font-size:13px;min-width:260px;font-family:'Noto Sans Devanagari','Segoe UI',Arial;}
 .lang-box .hint{font-size:11px;color:#666;margin-top:6px;}
 
-/* ===== PL SHEET — DevLys 010 / Unicode switchable, Legal 8.5x14 ===== */
+/* ===== PL SHEET — Legal 8.5x14 ===== */
 #plSheet{
   background:#fff;color:#000;
   width:8.5in;min-height:14in;
@@ -296,7 +298,7 @@ const DEFAULT_PL_TEMPLATE={
   q13head:'अवकाश अनुमत होने सम्बन्धी प्रमाण-पत्र',
   q13note:'(राजपत्रित अधिकारियों के मामले में महालेखापाल द्वारा)',
   q13:'प्रमाणित किया जाता है कि ..................................................नियमों के नियम.................... के अधीन (अवकाश का प्रकार) दिनांक .................................... से .................................... तक .................................... का अनुमत है। (अवधि)',
-  q14:'अवकाश की स्वीकृति देने वाले प्राधिकारी की आज्ञा।',
+  q14:'अवकाश की स्वीकृति देने वाला प्राधिकारी की आज्ञा।',
   q14note:'',
   signLine:'आवेदक के हस्ताक्षर (दिनांक सहित)',
   signNamePost:'नाम मय पद:- शान्ति लाल रोत, कम्पनी कमाण्डर, महाराणा प्रताप बटालियन आर.ए.सी. (आई.आर.) प्रतापगढ़।',
@@ -536,11 +538,9 @@ function buildPages(){
   };
 }
 
-/* ====== MODAL ====== */
 function openModal(showSave){document.getElementById('modalBg').classList.add('show');document.getElementById('modalSaveBtn').style.display=showSave?'':'none';}
 function closeModal(){document.getElementById('modalBg').classList.remove('show');}
 
-/* ====== BACKUP / RESTORE ====== */
 function backupData(){
   const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -565,7 +565,6 @@ function restoreData(){
   inp.click();
 }
 
-/* ====== SYNC ====== */
 function updateSyncBadge(){
   const b=document.getElementById('syncBadge');if(!b)return;
   if(DB.settings.syncUrl&&DB.settings.autoSync&&navigator.onLine){b.textContent='🟢 Online';b.style.color='#a8e6a1';}
@@ -587,7 +586,7 @@ function doSync(){
     .finally(()=>{syncing=false;updateSyncBadge();});
 }
 
-/* ====== PL FORM EDITOR (Admin) ====== */
+/* ====== PL FORM EDITOR ====== */
 function plFormEditorHTML(){
   if(!isAdmin())return '<div class="empty">केवल Admin</div>';
   const t=plTpl();
@@ -611,8 +610,24 @@ function plFormEditorHTML(){
     <div class="actions"><button class="btn" onclick="savePLTemplate()">💾 सेव करें</button>
     <button class="btn dark" onclick="resetPLTemplate()">🔄 डिफ़ॉल्ट</button>
     <button class="btn pdf" onclick="showPage('app-leave')">👁 प्रीव्यू</button></div></div>
-    <div style="font-size:12px;color:#555;margin-bottom:12px;">यहाँ जो भी टेक्स्ट बदलेंगे, वही PL Form में दिखेगा।</div>
-    ${fields.map(([k,l])=>`<div class="form-row"><label>${esc(l)}</label><textarea id="plt_${k}" rows="1" style="min-width:340px;min-height:30px;">${esc(t[k]||'')}</textarea></div>`).join('')}`;
+    <div style="font-size:12px;color:#555;margin-bottom:12px;">यहाँ जो भी टेक्स्ट बदलेंगे, वही PL Form में दिखेगा। (DevLys 010 में auto-convert होगा)</div>
+    ${fields.map(([k,l])=>`<div class="form-row"><label>${esc(l)}</label><textarea id="plt_${k}" rows="1" style="min-width:340px;min-height:30px;">${esc(t[k]||'')}</textarea></div>`).join('')}
+    <div style="margin-top:16px;padding:12px;background:#f7fbff;border:1px solid #8aa9c4;border-radius:6px;">
+      <h3 style="font-size:13px;margin-bottom:8px;">👁 DevLys 010 Preview (जो PL Form में दिखेगा)</h3>
+      <div id="plEditorPreview" style="font-family:'DevLys 010','Kruti Dev 010',Arial;font-size:14px;line-height:1.6;white-space:pre-wrap;color:#000;max-height:300px;overflow-y:auto;border:1px dashed #ccc;padding:8px;background:#fff;"></div>
+      <button class="btn small" onclick="refreshPLPreview()" style="margin-top:8px;">🔄 Preview Refresh</button>
+    </div>`;
+}
+function refreshPLPreview(){
+  const t=plTpl();
+  const box=document.getElementById('plEditorPreview');
+  if(!box)return;
+  const keys=['gov','title','q1','q2','q3','q4','q5','q6','q7','q8','q9','q10a','q10b','q11','q12','q12note','q13head','q13note','q13','q14','signLine','signNamePost','signOfficer','signPost','bottomLine'];
+  box.innerHTML=keys.map(k=>{
+    const el=document.getElementById('plt_'+k);
+    const v=el?el.value:(t[k]||'');
+    return '<div><b>'+esc(k)+':</b> '+esc(hiToKrutiDev(v))+'</div>';
+  }).join('');
 }
 function savePLTemplate(){
   const t={};
@@ -624,7 +639,6 @@ function resetPLTemplate(){
   DB.settings.plTemplate=Object.assign({},DEFAULT_PL_TEMPLATE);saveDB();showPage('admin-plform');
 }
 
-/* ====== PAGE NAMES (Admin) ====== */
 function pageNamesHTML(){
   if(!isAdmin())return '<div class="empty">केवल Admin</div>';
   const pn=DB.settings.pageNames||DEFAULT_PAGE_NAMES;
@@ -683,7 +697,6 @@ function deleteCustomField(id){
   log('DELETE','CustomField '+id);saveDB();showPage('admin-customfields');
 }
 
-/* ====== EMPLOYEE FIELD NAMES PAGE ====== */
 function fieldNamesPageHTML(){
   if(!isAdmin())return '<div class="empty">केवल Admin</div>';
   const f=empFields();
@@ -704,7 +717,6 @@ function resetFieldNames(){
   saveDB(); showPage('admin-fields');
 }
 
-/* ====== IMPORT PAGE ====== */
 function importPageHTML(){
   if(!isAdmin())return '<div class="empty">केवल Admin</div>';
   const hdrs=allEmpHeaders();
@@ -756,7 +768,6 @@ function parseCSVLine(line){
   out.push(cur);return out;
 }
 
-/* ====== EMPLOYEE MASTER ====== */
 function employeesHTML(){
   const rows=visibleEmployees();
   return `<div class="page-title"><span>👥 Employee Master <span class="count-badge">${rows.length}</span> ${isAdmin()?'':'(केवल आपकी कम्पनी)'}</span>
@@ -858,7 +869,6 @@ function exportEmployeesWord(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='employees.doc';a.click();
 }
 
-/* ====== EMPLOYEE ACTIONS ====== */
 function openEmpActions(id){
   if(!isVisibleEmpId(id))return alert('यह कर्मचारी आपकी कम्पनी का नहीं है');
   const e=DB.employees.find(x=>x.id==id); if(!e)return;
@@ -959,7 +969,6 @@ function openAttachment(empId){
   };openModal(true);
 }
 
-/* ====== DYNAMIC TABLE ====== */
 function dynamicTable(table,title,headers){
   const rows=tableRows(table);
   const sid='search_'+table, wid='tw_'+table;
@@ -1015,35 +1024,170 @@ function exportTableWord(table,title){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title.replace(/[^a-zA-Z0-9]/g,'_')+'.doc';a.click();
 }
 
-/* ====== Hindi → KrutiDev 010 converter (fixed) ====== */
-const HD2KD={
-  'अ':'v','आ':'vk','इ':'b','ई':'b','उ':'m','ऊ':'Å','ए':'s','ऐ':'S','ओ':'ks','औ':'kS',
-  'क':'d','ख':'[k','ग':'x','घ':'?k','ङ':'³','च':'p','छ':'N','ज':'t','झ':'~','ञ':'¥',
-  'ट':'V','ठ':'B','ड':'M','ढ':'<','ण':' .k'.trim(),'त':'r','थ':'F','द':'n','ध':'/k','न':'u',
-  'प':'i','फ':'Q','ब':'c','भ':'Hk','म':'e','य':';','र':'j','ल':'y','व':'o','श':'"k','ष':'"k','स':'l','ह':'g',
-  'ा':'k','ि':'f','ी':'h','ु':'q','ू':'w','ृ':'`','े':'s','ै':'S','ो':'ks','ौ':'kS','ं':'a','ः':'%','ँ':'¡','्':'~',
-  '।':'A','०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'
+/* ============================================================
+   ★★★ COMPLETE HINDI → KRUTIDEV 010 CONVERTER ★★★
+   Handles: consonants, matras, conjuncts, reph, anusvar,
+   chandrabindu, nukta, digits, danda.
+   Matra reordering: 'ि' (f) goes BEFORE consonant,
+   reph ('Z') goes AFTER cluster.
+   ============================================================ */
+const KD_CONSONANTS = {
+  'क':'d','ख':'[k','ग':'x','घ':'?k','ङ':'³',
+  'च':'p','छ':'N','ज':'t','झ':'~','ञ':'¥',
+  'ट':'V','ठ':'B','ड':'M','ढ':'<','ण':'.k',
+  'त':'r','थ':'F','द':'n','ध':'/k','न':'u',
+  'प':'i','फ':'Q','ब':'c','भ':'Hk','म':'e',
+  'य':';','र':'j','ल':'y','व':'o','श':'"k','ष':'"k','स':'l','ह':'g'
 };
-function hiToKrutiDev(s){
-  if(!s)return '';
-  let out='';
-  for(let i=0;i<s.length;i++){
-    const ch=s[i];
-    if(HD2KD[ch])out+=HD2KD[ch];
-    else out+=ch;
+const KD_VOWELS = {
+  'अ':'v','आ':'vk','इ':'b','ई':'b','उ':'m','ऊ':'Å',
+  'ए':'s','ऐ':'S','ओ':'ks','औ':'kS','ऋ':'`'
+};
+const KD_MATRAS = {
+  'ा':'k','ि':'f','ी':'h','ु':'q','ू':'w','ृ':'`',
+  'े':'s','ै':'S','ो':'ks','ौ':'kS',
+  'ं':'a','ः':'%','ँ':'¡','्':'~'
+};
+const KD_HALANT = '्';
+const KD_NUKTA = '़';
+
+function isKdCons(ch){ return !!KD_CONSONANTS[ch]; }
+function isKdMatra(ch){ return !!KD_MATRAS[ch]; }
+function isKdVirama(ch){ return ch === KD_HALANT; }
+
+/* Apply a matra to the last consonant cluster in a KrutiDev string */
+function applyMatraToCluster(cluster, matra){
+  const code = KD_MATRAS[matra] || '';
+  if(matra === 'ि') return 'f' + cluster;
+  return cluster + code;
+}
+
+/* Insert 'f' (i-matra) BEFORE the last consonant glyph in 'out' */
+function insertMatraBeforeLastConsonant(out, code){
+  const consVals = Object.values(KD_CONSONANTS);
+  let idx = out.length;
+  for(let k = out.length - 1; k >= 0; k--){
+    if(consVals.some(v => out.startsWith(v, k))){
+      idx = k;
+      break;
+    }
+  }
+  return out.slice(0, idx) + code + out.slice(idx);
+}
+
+/* Main converter: Unicode Hindi → KrutiDev 010 */
+function hiToKrutiDev(input){
+  if(!input) return '';
+  const s = String(input);
+  let out = '';
+  let i = 0;
+  const n = s.length;
+
+  while(i < n){
+    const ch = s[i];
+
+    /* ---- Reph: 'र' + virama → 'Z' AFTER next cluster ---- */
+    if(ch === 'र' && s[i+1] === KD_HALANT){
+      let j = i + 2;
+      let cluster = '';
+      while(j < n && isKdCons(s[j])){
+        cluster += KD_CONSONANTS[s[j]];
+        j++;
+        if(j < n && isKdVirama(s[j])){
+          j++;
+          if(j < n && isKdCons(s[j])) continue;
+        } else break;
+      }
+      if(j < n && isKdMatra(s[j])){
+        cluster = applyMatraToCluster(cluster, s[j]);
+        j++;
+      }
+      out += cluster + 'Z';
+      i = j;
+      continue;
+    }
+
+    /* ---- 'ि' matra goes BEFORE consonant ---- */
+    if(ch === 'ि'){
+      out = insertMatraBeforeLastConsonant(out, 'f');
+      i++;
+      continue;
+    }
+
+    /* ---- Consonant (with possible virama → conjunct) ---- */
+    if(isKdCons(ch)){
+      let cluster = KD_CONSONANTS[ch];
+      let j = i + 1;
+      while(j < n && isKdVirama(s[j])){
+        j++;
+        if(j < n && isKdCons(s[j])){
+          cluster += KD_CONSONANTS[s[j]];
+          j++;
+        } else {
+          cluster += '~';
+          break;
+        }
+      }
+      if(j < n && isKdMatra(s[j])){
+        cluster = applyMatraToCluster(cluster, s[j]);
+        j++;
+      }
+      if(j < n && s[j] === KD_NUKTA){
+        cluster += 'W';
+        j++;
+      }
+      out += cluster;
+      i = j;
+      continue;
+    }
+
+    /* ---- Independent vowel ---- */
+    if(KD_VOWELS[ch]){
+      out += KD_VOWELS[ch];
+      i++;
+      continue;
+    }
+
+    /* ---- Standalone matra ---- */
+    if(isKdMatra(ch)){
+      out = applyMatraToCluster(out, ch);
+      i++;
+      continue;
+    }
+
+    /* ---- Devanagari digits ---- */
+    if(ch >= '०' && ch <= '९'){
+      out += String(ch.charCodeAt(0) - '०'.charCodeAt(0));
+      i++;
+      continue;
+    }
+
+    /* ---- Danda ---- */
+    if(ch === '।'){ out += 'A'; i++; continue; }
+    if(ch === '॥'){ out += 'AA'; i += 2; continue; }
+
+    /* ---- Passthrough ---- */
+    out += ch;
+    i++;
   }
   return out;
 }
+
 function applyPLFont(){
-  const sheet=document.getElementById('plSheet');if(!sheet)return;
-  const lang=DB.settings.plLang||'devlys';
+  const sheet = document.getElementById('plSheet');
+  if(!sheet) return;
+  const lang = (DB && DB.settings && DB.settings.plLang) || 'devlys';
   sheet.classList.remove('font-devlys','font-unicode');
-  sheet.classList.add(lang==='devlys'?'font-devlys':'font-unicode');
+  sheet.classList.add(lang === 'devlys' ? 'font-devlys' : 'font-unicode');
 }
+
 function setPLLang(l){
-  DB.settings.plLang=l;saveDB();
+  if(!DB) return;
+  DB.settings.plLang = l;
+  saveDB();
   applyPLFont();
-  const sel=document.getElementById('pl_lang_sel');if(sel)sel.value=l;
+  const sel = document.getElementById('pl_lang_sel');
+  if(sel) sel.value = l;
   buildPLSheet();
 }
 
@@ -1060,13 +1204,13 @@ function leaveApplyHTML(){
           <option value="devlys" ${lang==='devlys'?'selected':''}>DevLys 010 (KrutiDev) — प्रिंट/PDF के लिए</option>
           <option value="unicode" ${lang==='unicode'?'selected':''}>Unicode Hindi (Noto/Mangal) — सामान्य टाइपिंग</option>
         </select>
-        <span class="emp-hint">${lang==='devlys'?'DevLys 010 मोड: टाइप करते समय KrutiDev कीबोर्ड लेआउट चाहिए।':'Unicode मोड: सामान्य हिंदी कीबोर्ड से सीधे टाइप करें।'}</span>
+        <span class="emp-hint">${lang==='devlys'?'DevLys 010 मोड: Unicode Hindi टाइप करें, auto-convert होगा।':'Unicode मोड: सामान्य हिंदी कीबोर्ड से सीधे टाइप करें।'}</span>
       </div>
-      <div class="hint">यदि DevLys 010 में सीधे टाइप नहीं हो रहा, तो नीचे "Hindi → KrutiDev कन्वर्टर" से सामान्य हिंदी टाइप करके बदलें।</div>
+      <div class="hint">PL Form में जो भी टाइप करेंगे, वह DevLys 010 में auto-convert होकर दिखेगा।</div>
     </div>
 
     <div class="lang-box" style="background:#f3f8ff;border-left-color:#2e86de;">
-      <h3>🔁 Hindi → KrutiDev कन्वर्टर</h3>
+      <h3>🔁 Hindi → KrutiDev कन्वर्टर (Manual)</h3>
       <div class="lang-row">
         <input type="text" id="hi_inp" placeholder="यहाँ सामान्य हिंदी टाइप करें (जैसे: शान्ति लाल रोत)">
         <button class="btn" onclick="doHiToKd()">कन्वर्ट करें</button>
@@ -1132,129 +1276,168 @@ function initPLAutoFill(){
 function calcPLDays(){const from=document.getElementById('pl_from').value,to=document.getElementById('pl_to').value,out=document.getElementById('pl_days');if(!from||!to){out.value='';return;}const d1=new Date(from),d2=new Date(to);if(d2<d1){out.value='⚠ गलत';return;}out.value=(Math.floor((d2-d1)/86400000)+1)+' दिन';}
 function fmtDateHi(v){if(!v)return '............. ';const d=new Date(v);return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();}
 
-/* ====== PL SHEET ====== */
+/* ====== PL SHEET — with auto-convert ====== */
 function buildPLSheet(){
-  const t=plTpl();
-  const dots='............. ';
-  const name=val('pl_name')||dots;
-  const post=val('pl_post')||dots;
-  const dept=val('pl_dept')||dots;
-  const salary=val('pl_salary')||dots;
-  const allow=val('pl_allow')||dots;
-  const type=document.getElementById('pl_type').value;
-  const from=fmtDateHi(document.getElementById('pl_from').value);
-  const to=fmtDateHi(document.getElementById('pl_to').value);
-  const days=val('pl_days')||dots;
-  const holidays=val('pl_holidays')||dots;
-  const reason=document.getElementById('pl_reason').value||dots;
-  const last=val('pl_last')||dots;
-  const addr=val('pl_addr')||dots;
-  const appDate=fmtDateHi(document.getElementById('pl_date').value);
+  const t = plTpl();
+  const dots = '............. ';
+  const lang = (DB.settings.plLang || 'devlys');
 
-  const item=(n,q,v)=>`<div class="pl-item"><span class="pl-num">${n}-</span><div class="pl-body"><span class="pl-q">${esc(q)}</span><span class="pl-val">${esc(v)}</span></div></div>`;
+  /* Auto-convert helper: Unicode → DevLys when in devlys mode */
+  const cv = (txt) => lang === 'devlys' ? hiToKrutiDev(txt) : txt;
 
-  let extra='';
-  const cfList=customFields().filter(c=>c.showInPL);
+  const name    = cv(val('pl_name')    || dots);
+  const post    = cv(val('pl_post')    || dots);
+  const dept    = cv(val('pl_dept')    || dots);
+  const salary  = val('pl_salary')     || dots;
+  const allow   = val('pl_allow')      || dots;
+  const type    = cv(document.getElementById('pl_type').value);
+  const from    = fmtDateHi(document.getElementById('pl_from').value);
+  const to      = fmtDateHi(document.getElementById('pl_to').value);
+  const days    = val('pl_days')       || dots;
+  const holidays= cv(val('pl_holidays')|| dots);
+  const reason  = cv(document.getElementById('pl_reason').value || dots);
+  const last    = cv(val('pl_last')    || dots);
+  const addr    = cv(val('pl_addr')    || dots);
+  const appDate = fmtDateHi(document.getElementById('pl_date').value);
+
+  /* Convert template too */
+  const T = {
+    formNo: cv(t.formNo), formRef: cv(t.formRef), gov: cv(t.gov), title: cv(t.title),
+    q1: cv(t.q1), q2: cv(t.q2), q3: cv(t.q3), q4: cv(t.q4), q5: cv(t.q5),
+    q6: cv(t.q6), q7: cv(t.q7), q8: cv(t.q8), q9: cv(t.q9),
+    q10a: cv(t.q10a), q10b: cv(t.q10b), q11: cv(t.q11),
+    q12: cv(t.q12), q12note: cv(t.q12note),
+    q13head: cv(t.q13head), q13note: cv(t.q13note), q13: cv(t.q13),
+    q14: cv(t.q14), q14note: cv(t.q14note),
+    signLine: cv(t.signLine), signNamePost: cv(t.signNamePost),
+    signOrg1: cv(t.signOrg1), signOrg2: cv(t.signOrg2), signOrg3: cv(t.signOrg3),
+    signOfficer: cv(t.signOfficer), signPost: cv(t.signPost),
+    bottomLine: cv(t.bottomLine)
+  };
+
+  const item = (n,q,v) => `<div class="pl-item"><span class="pl-num">${n}-</span><div class="pl-body"><span class="pl-q">${esc(q)}</span><span class="pl-val">${esc(v)}</span></div></div>`;
+
+  let extra = '';
+  const cfList = customFields().filter(c => c.showInPL);
   if(cfList.length){
-    extra='<div class="pl-extra"><b>अतिरिक्त जानकारी:</b><br>';
-    cfList.forEach(c=>{
-      const eid=val('pl_empId');
-      const e=eid?DB.employees.find(x=>x.id==eid):null;
-      extra+='<b>'+esc(c.label)+':</b> '+esc(e?e['cf_'+c.id]||'': '')+'<br>';
+    extra = '<div class="pl-extra"><b>' + cv('अतिरिक्त जानकारी:') + '</b><br>';
+    cfList.forEach(c => {
+      const eid = val('pl_empId');
+      const e = eid ? DB.employees.find(x => x.id == eid) : null;
+      extra += '<b>' + cv(c.label) + ':</b> ' + esc(cv(e ? (e['cf_'+c.id] || '') : '')) + '<br>';
     });
-    extra+='</div>';
+    extra += '</div>';
   }
 
-  document.getElementById('plSheet').innerHTML=`
-    <div class="pl-top"><span>${esc(t.formNo)}</span><span>${esc(t.formRef)}</span></div>
-    <div class="pl-gov">${esc(t.gov)}</div>
-    <div class="pl-title">${esc(t.title)}</div>
+  document.getElementById('plSheet').innerHTML = `
+    <div class="pl-top"><span>${esc(T.formNo)}</span><span>${esc(T.formRef)}</span></div>
+    <div class="pl-gov">${esc(T.gov)}</div>
+    <div class="pl-title">${esc(T.title)}</div>
 
-    ${item('1',t.q1,name)}
-    ${item('2',t.q2,post)}
-    ${item('3',t.q3,dept)}
-    ${item('4',t.q4,salary)}
-    ${item('5',t.q5,allow)}
-    ${item('6',t.q6,type+' — '+from+' से '+to+' तक ('+days+')')}
-    ${item('7',t.q7,holidays)}
-    ${item('8',t.q8,reason)}
-    ${item('9',t.q9,last)}
+    ${item('1', T.q1, name)}
+    ${item('2', T.q2, post)}
+    ${item('3', T.q3, dept)}
+    ${item('4', T.q4, salary)}
+    ${item('5', T.q5, allow)}
+    ${item('6', T.q6, cv(type + ' — ' + from + ' से ' + to + ' तक (' + days + ')'))}
+    ${item('7', T.q7, holidays)}
+    ${item('8', T.q8, reason)}
+    ${item('9', T.q9, last)}
 
     <div class="pl-item"><span class="pl-num">10-</span><div class="pl-body" style="display:block;">
-      <div class="pl-para">${esc(t.q10a)}</div>
-      <div class="pl-para">${esc(t.q10b)}</div>
+      <div class="pl-para">${esc(T.q10a)}</div>
+      <div class="pl-para">${esc(T.q10b)}</div>
     </div></div>
 
-    ${item('11',t.q11,addr)}
+    ${item('11', T.q11, addr)}
 
-    <div class="pl-sign">${esc(t.signLine)}<br>दिनांक: ${esc(appDate)}<br><br>${esc(t.signNamePost)}</div>
+    <div class="pl-sign">${esc(T.signLine)}<br>${cv('दिनांक')}: ${esc(appDate)}<br><br>${esc(T.signNamePost)}</div>
 
     <div class="pl-hr"></div>
 
-    <div class="pl-item"><span class="pl-num">12-</span><div class="pl-body"><span class="pl-q">${esc(t.q12)}</span><span class="pl-val">${esc(t.q12note)}</span></div></div>
-    <div class="pl-sign">${esc(t.signOfficer)}<br>${esc(t.signPost)}</div>
+    <div class="pl-item"><span class="pl-num">12-</span><div class="pl-body"><span class="pl-q">${esc(T.q12)}</span><span class="pl-val">${esc(T.q12note)}</span></div></div>
+    <div class="pl-sign">${esc(T.signOfficer)}<br>${esc(T.signPost)}</div>
 
-    <div class="pl-subhead">${esc(t.q13head)}</div>
-    <div class="pl-note">${esc(t.q13note)}</div>
-    <div class="pl-item"><span class="pl-num">13-</span><div class="pl-body"><span class="pl-q">${esc(t.q13)}</span></div></div>
-    <div class="pl-sign">${esc(t.signOfficer)}<br>${esc(t.signPost)}</div>
+    <div class="pl-subhead">${esc(T.q13head)}</div>
+    <div class="pl-note">${esc(T.q13note)}</div>
+    <div class="pl-item"><span class="pl-num">13-</span><div class="pl-body"><span class="pl-q">${esc(T.q13)}</span></div></div>
+    <div class="pl-sign">${esc(T.signOfficer)}<br>${esc(T.signPost)}</div>
 
-    <div class="pl-subhead">14- ${esc(t.q14)}</div>
-    <div class="pl-sign">${esc(t.signOfficer)}<br>${esc(t.signPost)}</div>
+    <div class="pl-subhead">14- ${esc(T.q14)}</div>
+    <div class="pl-sign">${esc(T.signOfficer)}<br>${esc(T.signPost)}</div>
 
     ${extra}
-    <div class="pl-bottom">${esc(t.bottomLine)}</div>`;
+    <div class="pl-bottom">${esc(T.bottomLine)}</div>`;
   applyPLFont();
 }
 
-function printPLForm(){const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();log('PL FORM',document.getElementById('pl_name').value||'');setTimeout(()=>window.print(),150);}
+function printPLForm(){
+  const s=document.getElementById('plSheet');
+  if(!s.innerHTML.trim())buildPLSheet();
+  log('PL FORM',document.getElementById('pl_name').value||'');
+  setTimeout(()=>window.print(),150);
+}
 
 function downloadPLPDF(){
-  const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();
-  const lang=DB.settings.plLang||'devlys';
-  const ff=lang==='devlys'?'"DevLys 010","Kruti Dev 010","Noto Sans Devanagari",Arial':' "Noto Sans Devanagari","Mangal",Arial';
-  const html='<html><head><meta charset="utf-8"><title>PL Form</title>'
-    +'<link href="https://fonts.cdnfonts.com/css/kruti-dev-010" rel="stylesheet">'
-    +'<style>@font-face{font-family:"DevLys 010";src:url("DevLys010.ttf") format("truetype");}'
-    +'@page{size:legal portrait;margin:0.45in 0.5in 0.4in 0.55in}'
-    +'body{font-family:'+ff+';font-size:14px;line-height:1.5;color:#000}'
-    +'.pl-top{display:flex;justify-content:space-between;font-weight:bold;font-size:13px}'
-    +'.pl-gov{text-align:center;font-weight:bold;font-size:16px}'
-    +'.pl-title{text-align:center;font-weight:bold;text-decoration:underline;margin-bottom:10px}'
-    +'.pl-item{display:flex;gap:6px;margin-bottom:6px}.pl-num{min-width:22px;font-weight:bold}.pl-body{flex:1;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}'
-    +'.pl-q{font-weight:600}.pl-val{flex:1;min-width:120px;border-bottom:1px dotted #000;white-space:pre-line;padding:0 4px}'
-    +'.pl-para{font-size:12.5px;line-height:1.5;margin:4px 0 4px 28px;text-align:justify}'
-    +'.pl-sign{text-align:right;margin-top:14px;white-space:pre-line;font-size:12.5px}'
-    +'.pl-subhead{font-weight:bold;text-decoration:underline;margin:12px 0 4px;font-size:13.5px}'
-    +'.pl-note{font-style:italic;font-size:11.5px}.pl-hr{border-top:1px dashed #999;margin:10px 0}'
-    +'.pl-bottom{margin-top:18px;text-align:center;font-weight:bold;font-size:15px;border-top:1px dashed #999;padding-top:8px}'
-    +'</style></head><body>'+s.innerHTML+'</body></html>';
-  const w=window.open('','_blank');w.document.write(html);w.document.close();
-  setTimeout(()=>w.print(),400);
+  const s = document.getElementById('plSheet');
+  if(!s.innerHTML.trim()) buildPLSheet();
+  const lang = DB.settings.plLang || 'devlys';
+  const ff = lang === 'devlys'
+    ? '"DevLys 010","Kruti Dev 010","KrutiDev010","Noto Sans Devanagari",Arial'
+    : '"Noto Sans Devanagari","Mangal",Arial';
+
+  const html = '<html><head><meta charset="utf-8"><title>PL Form</title>'
+    + '<link href="https://fonts.cdnfonts.com/css/kruti-dev-010" rel="stylesheet">'
+    + '<style>'
+    + '@font-face{font-family:"DevLys 010";src:local("DevLys 010"),local("Kruti Dev 010"),url("https://fonts.cdnfonts.com/css/kruti-dev-010") format("woff");font-display:swap;}'
+    + '@page{size:legal portrait;margin:0.45in 0.5in 0.4in 0.55in}'
+    + 'body{font-family:' + ff + ';font-size:14px;line-height:1.5;color:#000}'
+    + '.pl-top{display:flex;justify-content:space-between;font-weight:bold;font-size:13px}'
+    + '.pl-gov{text-align:center;font-weight:bold;font-size:16px}'
+    + '.pl-title{text-align:center;font-weight:bold;text-decoration:underline;margin-bottom:10px}'
+    + '.pl-item{display:flex;gap:6px;margin-bottom:6px}.pl-num{min-width:22px;font-weight:bold}.pl-body{flex:1;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}'
+    + '.pl-q{font-weight:600}.pl-val{flex:1;min-width:120px;border-bottom:1px dotted #000;white-space:pre-line;padding:0 4px}'
+    + '.pl-para{font-size:12.5px;line-height:1.5;margin:4px 0 4px 28px;text-align:justify}'
+    + '.pl-sign{text-align:right;margin-top:14px;white-space:pre-line;font-size:12.5px}'
+    + '.pl-subhead{font-weight:bold;text-decoration:underline;margin:12px 0 4px;font-size:13.5px}'
+    + '.pl-note{font-style:italic;font-size:11.5px}.pl-hr{border-top:1px dashed #999;margin:10px 0}'
+    + '.pl-bottom{margin-top:18px;text-align:center;font-weight:bold;font-size:15px;border-top:1px dashed #999;padding-top:8px}'
+    + '</style></head><body>' + s.innerHTML + '</body></html>';
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
+  setTimeout(() => w.print(), 500);
 }
 
 function downloadPLWord(){
-  const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();
-  const lang=DB.settings.plLang||'devlys';
-  const ff=lang==='devlys'?'"DevLys 010","Kruti Dev 010","Noto Sans Devanagari",Arial':' "Noto Sans Devanagari","Mangal",Arial';
-  const wordHtml='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>PL Form</title>'
-    +'<style>@font-face{font-family:"DevLys 010";src:url("DevLys010.ttf") format("truetype");}'
-    +'@page{size:21.59cm 35.56cm;margin:1.1cm 1.3cm 1.0cm 1.4cm}'
-    +'body{font-family:'+ff+';font-size:11pt;line-height:1.5;color:#000}'
-    +'.pl-top{display:flex;justify-content:space-between;font-weight:bold;font-size:10pt}'
-    +'.pl-gov{text-align:center;font-weight:bold;font-size:13pt}'
-    +'.pl-title{text-align:center;font-weight:bold;text-decoration:underline;margin-bottom:8pt}'
-    +'.pl-item{display:flex;gap:5pt;margin-bottom:5pt}.pl-num{min-width:16pt;font-weight:bold}.pl-body{flex:1;display:flex;align-items:baseline;gap:5pt;flex-wrap:wrap}'
-    +'.pl-q{font-weight:600}.pl-val{flex:1;min-width:90pt;border-bottom:1px dotted #000;white-space:pre-line;padding:0 3pt}'
-    +'.pl-para{font-size:9.5pt;line-height:1.5;margin:3pt 0 3pt 20pt;text-align:justify}'
-    +'.pl-sign{text-align:right;margin-top:10pt;white-space:pre-line}'
-    +'.pl-subhead{font-weight:bold;text-decoration:underline;margin:10pt 0 3pt}'
-    +'.pl-note{font-style:italic;font-size:9pt}.pl-hr{border-top:1px dashed #999;margin:8pt 0}'
-    +'.pl-bottom{margin-top:14pt;text-align:center;font-weight:bold;font-size:12pt;border-top:1px dashed #999;padding-top:6pt}'
-    +'</style></head><body contenteditable="true">'+s.innerHTML+'</body></html>';
-  const blob=new Blob(['\ufeff'+wordHtml],{type:'application/msword'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PL_Form_DevLys010.doc';a.click();
-  log('PL WORD','Downloaded');
+  const s = document.getElementById('plSheet');
+  if(!s.innerHTML.trim()) buildPLSheet();
+  const lang = DB.settings.plLang || 'devlys';
+  const ff = lang === 'devlys'
+    ? '"DevLys 010","Kruti Dev 010","Noto Sans Devanagari",Arial'
+    : '"Noto Sans Devanagari","Mangal",Arial';
+
+  const wordHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>PL Form</title>'
+    + '<style>@font-face{font-family:"DevLys 010";src:local("DevLys 010"),local("Kruti Dev 010");}'
+    + '@page{size:21.59cm 35.56cm;margin:1.1cm 1.3cm 1.0cm 1.4cm}'
+    + 'body{font-family:' + ff + ';font-size:11pt;line-height:1.5;color:#000}'
+    + '.pl-top{display:flex;justify-content:space-between;font-weight:bold;font-size:10pt}'
+    + '.pl-gov{text-align:center;font-weight:bold;font-size:13pt}'
+    + '.pl-title{text-align:center;font-weight:bold;text-decoration:underline;margin-bottom:8pt}'
+    + '.pl-item{display:flex;gap:5pt;margin-bottom:5pt}.pl-num{min-width:16pt;font-weight:bold}.pl-body{flex:1;display:flex;align-items:baseline;gap:5pt;flex-wrap:wrap}'
+    + '.pl-q{font-weight:600}.pl-val{flex:1;min-width:90pt;border-bottom:1px dotted #000;white-space:pre-line;padding:0 3pt}'
+    + '.pl-para{font-size:9.5pt;line-height:1.5;margin:3pt 0 3pt 20pt;text-align:justify}'
+    + '.pl-sign{text-align:right;margin-top:10pt;white-space:pre-line}'
+    + '.pl-subhead{font-weight:bold;text-decoration:underline;margin:10pt 0 3pt}'
+    + '.pl-note{font-style:italic;font-size:9pt}.pl-hr{border-top:1px dashed #999;margin:8pt 0}'
+    + '.pl-bottom{margin-top:14pt;text-align:center;font-weight:bold;font-size:12pt;border-top:1px dashed #999;padding-top:6pt}'
+    + '</style></head><body contenteditable="true">' + s.innerHTML + '</body></html>';
+  const blob = new Blob(['\ufeff' + wordHtml], {type: 'application/msword'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'PL_Form_DevLys010.doc';
+  a.click();
+  log('PL WORD', 'Downloaded');
 }
 
 /* ====== MASTER CRUD ====== */
@@ -1316,125 +1499,119 @@ function submitStore(){const empId=document.getElementById('a_emp').value;if(!em
 
 /* ====== DASHBOARD ====== */
 function dashboardHTML(){
+  const empCount=visibleEmployees().length;
+  const pending=tableRows('leaves').filter(r=>r.status==='Pending').length;
   return `<div class="page-title">${esc(pageName('dashboard'))} — ${isAdmin()?'(Admin)':'(Company Babu — '+esc(myCoyName())+')'}</div>
     <div class="card-grid">
-      <div class="mini-card" onclick="showPage('admin-employees')"><h4>👥 Employees</h4><p>${visibleEmployees().length} employees</p></div>
-      <div class="mini-card" onclick="showPage('leave')"><h4>🌴 Leave</h4><p>${tableRows('leaves').length} records</p></div>
+      <div class="mini-card" onclick="showPage('admin-employees')"><h4>👥 Employees</h4><p>${empCount} कर्मचारी</p></div>
+      <div class="mini-card" onclick="showPage('leave')"><h4>📥 Pending Leaves</h4><p>${pending} लंबित</p></div>
       <div class="mini-card" onclick="showPage('app-leave')"><h4>📄 PL Form</h4><p>DevLys 010 / Unicode</p></div>
-      <div class="mini-card" onclick="showPage('transfer')"><h4>🔄 Transfer</h4><p>${tableRows('transfers').length} records</p></div>
-      <div class="mini-card" onclick="showPage('sevanivriti')"><h4>🏁 Sevanivriti</h4><p>${tableRows('sevanivriti').length} records</p></div>
-      <div class="mini-card" onclick="showPage('tyagpatra')"><h4>📜 TYAG Patra</h4><p>${tableRows('tyagpatra').length} records</p></div>
-      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-import\')"><h4>⬆ Import</h4><p>CSV से सभी जोड़ें</p></div>':''}
-      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-fields\')"><h4>🏷 Field Names</h4><p>Employee फ़ील्ड नाम</p></div>':''}
-      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-customfields\')"><h4>➕ Custom Columns</h4><p>नए कॉलम जोड़ें</p></div>':''}
-      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-plform\')"><h4>📄 PL Form Editor</h4><p>फॉर्म एडिट करें</p></div>':''}
-      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-pagenames\')"><h4>🏷 Page Names</h4><p>मेनू नाम बदलें</p></div>':''}
-      <div class="mini-card" onclick="showPage('admin-employees')"><h4>⚙ Settings</h4><p>Theme व संस्था जानकारी</p></div>
+      <div class="mini-card" onclick="showPage('admin-sync')"><h4>☁️ Sync</h4><p>${navigator.onLine?'Online':'Offline'}</p></div>
     </div>`;
 }
 
-/* ====== COY / DEPT / OFFICE / DESIGNATION ====== */
-function simpleMaster(table,title,cols,fields,pageKey){
-  const rows=DB[table]||[];
-  return `<div class="page-title"><span>${esc(title)} <span class="count-badge">${rows.length}</span></span>
-    <div class="actions"><button class="btn" onclick="openSimpleModal('${table}','${pageKey}')">+ Add</button></div></div>
-    <table class="data"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th>Action</th></tr>
-    ${rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[fields[cols.indexOf(c)]])}</td>`).join('')}
-      <td><button class="btn small" onclick="openSimpleModal('${table}','${pageKey}',${r.id})">Edit</button>
-      <button class="btn small danger" onclick="deleteSimple('${table}','${pageKey}',${r.id})">Delete</button></td></tr>`).join('')}
-    </table>`;
+/* ====== COY / DEPT / OFFICE / DESIGNATION / DEPUTATION / ATTACHMENTS / SYNC / LOGS / SETTINGS ====== */
+function coyHTML(){ if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  return `<div class="page-title"><span>🏢 Coy Master <span class="count-badge">${DB.coy.length}</span></span>
+    <div class="actions"><button class="btn" onclick="openCoyModal()">+ Add Coy</button></div></div>
+    <table class="data"><tr><th>ID</th><th>Code</th><th>Name</th><th>Location</th><th>Action</th></tr>
+    ${DB.coy.map(c=>`<tr><td>${c.id}</td><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td>${esc(c.location||'')}</td><td><button class="btn small" onclick="openCoyModal(${c.id})">Edit</button><button class="btn small danger" onclick="deleteCoy(${c.id})">Delete</button></td></tr>`).join('')}</table>`;
 }
-function coyHTML(){if(!isAdmin())return '<div class="empty">केवल Admin</div>';return simpleMaster('coy','Coy Master',['Code','Name','Location'],['code','name','location'],'admin-coy');}
-function deptHTML(){if(!isAdmin())return '<div class="empty">केवल Admin</div>';return simpleMaster('departments','Department Master',['Code','Name'],['code','name'],'admin-dept');}
-function officeHTML(){if(!isAdmin())return '<div class="empty">केवल Admin</div>';return simpleMaster('offices','Office Master',['Code','Name','District'],['code','name','district'],'admin-office');}
-function designationHTML(){if(!isAdmin())return '<div class="empty">केवल Admin</div>';return simpleMaster('designations','Designation Master',['Code','Name','Level'],['code','name','level'],'admin-designation');}
-function openSimpleModal(table,pageKey,id){
-  const rec=id?DB[table].find(x=>x.id==id):{};
-  const meta={
-    coy:[['code','Code'],['name','Name'],['location','Location']],
-    departments:[['code','Code'],['name','Name']],
-    offices:[['code','Code'],['name','Name'],['district','District']],
-    designations:[['code','Code'],['name','Name'],['level','Level']]
-  }[table];
-  document.getElementById('modalTitle').textContent=(id?'Edit ':'Add ')+table;
-  document.getElementById('modalBody').innerHTML=meta.map(([k,l])=>`<div class="form-row"><label>${l}</label><input id="s_${k}" value="${esc(rec[k]||'')}"></div>`).join('');
+function openCoyModal(id){const c=id?DB.coy.find(x=>x.id==id):{};
+  document.getElementById('modalTitle').textContent=id?'Edit Coy':'Add Coy';
+  document.getElementById('modalBody').innerHTML=`
+    <div class="form-row"><label>Code *</label><input id="c_code" value="${esc(c.code||'')}"></div>
+    <div class="form-row"><label>Name *</label><input id="c_name" value="${esc(c.name||'')}"></div>
+    <div class="form-row"><label>Location</label><input id="c_location" value="${esc(c.location||'')}"></div>`;
   document.getElementById('modalSaveBtn').onclick=()=>{
-    const data={};meta.forEach(([k])=>{data[k]=val('s_'+k);});
-    if(id)Object.assign(rec,data); else DB[table].push(Object.assign({id:nextId(table)},data));
-    saveDB();closeModal();showPage(pageKey);
+    const code=val('c_code'),name=val('c_name');if(!code||!name)return alert('Code & Name required');
+    if(id)Object.assign(c,{code,name,location:val('c_location')});
+    else DB.coy.push({id:nextId('coy'),code,name,location:val('c_location')});
+    saveDB();syncUsers();closeModal();showPage('admin-coy');
   };openModal(true);
 }
-function deleteSimple(table,pageKey,id){if(!confirm('Delete?'))return;DB[table]=DB[table].filter(x=>x.id!=id);saveDB();showPage(pageKey);}
+function deleteCoy(id){if(!confirm('Delete?'))return;DB.coy=DB.coy.filter(x=>x.id!=id);saveDB();showPage('admin-coy');}
 
-/* ====== DEPUTATION / ATTACHMENTS ====== */
-function deputationHTML(){
-  if(!isAdmin())return '<div class="empty">केवल Admin</div>';
-  const rows=DB.deputations||[];
-  return `<div class="page-title"><span>✈ Deputation Master <span class="count-badge">${rows.length}</span></span></div>
-    <table class="data"><tr><th>कर्मचारी</th><th>स्थान</th><th>से</th><th>तक</th><th>आदेश</th></tr>
-    ${rows.map(d=>`<tr><td>${esc(empName(d.empId))}</td><td>${esc(d.place)}</td><td>${esc(d.from)}</td><td>${esc(d.to)}</td><td>${esc(d.orderNo)}</td></tr>`).join('')}
-    </table>`;
+function deptHTML(){ if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  return `<div class="page-title">🏛 Department Master</div>
+    <table class="data"><tr><th>ID</th><th>Code</th><th>Name</th><th>Action</th></tr>
+    ${DB.departments.map(d=>`<tr><td>${d.id}</td><td>${esc(d.code)}</td><td>${esc(d.name)}</td><td><button class="btn small danger" onclick="if(confirm('Delete?')){DB.departments=DB.departments.filter(x=>x.id!=${d.id});saveDB();showPage('admin-dept');}">Delete</button></td></tr>`).join('')}</table>
+    <button class="btn" onclick="addDept()">+ Add</button>`;
 }
-function attachmentsHTML(){
-  if(!isAdmin())return '<div class="empty">केवल Admin</div>';
-  const rows=DB.attachments||[];
-  return `<div class="page-title"><span>📎 Attachments <span class="count-badge">${rows.length}</span></span></div>
-    <table class="data"><tr><th>कर्मचारी</th><th>शीर्षक</th><th>फाइल</th><th>साइज</th><th>अपलोड</th></tr>
-    ${rows.map(a=>`<tr><td>${esc(empName(a.empId))}</td><td>${esc(a.title)}</td><td><a class="attach-link" onclick="viewAttachment(${a.id})">${esc(a.fileName)}</a></td><td>${esc(a.size)}</td><td>${esc(a.uploadedOn)}</td></tr>`).join('')}
-    </table>`;
-}
-function viewAttachment(id){const a=DB.attachments.find(x=>x.id==id);if(!a)return;const w=window.open();w.document.write('<embed src="'+a.data+'" style="width:100%;height:100%">');}
+function addDept(){const code=prompt('Code');if(!code)return;const name=prompt('Name');if(!name)return;DB.departments.push({id:nextId('departments'),code,name});saveDB();showPage('admin-dept');}
 
-/* ====== SYNC / LOGS / SETTINGS ====== */
-function syncHTML(){
-  if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+function officeHTML(){ if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  return `<div class="page-title">🏤 Office Master</div>
+    <table class="data"><tr><th>ID</th><th>Code</th><th>Name</th><th>District</th><th>Action</th></tr>
+    ${DB.offices.map(o=>`<tr><td>${o.id}</td><td>${esc(o.code)}</td><td>${esc(o.name)}</td><td>${esc(o.district||'')}</td><td><button class="btn small danger" onclick="if(confirm('Delete?')){DB.offices=DB.offices.filter(x=>x.id!=${o.id});saveDB();showPage('admin-office');}">Delete</button></td></tr>`).join('')}</table>
+    <button class="btn" onclick="addOffice()">+ Add</button>`;
+}
+function addOffice(){const code=prompt('Code');if(!code)return;const name=prompt('Name');if(!name)return;DB.offices.push({id:nextId('offices'),code,name,district:prompt('District')||''});saveDB();showPage('admin-office');}
+
+function designationHTML(){ if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  return `<div class="page-title">🎖 Designation Master</div>
+    <table class="data"><tr><th>ID</th><th>Code</th><th>Name</th><th>Level</th><th>Action</th></tr>
+    ${DB.designations.map(d=>`<tr><td>${d.id}</td><td>${esc(d.code)}</td><td>${esc(d.name)}</td><td>${esc(d.level||'')}</td><td><button class="btn small danger" onclick="if(confirm('Delete?')){DB.designations=DB.designations.filter(x=>x.id!=${d.id});saveDB();showPage('admin-designation');}">Delete</button></td></tr>`).join('')}</table>
+    <button class="btn" onclick="addDesignation()">+ Add</button>`;
+}
+function addDesignation(){const code=prompt('Code');if(!code)return;const name=prompt('Name');if(!name)return;DB.designations.push({id:nextId('designations'),code,name,level:prompt('Level')||''});saveDB();showPage('admin-designation');}
+
+function deputationHTML(){ if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  return `<div class="page-title">✈ Deputation Master <span class="count-badge">${DB.deputations.length}</span></div>
+    <table class="data"><tr><th>ID</th><th>Employee</th><th>Place</th><th>From</th><th>To</th><th>Order</th></tr>
+    ${DB.deputations.map(d=>`<tr><td>${d.id}</td><td>${esc(empName(d.empId))}</td><td>${esc(d.place)}</td><td>${esc(d.from||'')}</td><td>${esc(d.to||'')}</td><td>${esc(d.orderNo||'')}</td></tr>`).join('')}</table>`;
+}
+
+function attachmentsHTML(){ if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  return `<div class="page-title">📎 Attachments <span class="count-badge">${DB.attachments.length}</span></div>
+    <table class="data"><tr><th>ID</th><th>Employee</th><th>Title</th><th>File</th><th>Size</th><th>Uploaded</th><th>Action</th></tr>
+    ${DB.attachments.map(a=>`<tr><td>${a.id}</td><td>${esc(empName(a.empId))}</td><td>${esc(a.title)}</td><td>${esc(a.fileName)}</td><td>${Math.round((a.size||0)/1024)} KB</td><td>${esc(a.uploadedOn||'')}</td><td><button class="btn small danger" onclick="if(confirm('Delete?')){DB.attachments=DB.attachments.filter(x=>x.id!=${a.id});saveDB();showPage('admin-attachments');}">Delete</button></td></tr>`).join('')}</table>`;
+}
+
+function syncHTML(){ if(!isAdmin())return '<div class="empty">केवल Admin</div>';
   const s=DB.settings;
-  return `<div class="page-title"><span>☁️ Data Sync (Online)</span>
-    <div class="actions"><button class="btn" onclick="saveSyncSettings()">💾 सेव</button>
-    <button class="btn dark" onclick="doSync()">⬆ Sync Now</button></div></div>
-    <div class="form-row"><label>Sync URL</label><input id="sy_url" value="${esc(s.syncUrl||'')}" placeholder="https://..."></div>
-    <div class="form-row"><label>Sync Key</label><input id="sy_key" value="${esc(s.syncKey||'')}"></div>
-    <div class="form-row"><label>Auto Sync</label><input type="checkbox" id="sy_auto" ${s.autoSync?'checked':''}></div>
-    <div class="form-row"><label>Status</label><span id="sy_status">${navigator.onLine?'🟢 Online':'📴 Offline'}</span></div>`;
+  return `<div class="page-title">☁️ Data Sync (Online)</div>
+    <div class="form-row"><label>Sync URL</label><input id="sync_url" value="${esc(s.syncUrl||'')}" placeholder="https://your-server/sync"></div>
+    <div class="form-row"><label>Sync Key</label><input id="sync_key" value="${esc(s.syncKey||'')}"></div>
+    <div class="form-row"><label>Auto Sync</label><input type="checkbox" id="sync_auto" ${s.autoSync?'checked':''}></div>
+    <button class="btn" onclick="saveSyncSettings()">💾 Save</button>
+    <button class="btn dark" onclick="doSync()">🔄 Sync Now</button>`;
 }
-function saveSyncSettings(){DB.settings.syncUrl=val('sy_url');DB.settings.syncKey=val('sy_key');DB.settings.autoSync=document.getElementById('sy_auto').checked;saveDB();updateSyncBadge();alert('Sync settings saved');}
-function logsHTML(){
-  if(!isAdmin())return '<div class="empty">केवल Admin</div>';
-  const rows=(DB.logs||[]).slice().reverse();
-  return `<div class="page-title"><span>📜 Audit Logs <span class="count-badge">${rows.length}</span></span></div>
+function saveSyncSettings(){DB.settings.syncUrl=val('sync_url');DB.settings.syncKey=val('sync_key');DB.settings.autoSync=document.getElementById('sync_auto').checked;saveDB();alert('Saved');showPage('admin-sync');}
+
+function logsHTML(){ if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  const rows=DB.logs.slice().reverse().slice(0,500);
+  return `<div class="page-title">📜 Audit Logs <span class="count-badge">${DB.logs.length}</span></div>
     <table class="data"><tr><th>ID</th><th>Date</th><th>User</th><th>Action</th><th>Detail</th></tr>
-    ${rows.map(l=>`<tr><td>${esc(l.id)}</td><td>${esc(l.date)}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join('')}
-    </table>`;
-}
-function settingsHTML(){
-  if(!isAdmin())return '<div class="empty">केवल Admin</div>';
-  const s=DB.settings;
-  return `<div class="page-title"><span>⚙ Settings</span>
-    <div class="actions"><button class="btn" onclick="saveSettings()">💾 सेव</button></div></div>
-    <div class="form-row"><label>संस्था नाम</label><input id="st_orgName" value="${esc(s.orgName)}"></div>
-    <div class="form-row"><label>Short</label><input id="st_orgShort" value="${esc(s.orgShort)}"></div>
-    <div class="form-row"><label>विभाग लेबल</label><input id="st_deptLabel" value="${esc(s.deptLabel)}"></div>
-    <div class="form-row"><label>Theme</label><select id="st_theme">${Object.keys(THEMES).map(t=>`<option ${s.theme===t?'selected':''}>${t}</option>`).join('')}</select></div>
-    <div class="form-row"><label>Logo URL/Data</label><input id="st_logoData" value="${esc(s.logoData||'')}"></div>
-    <div class="form-row"><label>Banner</label><input id="st_bannerData" value="${esc(s.bannerData||'')}"></div>`;
-}
-function saveSettings(){
-  const s=DB.settings;
-  s.orgName=val('st_orgName')||s.orgName; s.orgShort=val('st_orgShort')||s.orgShort;
-  s.deptLabel=val('st_deptLabel')||s.deptLabel; s.theme=val('st_theme')||s.theme;
-  s.logoData=val('st_logoData'); s.bannerData=val('st_bannerData');
-  saveDB();applyTheme();applyHeader();alert('Settings saved');showPage('admin-settings');
+    ${rows.map(l=>`<tr><td>${l.id}</td><td>${esc(l.date)}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join('')}</table>`;
 }
 
-/* ====== INIT ====== */
-(function init(){
-  DB=loadDB();syncUsers();
-  applyRoleUI();
+function settingsHTML(){ if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  const s=DB.settings;
+  return `<div class="page-title">⚙ Settings</div>
+    <div class="form-row"><label>Org Name</label><input id="s_orgName" value="${esc(s.orgName)}"></div>
+    <div class="form-row"><label>Org Short</label><input id="s_orgShort" value="${esc(s.orgShort)}"></div>
+    <div class="form-row"><label>Dept Label</label><input id="s_deptLabel" value="${esc(s.deptLabel)}"></div>
+    <div class="form-row"><label>Theme</label><select id="s_theme">${Object.keys(THEMES).map(t=>`<option value="${t}" ${s.theme===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="form-row"><label>Logo</label><input type="file" id="s_logo" accept="image/*" onchange="uploadImage(this,'logoData')"></div>
+    <div class="form-row"><label>Banner</label><input type="file" id="s_banner" accept="image/*" onchange="uploadImage(this,'bannerData')"></div>
+    <div class="form-row"><label>Favicon</label><input type="file" id="s_favicon" accept="image/*" onchange="uploadImage(this,'faviconData')"></div>
+    <button class="btn" onclick="saveSettings()">💾 Save</button>`;
+}
+function uploadImage(inp,key){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{DB.settings[key]=rd.result;saveDB();applyHeader();};rd.readAsDataURL(f);}
+function saveSettings(){DB.settings.orgName=val('s_orgName');DB.settings.orgShort=val('s_orgShort');DB.settings.deptLabel=val('s_deptLabel');DB.settings.theme=val('s_theme');saveDB();applyTheme();applyHeader();alert('Saved');showPage('admin-settings');}
+
+/* ====== BOOT ====== */
+(function boot(){
+  DB=loadDB();
+  syncUsers();
   if(currentUser()){
     document.getElementById('loginScreen').style.display='none';
-    applyHeader();applyTheme();applyPageNames();showPage('dashboard');
+    applyRoleUI();applyHeader();applyTheme();applyPageNames();
+    showPage('dashboard');
   }
-  updateSyncBadge();
+  window.addEventListener('online',updateSyncBadge);
+  window.addEventListener('offline',updateSyncBadge);
 })();
 </script>
 </body>
