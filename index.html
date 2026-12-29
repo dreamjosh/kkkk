@@ -103,15 +103,24 @@ table.data tr:hover td{background:#e8f4f8;}
 .login-box h2{font-size:18px;color:#0f2740;margin-bottom:4px;text-align:center;}
 .login-box p{font-size:12px;color:#555;margin-bottom:12px;text-align:center;}
 
-/* ===== PL SHEET — DevLys 010, Legal 8.5x14, LINE KE SAMNE DATA ===== */
+/* Language switch box */
+.lang-box{background:#fff8e1;border:1px solid var(--c-gold);border-left:5px solid var(--c-accent);border-radius:8px;padding:10px 12px;margin-bottom:12px;}
+.lang-box h3{font-size:13px;color:var(--c-header);margin-bottom:6px;}
+.lang-box .lang-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.lang-box select{padding:6px 9px;border:1px solid var(--c-border);border-radius:5px;font-size:13px;}
+.lang-box input[type=text]{padding:6px 9px;border:1px solid var(--c-border);border-radius:5px;font-size:13px;min-width:260px;font-family:'Noto Sans Devanagari','Segoe UI',Arial;}
+.lang-box .hint{font-size:11px;color:#666;margin-top:6px;}
+
+/* ===== PL SHEET — DevLys 010 / Unicode switchable, Legal 8.5x14 ===== */
 #plSheet{
   background:#fff;color:#000;
   width:8.5in;min-height:14in;
   padding:0.45in 0.5in 0.4in 0.55in;
   margin:10px auto;border:1px solid #999;
-  font-family:'DevLys 010','Kruti Dev 010','KrutiDev010','Noto Sans Devanagari',Arial,sans-serif;
   font-size:14px;line-height:1.5;overflow:hidden;
 }
+#plSheet.font-devlys{font-family:'DevLys 010','Kruti Dev 010','KrutiDev010',Arial,sans-serif;}
+#plSheet.font-unicode{font-family:'Noto Sans Devanagari','Mangal','Segoe UI',Arial,sans-serif;}
 #plSheet .pl-top{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin-bottom:4px;}
 #plSheet .pl-gov{text-align:center;font-weight:bold;font-size:16px;margin-bottom:4px;}
 #plSheet .pl-title{text-align:center;font-weight:bold;font-size:14px;margin-bottom:10px;text-decoration:underline;}
@@ -122,12 +131,12 @@ table.data tr:hover td{background:#e8f4f8;}
 #plSheet .pl-val{flex:1;min-width:120px;border-bottom:1px dotted #000;padding:0 4px 1px;font-weight:500;white-space:pre-line;}
 #plSheet .pl-para{font-size:12.5px;line-height:1.5;margin:4px 0 4px 28px;text-align:justify;}
 #plSheet .pl-sign{margin-top:14px;text-align:right;font-size:12.5px;line-height:1.5;white-space:pre-line;}
-#plSheet .pl-sign-left{margin-top:14px;text-align:left;font-size:12.5px;line-height:1.5;white-space:pre-line;}
 #plSheet .pl-subhead{font-weight:bold;font-size:13.5px;margin:12px 0 4px;text-decoration:underline;}
-#plSheet .pl-line{margin:5px 0 0 0;font-size:12.5px;line-height:1.6;}
 #plSheet .pl-note{font-size:11.5px;margin-top:8px;font-style:italic;}
 #plSheet .pl-hr{border-top:1px dashed #999;margin:10px 0;}
-#plSheet .pl-bottom{margin-top:18px;text-align:center;font-weight:bold;font-size:15px;letter-spacing:.5px;border-top:1px dashed #999;padding-top:8px;font-family:'DevLys 010','Kruti Dev 010','Noto Sans Devanagari',Arial,sans-serif;}
+#plSheet .pl-bottom{margin-top:18px;text-align:center;font-weight:bold;font-size:15px;letter-spacing:.5px;border-top:1px dashed #999;padding-top:8px;}
+#plSheet .pl-extra{margin-top:10px;font-size:12.5px;line-height:1.6;}
+#plSheet .pl-extra b{font-weight:700;}
 
 @page{size:legal portrait;margin:0;}
 @media print{
@@ -305,6 +314,7 @@ const DEFAULT_SETTINGS={
   userName:'Mr. KALU RAM MEENA', userRole:'AP: Constable — OFFLINE',
   theme:'navy', customTheme:null, syncUrl:'', syncKey:'', autoSync:false,
   logoData:'', faviconData:'', bannerData:'',
+  plLang:'devlys', /* 'devlys' or 'unicode' */
   pageNames:Object.assign({},DEFAULT_PAGE_NAMES),
   plTemplate:Object.assign({},DEFAULT_PL_TEMPLATE)
 };
@@ -383,6 +393,7 @@ function normalizeDB(raw){
   d.settings.empFields=Object.assign({},DEFAULT_EMP_FIELDS,d.settings.empFields||{});
   d.settings.pageNames=Object.assign({},DEFAULT_PAGE_NAMES,d.settings.pageNames||{});
   d.settings.plTemplate=Object.assign({},DEFAULT_PL_TEMPLATE,d.settings.plTemplate||{});
+  if(!d.settings.plLang)d.settings.plLang='devlys';
   d.seq=d.seq||{};
   ARRAY_KEYS.forEach(k=>{const max=d[k].reduce((m,r)=>Math.max(m,Number(r&&r.id)||0),0);if(!d.seq[k]||d.seq[k]<=max)d.seq[k]=max+1;});
   if(!d.coy.length)d.coy.push({id:d.seq.coy++,code:'A',name:'A Coy',location:'Pratapgarh'});
@@ -600,7 +611,7 @@ function plFormEditorHTML(){
     <div class="actions"><button class="btn" onclick="savePLTemplate()">💾 सेव करें</button>
     <button class="btn dark" onclick="resetPLTemplate()">🔄 डिफ़ॉल्ट</button>
     <button class="btn pdf" onclick="showPage('app-leave')">👁 प्रीव्यू</button></div></div>
-    <div style="font-size:12px;color:#555;margin-bottom:12px;">यहाँ जो भी टेक्स्ट बदलेंगे, वही PL Form में दिखेगा (DevLys 010 में)।</div>
+    <div style="font-size:12px;color:#555;margin-bottom:12px;">यहाँ जो भी टेक्स्ट बदलेंगे, वही PL Form में दिखेगा।</div>
     ${fields.map(([k,l])=>`<div class="form-row"><label>${esc(l)}</label><textarea id="plt_${k}" rows="1" style="min-width:340px;min-height:30px;">${esc(t[k]||'')}</textarea></div>`).join('')}`;
 }
 function savePLTemplate(){
@@ -638,11 +649,11 @@ function resetPageNames(){
 function customFieldsPageHTML(){
   if(!isAdmin())return '<div class="empty">केवल Admin</div>';
   const cfs=customFields();
-  const rows=cfs.length?cfs.map(c=>`<tr><td>${c.id}</td><td>${esc(c.label)}</td><td>${esc(c.type)}</td><td><button class="btn small" onclick="openCustomFieldModal(${c.id})">Edit</button><button class="btn small danger" onclick="deleteCustomField(${c.id})">Delete</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">कोई कॉलम नहीं। + Add से जोड़ें।</td></tr>';
+  const rows=cfs.length?cfs.map(c=>`<tr><td>${c.id}</td><td>${esc(c.label)}</td><td>${esc(c.type)}</td><td>${c.showInPL?'✅':'—'}</td><td><button class="btn small" onclick="openCustomFieldModal(${c.id})">Edit</button><button class="btn small danger" onclick="deleteCustomField(${c.id})">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">कोई कॉलम नहीं। + Add से जोड़ें।</td></tr>';
   return `<div class="page-title"><span>➕ Custom Columns <span class="count-badge">${cfs.length}</span></span>
     <div class="actions"><button class="btn" onclick="openCustomFieldModal()">+ नया कॉलम</button></div></div>
-    <div style="font-size:12px;color:#555;margin-bottom:12px;">यहाँ बनाए गए कॉलम Employee Master टेबल व फॉर्म में अपने-आप दिखेंगे।</div>
-    <table class="data"><tr><th>ID</th><th>कॉलम नाम</th><th>प्रकार</th><th>Action</th></tr>${rows}</table>`;
+    <div style="font-size:12px;color:#555;margin-bottom:12px;">यहाँ बनाए गए कॉलम <b>Employee Master टेबल, Add/Edit फॉर्म, Import CSV, Export (CSV/PDF/Word) और PL Form</b> — सभी जगह अपने-आप दिखेंगे।</div>
+    <table class="data"><tr><th>ID</th><th>कॉलम नाम</th><th>प्रकार</th><th>PL Form में?</th><th>Action</th></tr>${rows}</table>`;
 }
 function openCustomFieldModal(id){
   const c=id?DB.customFields.find(x=>x.id==id):{};
@@ -653,12 +664,14 @@ function openCustomFieldModal(id){
       <option value="text" ${c.type==='text'?'selected':''}>Text</option>
       <option value="number" ${c.type==='number'?'selected':''}>Number</option>
       <option value="date" ${c.type==='date'?'selected':''}>Date</option>
-    </select></div>`;
+    </select></div>
+    <div class="form-row"><label>PL Form में दिखाएँ</label><input type="checkbox" id="cf_pl" ${c.showInPL?'checked':''}></div>`;
   document.getElementById('modalSaveBtn').onclick=()=>{
     const label=val('cf_label');if(!label)return alert('नाम आवश्यक');
     const type=val('cf_type')||'text';
-    if(id){Object.assign(c,{label,type});log('UPDATE','CustomField '+label);}
-    else{DB.customFields.push({id:nextId('customFields'),label,type});log('ADD','CustomField '+label);}
+    const showInPL=document.getElementById('cf_pl').checked;
+    if(id){Object.assign(c,{label,type,showInPL});log('UPDATE','CustomField '+label);}
+    else{DB.customFields.push({id:nextId('customFields'),label,type,showInPL});log('ADD','CustomField '+label);}
     saveDB();closeModal();showPage('admin-customfields');
   };
   openModal(true);
@@ -745,7 +758,7 @@ function parseCSVLine(line){
 
 /* ====== EMPLOYEE MASTER ====== */
 function employeesHTML(){
-  const rows=visibleEmployees(); const hdrs=allEmpHeaders();
+  const rows=visibleEmployees();
   return `<div class="page-title"><span>👥 Employee Master <span class="count-badge">${rows.length}</span> ${isAdmin()?'':'(केवल आपकी कम्पनी)'}</span>
     <div class="actions">
       <button class="btn" onclick="openEmployeeModal()">+ Add Employee</button>
@@ -1002,10 +1015,71 @@ function exportTableWord(table,title){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title.replace(/[^a-zA-Z0-9]/g,'_')+'.doc';a.click();
 }
 
-/* ====== APPLICATION CORNER — Leave Application REMOVED (only PL Form) ====== */
+/* ====== Hindi → KrutiDev 010 converter (basic) ====== */
+const HD2KD={
+ 'अ':'v','आ':'vk','इ':'b','ई':'b','उ':'m','ऊ':'Å','ए':'s','ऐ':'S','ओ':'ks','औ':'kS',
+ 'क':'d','ख':'[k','ग':'x','घ':'?k','ङ':'³','च':'p','छ':'N','ज':'t','झ':'~','ञ':'¥',
+ 'ट':'V','ठ':'B','ड':'M','ढ':'<','ण':' .k'.trim(),'त':'r','थ':'F','द':'n','ध':'/k','न':'u',
+ 'प':'i','फ':'Q','ब':'c','भ':'Hk','म':'e','य':';','र':'j','ल':'y','व':'o','श':''k','ष':'"k','स':'l','ह':'g',
+ 'ा':'k','ि':'f','ी':'h','ु':'q','ू':'w','ृ':'`','े':'s','ै':'S','ो':'ks','ौ':'kS','ं':'a','ः':'%','ँ':'¡','्':'~',
+ '।':'A','०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'
+};
+function hiToKrutiDev(s){
+  if(!s)return '';
+  let out='';
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    // handle two-char matras
+    if(s.substr(i,2)==='ा' && false){}
+    if(HD2KD[ch]){out+=HD2KD[ch];}
+    else{out+=ch;}
+  }
+  return out;
+}
+function applyPLFont(){
+  const sheet=document.getElementById('plSheet');if(!sheet)return;
+  const lang=DB.settings.plLang||'devlys';
+  sheet.classList.remove('font-devlys','font-unicode');
+  sheet.classList.add(lang==='devlys'?'font-devlys':'font-unicode');
+}
+function setPLLang(l){
+  DB.settings.plLang=l;saveDB();
+  applyPLFont();
+  const sel=document.getElementById('pl_lang_sel');if(sel)sel.value=l;
+  buildPLSheet();
+}
+
+/* ====== APPLICATION CORNER — PL Form ====== */
 function leaveApplyHTML(){
   const today=new Date().toISOString().slice(0,10);
-  return `<div class="page-title">📄 PL FORM — Legal Size Print / PDF / Word (DevLys 010)</div>
+  const lang=DB.settings.plLang||'devlys';
+  return `<div class="page-title">📄 PL FORM — Legal Size Print / PDF / Word (DevLys 010 / Unicode)</div>
+    <div class="lang-box">
+      <h3>🌐 टाइप करने से पहले भाषा/फॉन्ट चुनें</h3>
+      <div class="lang-row">
+        <label>भाषा / फॉन्ट:</label>
+        <select id="pl_lang_sel" onchange="setPLLang(this.value)">
+          <option value="devlys" ${lang==='devlys'?'selected':''}>DevLys 010 (KrutiDev) — प्रिंट/PDF के लिए</option>
+          <option value="unicode" ${lang==='unicode'?'selected':''}>Unicode Hindi (Noto/Mangal) — सामान्य टाइपिंग</option>
+        </select>
+        <span class="emp-hint">${lang==='devlys'?'DevLys 010 मोड: टाइप करते समय KrutiDev कीबोर्ड लेआउट चाहिए।':'Unicode मोड: सामान्य हिंदी कीबोर्ड से सीधे टाइप करें।'}</span>
+      </div>
+      <div class="hint">यदि DevLys 010 में सीधे टाइप नहीं हो रहा, तो नीचे "Hindi → KrutiDev कन्वर्टर" से सामान्य हिंदी टाइप करके बदलें।</div>
+    </div>
+
+    <div class="lang-box" style="background:#f3f8ff;border-left-color:#2e86de;">
+      <h3>🔁 Hindi → KrutiDev कन्वर्टर</h3>
+      <div class="lang-row">
+        <input type="text" id="hi_inp" placeholder="यहाँ सामान्य हिंदी टाइप करें (जैसे: शान्ति लाल रोत)">
+        <button class="btn" onclick="doHiToKd()">कन्वर्ट करें</button>
+        <button class="btn dark" onclick="document.getElementById('hi_inp').value='';document.getElementById('hi_out').value='';">क्लियर</button>
+      </div>
+      <div class="lang-row" style="margin-top:6px;">
+        <input type="text" id="hi_out" placeholder="KrutiDev 010 आउटपुट (कॉपी करें)" style="min-width:320px;">
+        <button class="btn excel" onclick="copyHiOut()">📋 कॉपी</button>
+      </div>
+    </div>
+
     <div class="autofill-box"><h3>🔍 कर्मचारी खोजें — केवल Post / Belt Number से</h3>
       <div class="autofill-search"><input id="pl_search" placeholder="बैज नं. या पद (जैसे CT/161)"><span class="emp-hint" id="pl_hint">टाइप करें...</span></div>
       <input type="hidden" id="pl_empId"></div>
@@ -1030,6 +1104,14 @@ function leaveApplyHTML(){
     </div>
     <div id="plSheet"></div>`;
 }
+function doHiToKd(){
+  const inp=document.getElementById('hi_inp').value||'';
+  document.getElementById('hi_out').value=hiToKrutiDev(inp);
+}
+function copyHiOut(){
+  const el=document.getElementById('hi_out');el.select();document.execCommand('copy');
+  alert('कॉपी हो गया');
+}
 function initPLAutoFill(){
   const inp=document.getElementById('pl_search'); if(!inp)return;
   inp.addEventListener('input',function(){
@@ -1046,12 +1128,13 @@ function initPLAutoFill(){
     }else if(found.length>1)hint.innerHTML='🔍 '+found.length+' मिले — और टाइप करें';
     else hint.textContent='❌ नहीं मिला';
   });
+  applyPLFont();
   buildPLSheet();
 }
 function calcPLDays(){const from=document.getElementById('pl_from').value,to=document.getElementById('pl_to').value,out=document.getElementById('pl_days');if(!from||!to){out.value='';return;}const d1=new Date(from),d2=new Date(to);if(d2<d1){out.value='⚠ गलत';return;}out.value=(Math.floor((d2-d1)/86400000)+1)+' दिन';}
 function fmtDateHi(v){if(!v)return '............. ';const d=new Date(v);return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();}
 
-/* ====== PL SHEET — DevLys 010, LINE KE SAMNE DATA ====== */
+/* ====== PL SHEET ====== */
 function buildPLSheet(){
   const t=plTpl();
   const dots='............. ';
@@ -1071,6 +1154,19 @@ function buildPLSheet(){
   const appDate=fmtDateHi(document.getElementById('pl_date').value);
 
   const item=(n,q,v)=>`<div class="pl-item"><span class="pl-num">${n}-</span><div class="pl-body"><span class="pl-q">${esc(q)}</span><span class="pl-val">${esc(v)}</span></div></div>`;
+
+  // Custom fields marked showInPL get appended as extra rows
+  let extra='';
+  const cfList=customFields().filter(c=>c.showInPL);
+  if(cfList.length){
+    extra='<div class="pl-extra"><b>अतिरिक्त जानकारी:</b><br>';
+    cfList.forEach(c=>{
+      const eid=val('pl_empId');
+      const e=eid?DB.employees.find(x=>x.id==eid):null;
+      extra+='<b>'+esc(c.label)+':</b> '+esc(e?e['cf_'+c.id]||'': '')+'<br>';
+    });
+    extra+='</div>';
+  }
 
   document.getElementById('plSheet').innerHTML=`
     <div class="pl-top"><span>${esc(t.formNo)}</span><span>${esc(t.formRef)}</span></div>
@@ -1109,18 +1205,22 @@ function buildPLSheet(){
     <div class="pl-subhead">14- ${esc(t.q14)}</div>
     <div class="pl-sign">${esc(t.signOfficer)}<br>${esc(t.signPost)}</div>
 
+    ${extra}
     <div class="pl-bottom">${esc(t.bottomLine)}</div>`;
+  applyPLFont();
 }
 
 function printPLForm(){const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();log('PL FORM',document.getElementById('pl_name').value||'');setTimeout(()=>window.print(),150);}
 
 function downloadPLPDF(){
   const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();
+  const lang=DB.settings.plLang||'devlys';
+  const ff=lang==='devlys'?'"DevLys 010","Kruti Dev 010","Noto Sans Devanagari",Arial':' "Noto Sans Devanagari","Mangal",Arial';
   const html='<html><head><meta charset="utf-8"><title>PL Form</title>'
     +'<link href="https://fonts.cdnfonts.com/css/kruti-dev-010" rel="stylesheet">'
     +'<style>@font-face{font-family:"DevLys 010";src:url("DevLys010.ttf") format("truetype");}'
     +'@page{size:legal portrait;margin:0.45in 0.5in 0.4in 0.55in}'
-    +'body{font-family:"DevLys 010","Kruti Dev 010","Noto Sans Devanagari",Arial;font-size:14px;line-height:1.5;color:#000}'
+    +'body{font-family:'+ff+';font-size:14px;line-height:1.5;color:#000}'
     +'.pl-top{display:flex;justify-content:space-between;font-weight:bold;font-size:13px}'
     +'.pl-gov{text-align:center;font-weight:bold;font-size:16px}'
     +'.pl-title{text-align:center;font-weight:bold;text-decoration:underline;margin-bottom:10px}'
@@ -1138,10 +1238,12 @@ function downloadPLPDF(){
 
 function downloadPLWord(){
   const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();
+  const lang=DB.settings.plLang||'devlys';
+  const ff=lang==='devlys'?'"DevLys 010","Kruti Dev 010","Noto Sans Devanagari",Arial':' "Noto Sans Devanagari","Mangal",Arial';
   const wordHtml='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>PL Form</title>'
     +'<style>@font-face{font-family:"DevLys 010";src:url("DevLys010.ttf") format("truetype");}'
     +'@page{size:21.59cm 35.56cm;margin:1.1cm 1.3cm 1.0cm 1.4cm}'
-    +'body{font-family:"DevLys 010","Kruti Dev 010","Noto Sans Devanagari",Arial;font-size:11pt;line-height:1.5;color:#000}'
+    +'body{font-family:'+ff+';font-size:11pt;line-height:1.5;color:#000}'
     +'.pl-top{display:flex;justify-content:space-between;font-weight:bold;font-size:10pt}'
     +'.pl-gov{text-align:center;font-weight:bold;font-size:13pt}'
     +'.pl-title{text-align:center;font-weight:bold;text-decoration:underline;margin-bottom:8pt}'
@@ -1221,7 +1323,7 @@ function dashboardHTML(){
     <div class="card-grid">
       <div class="mini-card" onclick="showPage('admin-employees')"><h4>👥 Employees</h4><p>${visibleEmployees().length} employees</p></div>
       <div class="mini-card" onclick="showPage('leave')"><h4>🌴 Leave</h4><p>${tableRows('leaves').length} records</p></div>
-      <div class="mini-card" onclick="showPage('app-leave')"><h4>📄 PL Form</h4><p>DevLys 010 / Legal</p></div>
+      <div class="mini-card" onclick="showPage('app-leave')"><h4>📄 PL Form</h4><p>DevLys 010 / Unicode</p></div>
       <div class="mini-card" onclick="showPage('transfer')"><h4>🔄 Transfer</h4><p>${tableRows('transfers').length} records</p></div>
       <div class="mini-card" onclick="showPage('sevanivriti')"><h4>🏁 Sevanivriti</h4><p>${tableRows('sevanivriti').length} records</p></div>
       <div class="mini-card" onclick="showPage('tyagpatra')"><h4>📜 TYAG Patra</h4><p>${tableRows('tyagpatra').length} records</p></div>
