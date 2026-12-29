@@ -3,95 +3,107 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maharana Pratap BN - HRMS v6</title>
+<title>Maharana Pratap BN - HRMS v7</title>
+<link id="faviconLink" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230f2740'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23d4af37' font-family='Arial' font-weight='bold'>M</text></svg>">
 <style>
-:root{--c-header:#34495e;--c-sidebar:#eef5f7;--c-bg:#9DC8D8;--c-accent:#55bab2;--c-accent-dark:#3a9d96;--c-border:#79A9C1;--c-card:#6f8fa8;--c-card-hover:#5a7d99;--c-text:#222;--c-content:#fff;}
+:root{
+  --c-header:#0f2740; --c-header2:#163a5f;
+  --c-sidebar:#eaf2f8; --c-bg:#c7dcea;
+  --c-accent:#d4af37; --c-accent-dark:#b8942a;
+  --c-border:#8aa9c4; --c-card:#2a5d8f; --c-card-hover:#1e4a75;
+  --c-text:#1a2733; --c-content:#ffffff;
+  --c-gold:#d4af37; --c-teal:#1abc9c;
+}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:Arial,Helvetica,sans-serif;background:var(--c-bg);color:var(--c-text);}
-.header{background:var(--c-header);color:#fff;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:2px solid var(--c-border);gap:6px;}
+body{font-family:'Segoe UI',Arial,Helvetica,sans-serif;background:var(--c-bg);color:var(--c-text);}
+.header{background:linear-gradient(90deg,var(--c-header),var(--c-header2));color:#fff;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:3px solid var(--c-gold);gap:8px;position:sticky;top:0;z-index:900;}
 .header-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.logo-box{background:#fff;color:var(--c-header);font-weight:bold;padding:6px 10px;border-radius:4px;font-size:14px;}
+.logo-box{background:linear-gradient(135deg,#fff,#f4e9c7);color:var(--c-header);font-weight:bold;padding:6px 12px;border-radius:6px;font-size:14px;border:2px solid var(--c-gold);display:flex;align-items:center;gap:6px;}
+.logo-box img{height:28px;width:28px;object-fit:contain;border-radius:4px;}
 .dept-label{font-size:12pt;font-weight:bold;max-width:420px;line-height:1.2;}
 .header-right{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
-.hbtn{padding:8px 10px;cursor:pointer;border-radius:3px;font-size:12px;color:#fff;}
-.hbtn:hover{background:var(--c-accent);}
+.hbtn{padding:8px 10px;cursor:pointer;border-radius:4px;font-size:12px;color:#fff;transition:.15s;}
+.hbtn:hover{background:var(--c-accent);color:#0f2740;}
 .welcome{padding:8px 10px;font-size:12pt;font-weight:bold;}
-.welcome small{display:block;font-size:10pt;font-weight:normal;}
+.welcome small{display:block;font-size:10pt;font-weight:normal;opacity:.85;}
+.banner{width:100%;max-height:150px;object-fit:cover;display:block;border-bottom:2px solid var(--c-gold);}
 .layout{display:flex;min-height:calc(100vh - 70px);}
-.sidebar{width:250px;background:var(--c-sidebar);border-right:2px solid var(--c-border);padding:8px;overflow-y:auto;}
+.sidebar{width:260px;background:var(--c-sidebar);border-right:2px solid var(--c-border);padding:8px;overflow-y:auto;}
 .search-box{display:flex;gap:4px;margin-bottom:8px;}
-.search-box input{flex:1;padding:6px 8px;border:1px solid var(--c-border);border-radius:3px;font-size:12px;min-width:0;}
-.search-box button{background:var(--c-header);color:#fff;border:none;padding:6px 10px;border-radius:3px;cursor:pointer;}
+.search-box input{flex:1;padding:6px 8px;border:1px solid var(--c-border);border-radius:4px;font-size:12px;min-width:0;}
+.search-box button{background:var(--c-header);color:#fff;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;}
 .tree{list-style:none;font-size:13px;}
-.tree > li{padding:7px 8px;border-radius:3px;cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none;}
+.tree > li{padding:8px 9px;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none;transition:.12s;}
 .tree > li:hover{background:#d3e6ec;}
-.tree > li.active{background:var(--c-accent);color:#fff;font-weight:bold;}
+.tree > li.active{background:var(--c-accent);color:#0f2740;font-weight:bold;}
 .tree > li.has-sub::after{content:"▸";margin-left:auto;font-size:11px;transition:transform .2s;}
 .tree > li.has-sub.open::after{transform:rotate(90deg);}
 .submenu{list-style:none;margin-left:14px;padding-left:10px;border-left:2px solid var(--c-border);display:none;}
 .submenu.show{display:block;}
-.submenu li{padding:5px 8px;border-radius:3px;cursor:pointer;font-size:12.5px;}
+.submenu li{padding:6px 8px;border-radius:4px;cursor:pointer;font-size:12.5px;}
 .submenu li:hover{background:#d3e6ec;}
-.submenu li.active{background:var(--c-accent);color:#fff;font-weight:bold;}
+.submenu li.active{background:var(--c-accent);color:#0f2740;font-weight:bold;}
 .main{flex:1;padding:10px;background:var(--c-bg);min-width:0;}
-.tabbar{display:flex;background:var(--c-header);border-radius:3px 3px 0 0;}
-.tab{padding:8px 16px;color:#fff;font-size:13px;cursor:pointer;}
-.tab.active{background:var(--c-accent);font-weight:bold;}
-.content{background:var(--c-content);border:1px solid var(--c-border);border-top:none;padding:14px;min-height:540px;overflow-x:auto;}
-.page-title{font-size:16px;font-weight:bold;color:var(--c-header);border-bottom:2px solid var(--c-accent);padding-bottom:6px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+.tabbar{display:flex;background:var(--c-header);border-radius:6px 6px 0 0;}
+.tab{padding:8px 16px;color:#fff;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;}
+.tab.active{background:var(--c-accent);color:#0f2740;font-weight:bold;border-bottom:3px solid var(--c-gold);}
+.content{background:var(--c-content);border:1px solid var(--c-border);border-top:none;border-radius:0 0 6px 6px;padding:14px;min-height:540px;overflow-x:auto;}
+.page-title{font-size:16px;font-weight:bold;color:var(--c-header);border-bottom:3px solid var(--c-accent);padding-bottom:6px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
 .page-title .actions{display:flex;gap:6px;flex-wrap:wrap;}
 table.data{width:100%;border-collapse:collapse;font-size:12px;}
-table.data th,table.data td{border:1px solid #c9d8de;padding:5px 7px;text-align:left;}
+table.data th,table.data td{border:1px solid #c9d8de;padding:6px 8px;text-align:left;}
 table.data th{background:var(--c-header);color:#fff;font-weight:600;position:sticky;top:0;}
 table.data tr:nth-child(even) td{background:#f4f9fb;}
-.btn{background:var(--c-accent);color:#fff;border:none;padding:6px 12px;border-radius:3px;cursor:pointer;font-size:12px;margin:2px;}
-.btn:hover{background:var(--c-accent-dark);}
-.btn.dark{background:var(--c-header);} .btn.dark:hover{background:#263545;}
-.btn.danger{background:#c0392b;} .btn.danger:hover{background:#962d22;}
-.btn.excel{background:#1f7244;} .btn.excel:hover{background:#145430;}
-.btn.pdf{background:#dc2626;} .btn.pdf:hover{background:#b91c1c;}
+table.data tr:hover td{background:#e8f4f8;}
+.btn{background:var(--c-accent);color:#0f2740;border:none;padding:7px 13px;border-radius:5px;cursor:pointer;font-size:12px;margin:2px;font-weight:600;transition:.15s;}
+.btn:hover{background:var(--c-accent-dark);color:#fff;}
+.btn.dark{background:var(--c-header);color:#fff;} .btn.dark:hover{background:#0a1a2a;}
+.btn.danger{background:#c0392b;color:#fff;} .btn.danger:hover{background:#962d22;}
+.btn.excel{background:#1f7244;color:#fff;} .btn.excel:hover{background:#145430;}
+.btn.pdf{background:#dc2626;color:#fff;} .btn.pdf:hover{background:#b91c1c;}
+.btn.word{background:#2b579a;color:#fff;} .btn.word:hover{background:#1e3f70;}
 .btn.small{padding:3px 8px;font-size:11px;}
 .form-row{margin-bottom:10px;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .form-row label{width:170px;font-weight:600;}
-.form-row input,.form-row select,.form-row textarea{padding:6px 8px;border:1px solid var(--c-border);border-radius:3px;font-size:12px;min-width:220px;font-family:inherit;}
+.form-row input,.form-row select,.form-row textarea{padding:7px 9px;border:1px solid var(--c-border);border-radius:4px;font-size:12px;min-width:220px;font-family:inherit;}
 .form-row input[type=checkbox]{min-width:18px;width:18px;height:18px;}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:1000;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1000;}
 .modal-bg.show{display:flex;}
-.modal{background:#fff;border-radius:6px;width:620px;max-width:95%;max-height:90vh;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.3);}
-.modal-header{background:var(--c-header);color:#fff;padding:10px 14px;font-weight:bold;display:flex;justify-content:space-between;}
+.modal{background:#fff;border-radius:8px;width:640px;max-width:95%;max-height:90vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.4);}
+.modal-header{background:linear-gradient(90deg,var(--c-header),var(--c-header2));color:#fff;padding:11px 14px;font-weight:bold;display:flex;justify-content:space-between;border-radius:8px 8px 0 0;}
 .modal-header span{cursor:pointer;}
 .modal-body{padding:14px;}
 .modal-footer{padding:10px 14px;text-align:right;border-top:1px solid #eee;}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
-.mini-card{background:var(--c-card);color:#fff;border-radius:6px;padding:12px;box-shadow:0 4px 10px rgba(0,0,0,.15);cursor:pointer;}
-.mini-card:hover{background:var(--c-card-hover);}
+.mini-card{background:linear-gradient(135deg,var(--c-card),var(--c-header));color:#fff;border-radius:8px;padding:14px;box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer;border-left:4px solid var(--c-gold);transition:.15s;}
+.mini-card:hover{background:linear-gradient(135deg,var(--c-card-hover),var(--c-header2));transform:translateY(-2px);}
 .mini-card h4{font-size:14px;margin-bottom:4px;}
-.mini-card p{font-size:12px;opacity:.9;}
+.mini-card p{font-size:12px;opacity:.92;}
 .attach-link{color:#2980b9;text-decoration:underline;cursor:pointer;font-size:12px;}
 .empty{text-align:center;color:#888;padding:20px;font-style:italic;}
 .search-bar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center;}
-.search-bar input{padding:6px 10px;border:1px solid var(--c-border);border-radius:3px;font-size:12px;min-width:220px;}
-.count-badge{background:var(--c-accent);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;}
-.autofill-box{background:#eaf6f5;border:1px solid var(--c-accent);border-radius:6px;padding:12px;margin-bottom:12px;}
+.search-bar input{padding:7px 10px;border:1px solid var(--c-border);border-radius:4px;font-size:12px;min-width:220px;}
+.count-badge{background:var(--c-gold);color:#0f2740;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:bold;}
+.autofill-box{background:#f0f7fb;border:1px solid var(--c-accent);border-radius:8px;padding:12px;margin-bottom:12px;border-left:4px solid var(--c-gold);}
 .autofill-box h3{font-size:14px;color:var(--c-header);margin-bottom:8px;}
 .autofill-search{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
-.autofill-search input{padding:7px 10px;border:1px solid var(--c-border);border-radius:3px;font-size:13px;min-width:260px;}
-.emp-hint{font-size:12px;color:var(--c-header);background:#fff;border:1px dashed var(--c-border);padding:6px 10px;border-radius:4px;}
-.theme-swatch{display:inline-block;width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;cursor:pointer;margin-right:6px;}
-.theme-swatch.active{box-shadow:0 0 0 2px var(--c-header);}
+.autofill-search input{padding:8px 11px;border:1px solid var(--c-border);border-radius:5px;font-size:13px;min-width:260px;}
+.emp-hint{font-size:12px;color:var(--c-header);background:#fff;border:1px dashed var(--c-border);padding:6px 10px;border-radius:5px;}
+.theme-swatch{display:inline-block;width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;cursor:pointer;margin-right:6px;}
+.theme-swatch.active{box-shadow:0 0 0 3px var(--c-gold);}
 .sync-badge{font-weight:bold;}
-.login-bg{position:fixed;inset:0;background:linear-gradient(135deg,#34495e,#1f2d3d);display:flex;align-items:center;justify-content:center;z-index:2000;padding:10px;}
-.login-box{background:#fff;padding:22px;border-radius:8px;width:420px;max-width:95%;box-shadow:0 10px 40px rgba(0,0,0,.4);}
-.login-box h2{font-size:17px;color:#34495e;margin-bottom:4px;text-align:center;}
+.login-bg{position:fixed;inset:0;background:linear-gradient(135deg,#0f2740,#163a5f 60%,#1e4a75);display:flex;align-items:center;justify-content:center;z-index:2000;padding:10px;}
+.login-box{background:#fff;padding:24px;border-radius:10px;width:430px;max-width:95%;box-shadow:0 12px 45px rgba(0,0,0,.5);border-top:4px solid var(--c-gold);}
+.login-box h2{font-size:18px;color:#0f2740;margin-bottom:4px;text-align:center;}
 .login-box p{font-size:12px;color:#555;margin-bottom:12px;text-align:center;}
+
+/* PL Sheet — Legal */
 #plSheet{background:#fff;color:#000;width:8.5in;height:14in;padding:0.45in 0.5in 0.4in 0.55in;margin:10px auto;border:1px solid #999;font-family:'Noto Sans Devanagari','Arial',sans-serif;font-size:11.5px;line-height:1.45;overflow:hidden;}
 #plSheet .pl-title{text-align:center;font-weight:bold;font-size:13px;margin-bottom:8px;text-decoration:underline;}
 #plSheet .pl-gov{text-align:center;font-weight:bold;font-size:12.5px;margin-bottom:2px;}
 #plSheet .pl-item{margin-bottom:5px;}
 #plSheet .pl-item .num{font-weight:bold;}
-#plSheet .pl-item .q{font-weight:600;}
 #plSheet .pl-val{margin:1px 0 0 22px;white-space:pre-line;font-weight:500;border-bottom:1px dotted #000;min-height:15px;padding:0 4px 1px;}
-#plSheet .pl-long{font-size:10.5px;line-height:1.35;margin:3px 0 3px 22px;white-space:pre-line;}
 #plSheet .pl-sign{margin-top:10px;text-align:right;font-size:11px;line-height:1.35;white-space:pre-line;}
 #plSheet .pl-subhead{font-weight:bold;font-size:11.5px;margin:8px 0 3px;text-decoration:underline;}
 #plSheet .pl-line{margin:4px 0 0 0;font-size:11px;}
@@ -117,7 +129,7 @@ table.data tr:nth-child(even) td{background:#f4f9fb;}
 
 <header class="header">
   <div class="header-left">
-    <div class="logo-box" id="hdrLogo1">Maharana Pratap BN</div>
+    <div class="logo-box" id="hdrLogo1"><img id="hdrLogoImg" style="display:none"><span id="hdrLogoText">Maharana Pratap BN</span></div>
     <div class="logo-box" id="hdrLogo2">HRMS</div>
     <div class="dept-label" id="hdrDept">Office Of Commandant, Maharana Pratap BN</div>
   </div>
@@ -130,6 +142,7 @@ table.data tr:nth-child(even) td{background:#f4f9fb;}
     <div class="hbtn" onclick="logout()">🚪 Logout</div>
   </div>
 </header>
+<img id="bannerImg" class="banner" style="display:none" alt="banner">
 
 <div class="layout">
   <aside class="sidebar">
@@ -155,8 +168,7 @@ table.data tr:nth-child(even) td{background:#f4f9fb;}
 
       <li class="has-sub" onclick="toggleSub(this)">📝 Application Corner</li>
       <ul class="submenu">
-        <li onclick="showPage('app-leave')">Leave Application (Auto-Fill)</li>
-        <li onclick="showPage('app-plform')">PL FORM (Legal Print / PDF)</li>
+        <li onclick="showPage('app-leave')">Leave Application + PL Form</li>
         <li onclick="showPage('app-noc')">NOC Application</li>
         <li onclick="showPage('app-transfer')">Transfer Application</li>
         <li onclick="showPage('app-store')">Store Application</li>
@@ -167,6 +179,7 @@ table.data tr:nth-child(even) td{background:#f4f9fb;}
         <li onclick="showPage('admin-employees')">👥 Employee Master</li>
         <li class="admin-only" onclick="showPage('admin-import')">⬆ Import Employees</li>
         <li class="admin-only" onclick="showPage('admin-fields')">🏷 Employee Field Names</li>
+        <li class="admin-only" onclick="showPage('admin-customfields')">➕ Custom Columns</li>
         <li class="admin-only" onclick="showPage('admin-coy')">🏢 Coy Master</li>
         <li onclick="showPage('admin-transfer')">🔄 Transfer Master</li>
         <li onclick="showPage('admin-sevanivriti')">🏁 Sevanivriti Master</li>
@@ -203,17 +216,17 @@ table.data tr:nth-child(even) td{background:#f4f9fb;}
 </div>
 
 <script>
-const DB_KEY='maharana_pratap_bn_v5';
-const SESSION_KEY='mpbn_session';
+const DB_KEY='maharana_pratap_bn_v7';
+const SESSION_KEY='mpbn_session_v7';
 
 const DEFAULT_SETTINGS={
   orgName:'Maharana Pratap BN', orgShort:'HRMS',
   deptLabel:'Office Of Commandant, Maharana Pratap BN',
   userName:'Mr. KALU RAM MEENA', userRole:'AP: Constable — OFFLINE',
-  theme:'default', customTheme:null, syncUrl:'', syncKey:'', autoSync:false
+  theme:'navy', customTheme:null, syncUrl:'', syncKey:'', autoSync:false,
+  logoData:'', faviconData:'', bannerData:''
 };
 
-/* Employee field labels (Admin editable) */
 const DEFAULT_EMP_FIELDS={
   sr:'क्र.सं.', name:'नाम अधिकारी/कर्मचारी', fatherName:'पिता का नाम',
   beltNo:'पद / बैज नं.', caste:'जाति', category:'वर्ग',
@@ -222,17 +235,18 @@ const DEFAULT_EMP_FIELDS={
 const EMP_KEYS=['sr','name','fatherName','beltNo','caste','category','homeDistrict','deputationPlace','mobile'];
 
 const THEMES={
-  default:{header:'#34495e',sidebar:'#eef5f7',bg:'#9DC8D8',accent:'#55bab2',accentDark:'#3a9d96',border:'#79A9C1',card:'#6f8fa8',cardHover:'#5a7d99'},
-  blue:{header:'#1a3d7c',sidebar:'#eef4fb',bg:'#b9d4ee',accent:'#2e86de',accentDark:'#1f6fc0',border:'#7aa7d1',card:'#5b8fc7',cardHover:'#4778ae'},
-  green:{header:'#1e5b3a',sidebar:'#eef7f1',bg:'#bfe3cd',accent:'#2e9e5b',accentDark:'#227a45',border:'#7fbf9a',card:'#5a9e74',cardHover:'#46825e'},
-  maroon:{header:'#6b1d2a',sidebar:'#fbeeee',bg:'#e8c3c8',accent:'#c0392b',accentDark:'#962d22',border:'#c98d95',card:'#b2565e',cardHover:'#96434b'},
-  purple:{header:'#4b2a6b',sidebar:'#f3eef9',bg:'#d3c2e8',accent:'#8e44ad',accentDark:'#71368a',border:'#b99ad1',card:'#8a6aa8',cardHover:'#72548e'},
-  orange:{header:'#8a4b12',sidebar:'#fdf3e8',bg:'#f2d3b0',accent:'#e67e22',accentDark:'#c06312',border:'#d1a679',card:'#c98b4a',cardHover:'#a87239'}
+  navy:{header:'#0f2740',header2:'#163a5f',sidebar:'#eaf2f8',bg:'#c7dcea',accent:'#d4af37',accentDark:'#b8942a',border:'#8aa9c4',card:'#2a5d8f',cardHover:'#1e4a75',gold:'#d4af37'},
+  blue:{header:'#1a3d7c',header2:'#2557a8',sidebar:'#eef4fb',bg:'#b9d4ee',accent:'#2e86de',accentDark:'#1f6fc0',border:'#7aa7d1',card:'#5b8fc7',cardHover:'#4778ae',gold:'#f0b429'},
+  green:{header:'#14532d',header2:'#1e6b3e',sidebar:'#eef7f1',bg:'#bfe3cd',accent:'#2e9e5b',accentDark:'#227a45',border:'#7fbf9a',card:'#5a9e74',cardHover:'#46825e',gold:'#d4af37'},
+  maroon:{header:'#6b1d2a',header2:'#8a2635',sidebar:'#fbeeee',bg:'#e8c3c8',accent:'#c0392b',accentDark:'#962d22',border:'#c98d95',card:'#b2565e',cardHover:'#96434b',gold:'#e8c87a'},
+  purple:{header:'#4b2a6b',header2:'#623a85',sidebar:'#f3eef9',bg:'#d3c2e8',accent:'#8e44ad',accentDark:'#71368a',border:'#b99ad1',card:'#8a6aa8',cardHover:'#72548e',gold:'#f0c75e'},
+  orange:{header:'#8a4b12',header2:'#a85e1a',sidebar:'#fdf3e8',bg:'#f2d3b0',accent:'#e67e22',accentDark:'#c06312',border:'#d1a679',card:'#c98b4a',cardHover:'#a87239',gold:'#ffe08a'},
+  dark:{header:'#111418',header2:'#1c2229',sidebar:'#e9edf1',bg:'#c2ccd6',accent:'#f1c40f',accentDark:'#d4ac0d',border:'#7f8fa0',card:'#2c3e50',cardHover:'#1a252f',gold:'#f1c40f'}
 };
 
 const ARRAY_KEYS=['employees','deputations','attachments','leaves','nocs','transfers','stores',
   'trainings','par','sevanivriti','tyagpatra','barkhast','nilambir','apos','users',
-  'coy','departments','offices','designations','logs'];
+  'coy','departments','offices','designations','logs','customFields'];
 
 const TABLE_HEADERS={
   leaves:['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','कारण','स्थिति'],
@@ -258,6 +272,9 @@ function nextId(t){if(!DB.seq[t])DB.seq[t]=1;return DB.seq[t]++;}
 function empName(id){const e=DB.employees.find(x=>x.id==id);return e?e.name:'-';}
 function empFields(){return DB.settings.empFields||DEFAULT_EMP_FIELDS;}
 function empHeaders(){const f=empFields();return EMP_KEYS.map(k=>f[k]||DEFAULT_EMP_FIELDS[k]);}
+function customFields(){return DB.customFields||[];}
+function allEmpHeaders(){return empHeaders().concat(customFields().map(c=>c.label));}
+function allEmpKeys(){return EMP_KEYS.concat(customFields().map(c=>'cf_'+c.id));}
 
 function log(action,detail){const u=currentUser();DB.logs.push({id:nextId('logs'),date:new Date().toLocaleString(),user:u?u.name:'System',action,detail});saveDBQuiet();}
 
@@ -332,17 +349,28 @@ function tableRows(table){
   return rows;
 }
 
-function themeObj(){if(DB.settings.theme==='custom'&&DB.settings.customTheme)return DB.settings.customTheme;return THEMES[DB.settings.theme]||THEMES.default;}
-function applyTheme(){const t=themeObj(),r=document.documentElement.style;r.setProperty('--c-header',t.header);r.setProperty('--c-sidebar',t.sidebar);r.setProperty('--c-bg',t.bg);r.setProperty('--c-accent',t.accent);r.setProperty('--c-accent-dark',t.accentDark);r.setProperty('--c-border',t.border);r.setProperty('--c-card',t.card);r.setProperty('--c-card-hover',t.cardHover);}
+function themeObj(){if(DB.settings.theme==='custom'&&DB.settings.customTheme)return DB.settings.customTheme;return THEMES[DB.settings.theme]||THEMES.navy;}
+function applyTheme(){const t=themeObj(),r=document.documentElement.style;
+  r.setProperty('--c-header',t.header);r.setProperty('--c-header2',t.header2||t.header);
+  r.setProperty('--c-sidebar',t.sidebar);r.setProperty('--c-bg',t.bg);
+  r.setProperty('--c-accent',t.accent);r.setProperty('--c-accent-dark',t.accentDark);
+  r.setProperty('--c-border',t.border);r.setProperty('--c-card',t.card);
+  r.setProperty('--c-card-hover',t.cardHover);r.setProperty('--c-gold',t.gold||t.accent);
+}
+
 function applyHeader(){
   const s=DB.settings;
-  document.getElementById('hdrLogo1').textContent=s.orgName;
+  const li=document.getElementById('hdrLogoImg');const lt=document.getElementById('hdrLogoText');
+  if(s.logoData){li.src=s.logoData;li.style.display='block';lt.textContent=s.orgName;}else{li.style.display='none';lt.textContent=s.orgName;}
   document.getElementById('hdrLogo2').textContent=s.orgShort;
   document.getElementById('hdrDept').textContent=s.deptLabel;
+  const bi=document.getElementById('bannerImg');
+  if(s.bannerData){bi.src=s.bannerData;bi.style.display='block';}else{bi.style.display='none';}
+  if(s.faviconData)document.getElementById('faviconLink').href=s.faviconData;
   const u=currentUser();
   if(u){const roleTxt=u.role==='admin'?'Admin':('Company Babu — '+(myCoyName()||''));document.getElementById('hdrUser').innerHTML=esc(u.name)+'<small>'+esc(roleTxt)+'</small>';}
   else document.getElementById('hdrUser').innerHTML='Not Logged In<small>—</small>';
-  document.title=s.orgName+' - HRMS v6';
+  document.title=s.orgName+' - HRMS v7';
 }
 
 function toggleSub(li){li.classList.toggle('open');const sub=li.nextElementSibling;if(sub&&sub.classList.contains('submenu'))sub.classList.toggle('show');}
@@ -356,7 +384,6 @@ function showPage(key){
   document.getElementById('activeTab').textContent=p.title;
   document.getElementById('contentArea').innerHTML=p.html;
   if(key==='app-leave')setTimeout(initLeaveAutoFill,0);
-  if(key==='app-plform')setTimeout(initPLForm,0);
   if(key==='admin-sync')setTimeout(updateSyncBadge,0);
 }
 
@@ -372,14 +399,14 @@ function buildPages(){
     nilambir:{title:'Nilambir',html:dynamicTable('nilambir','Nilambir',TABLE_HEADERS.nilambir)},
     store:{title:'Store',html:dynamicTable('stores','Store',TABLE_HEADERS.stores)},
     training:{title:'Training',html:dynamicTable('trainings','Training',TABLE_HEADERS.trainings)},
-    'app-leave':{title:'Leave Application (Auto-Fill)',html:leaveApplyHTML()},
-    'app-plform':{title:'PL FORM (Legal Print / PDF)',html:plFormHTML()},
+    'app-leave':{title:'Leave Application + PL Form',html:leaveApplyHTML()},
     'app-noc':{title:'NOC Application',html:nocApplyHTML()},
     'app-transfer':{title:'Transfer Application',html:transferApplyHTML()},
     'app-store':{title:'Store Application',html:storeApplyHTML()},
     'admin-employees':{title:'Employee Master',html:employeesHTML()},
     'admin-import':{title:'Import Employees',html:importPageHTML()},
     'admin-fields':{title:'Employee Field Names',html:fieldNamesPageHTML()},
+    'admin-customfields':{title:'Custom Columns',html:customFieldsPageHTML()},
     'admin-coy':{title:'Coy Master',html:coyHTML()},
     'admin-transfer':{title:'Transfer Master',html:masterCRUD('transfers','Transfer',TABLE_HEADERS.transfers)},
     'admin-sevanivriti':{title:'Sevanivriti Master',html:masterCRUD('sevanivriti','Sevanivriti',TABLE_HEADERS.sevanivriti)},
@@ -395,6 +422,42 @@ function buildPages(){
     'admin-logs':{title:'Audit Logs',html:logsHTML()},
     'admin-settings':{title:'Settings',html:settingsHTML()}
   };
+}
+
+/* ====== CUSTOM FIELDS ====== */
+function customFieldsPageHTML(){
+  if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  const cfs=customFields();
+  const rows=cfs.length?cfs.map(c=>`<tr><td>${c.id}</td><td>${esc(c.label)}</td><td>${esc(c.type)}</td><td><button class="btn small" onclick="openCustomFieldModal(${c.id})">Edit</button><button class="btn small danger" onclick="deleteCustomField(${c.id})">Delete</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">कोई कॉलम नहीं। + Add से जोड़ें।</td></tr>';
+  return `<div class="page-title"><span>➕ Custom Columns (Employee Data में अतिरिक्त कॉलम) <span class="count-badge">${cfs.length}</span></span>
+    <div class="actions"><button class="btn" onclick="openCustomFieldModal()">+ नया कॉलम</button></div></div>
+    <div style="font-size:12px;color:#555;margin-bottom:12px;">यहाँ बनाए गए कॉलम Employee Master टेबल व फॉर्म में अपने-आप दिखेंगे।</div>
+    <table class="data"><tr><th>ID</th><th>कॉलम नाम</th><th>प्रकार</th><th>Action</th></tr>${rows}</table>`;
+}
+function openCustomFieldModal(id){
+  const c=id?DB.customFields.find(x=>x.id==id):{};
+  document.getElementById('modalTitle').textContent=id?'Edit Column':'Add Custom Column';
+  document.getElementById('modalBody').innerHTML=`
+    <div class="form-row"><label>कॉलम का नाम *</label><input id="cf_label" value="${esc(c.label||'')}"></div>
+    <div class="form-row"><label>प्रकार</label><select id="cf_type">
+      <option value="text" ${c.type==='text'?'selected':''}>Text</option>
+      <option value="number" ${c.type==='number'?'selected':''}>Number</option>
+      <option value="date" ${c.type==='date'?'selected':''}>Date</option>
+    </select></div>`;
+  document.getElementById('modalSaveBtn').onclick=()=>{
+    const label=val('cf_label');if(!label)return alert('नाम आवश्यक');
+    const type=val('cf_type')||'text';
+    if(id){Object.assign(c,{label,type});log('UPDATE','CustomField '+label);}
+    else{DB.customFields.push({id:nextId('customFields'),label,type});log('ADD','CustomField '+label);}
+    saveDB();closeModal();showPage('admin-customfields');
+  };
+  openModal(true);
+}
+function deleteCustomField(id){
+  if(!confirm('Delete? इस कॉलम का डेटा भी हट जाएगा'))return;
+  DB.customFields=DB.customFields.filter(x=>x.id!=id);
+  DB.employees.forEach(e=>{delete e['cf_'+id];});
+  log('DELETE','CustomField '+id);saveDB();showPage('admin-customfields');
 }
 
 /* ====== EMPLOYEE FIELD NAMES PAGE ====== */
@@ -421,7 +484,7 @@ function resetFieldNames(){
 /* ====== IMPORT PAGE ====== */
 function importPageHTML(){
   if(!isAdmin())return '<div class="empty">केवल Admin</div>';
-  const hdrs=empHeaders();
+  const hdrs=allEmpHeaders();
   return `<div class="page-title">⬆ Import Employees — सरल CSV</div>
     <div style="font-size:12px;color:#555;margin-bottom:10px;">
       <b>तरीका 1:</b> नीचे box में CSV पेस्ट करें (पहली पंक्ति हेडर, फिर डेटा)।<br>
@@ -455,13 +518,13 @@ function doImportText(){
     const name=(vals[1]||'').trim(); if(!name)return;
     const dp=(vals[7]||'').trim();
     const coy=DB.coy.find(c=>c.name===dp);
-    DB.employees.push({
-      id:nextId('employees'),
+    const obj={id:nextId('employees'),
       sr:(vals[0]||'').trim(), name, fatherName:(vals[2]||'').trim(),
       beltNo:(vals[3]||'').trim(), caste:(vals[4]||'').trim(), category:(vals[5]||'').trim(),
       homeDistrict:(vals[6]||'').trim(), deputationPlace:dp, mobile:(vals[8]||'').trim(),
-      deputationId:null, coyId:coy?coy.id:null, status:'Active'
-    });
+      deputationId:null, coyId:coy?coy.id:null, status:'Active'};
+    customFields().forEach((cf,i)=>{obj['cf_'+cf.id]=(vals[9+i]||'').trim();});
+    DB.employees.push(obj);
     added++;
   });
   log('IMPORT',added+' employees'); saveDB();
@@ -475,29 +538,34 @@ function parseCSVLine(line){
 
 /* ====== EMPLOYEE MASTER ====== */
 function employeesHTML(){
-  const rows=visibleEmployees(); const hdrs=empHeaders();
+  const rows=visibleEmployees(); const hdrs=allEmpHeaders();
   return `<div class="page-title"><span>👥 Employee Master <span class="count-badge">${rows.length}</span> ${isAdmin()?'':'(केवल आपकी कम्पनी)'}</span>
     <div class="actions">
       <button class="btn" onclick="openEmployeeModal()">+ Add Employee</button>
-      <button class="btn excel" onclick="showPage('admin-import')">⬆ Import</button>
+      ${isAdmin()?'<button class="btn excel" onclick="showPage(\'admin-import\')">⬆ Import</button>':''}
       <button class="btn excel" onclick="exportEmployeesCSV()">⬇ Export CSV</button>
+      <button class="btn pdf" onclick="exportEmployeesPDF()">📄 PDF</button>
+      <button class="btn word" onclick="exportEmployeesWord()">📝 Word</button>
     </div></div>
     <div class="search-bar">
-      <input id="empSearch" placeholder="खोजें..." oninput="filterEmpTable()">
+      <input id="empSearch" placeholder="खोजें (बैज/पद/नाम)..." oninput="filterEmpTable()">
       <button class="btn" onclick="document.getElementById('empSearch').value='';filterEmpTable()">Reset</button>
     </div>
     <div id="empTableWrap" style="overflow-x:auto;">${renderEmpTable(rows)}</div>`;
 }
 function renderEmpTable(rows){
   if(!rows.length)return '<div class="empty">No employees. + Add या Import करें।</div>';
-  const hdrs=empHeaders();
-  return `<table class="data"><tr>${hdrs.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>
+  const hdrs=allEmpHeaders();
+  const cfKeys=customFields().map(c=>'cf_'+c.id);
+  return `<table class="data"><tr>${hdrs.map(h=>`<th>${esc(h)}</th>`).join('')}<th>Action</th></tr>
   ${rows.map(e=>`<tr>
     <td>${esc(e.sr||e.id)}</td>
     <td>${esc(e.name)} <button class="btn small dark" onclick="openEmpActions(${e.id})">⚙</button></td>
     <td>${esc(e.fatherName)}</td><td>${esc(e.beltNo)}</td><td>${esc(e.caste)}</td>
     <td>${esc(e.category)}</td><td>${esc(e.homeDistrict)}</td>
     <td>${esc(e.deputationPlace)}</td><td>${esc(e.mobile)}</td>
+    ${cfKeys.map(k=>`<td>${esc(e[k]||'')}</td>`).join('')}
+    <td><button class="btn small" onclick="openEmployeeModal(${e.id})">✏</button><button class="btn small danger" onclick="deleteEmployee(${e.id})">🗑</button></td>
   </tr>`).join('')}</table>`;
 }
 function filterEmpTable(){
@@ -510,6 +578,7 @@ function openEmployeeModal(id){
   if(id&&!isVisibleEmpId(id))return alert('यह कर्मचारी आपकी कम्पनी का नहीं है');
   const isCoy=!isAdmin(); const f=empFields();
   const dpVal=e.deputationPlace||(isCoy?myCoyName():'');
+  const cfs=customFields();
   document.getElementById('modalTitle').textContent=id?'Edit Employee':'Add Employee';
   document.getElementById('modalBody').innerHTML=`
     <div class="form-row"><label>${esc(f.sr)}</label><input id="f_sr" value="${esc(e.sr)}"></div>
@@ -522,10 +591,12 @@ function openEmployeeModal(id){
     </select></div>
     <div class="form-row"><label>${esc(f.homeDistrict)}</label><input id="f_homeDistrict" value="${esc(e.homeDistrict)}"></div>
     <div class="form-row"><label>${esc(f.deputationPlace)}</label><input id="f_deputationPlace" value="${esc(dpVal)}" ${isCoy?'readonly':''}></div>
-    <div class="form-row"><label>${esc(f.mobile)}</label><input id="f_mobile" value="${esc(e.mobile)}"></div>`;
+    <div class="form-row"><label>${esc(f.mobile)}</label><input id="f_mobile" value="${esc(e.mobile)}"></div>
+    ${cfs.map(c=>`<div class="form-row"><label>${esc(c.label)}</label><input type="${c.type}" id="cf_${c.id}" value="${esc(e['cf_'+c.id]||'')}"></div>`).join('')}`;
   document.getElementById('modalSaveBtn').onclick=()=>{
     const data={sr:val('f_sr'),name:val('f_name'),fatherName:val('f_fatherName'),beltNo:val('f_beltNo'),caste:val('f_caste'),category:val('f_category'),homeDistrict:val('f_homeDistrict'),deputationPlace:val('f_deputationPlace'),mobile:val('f_mobile')};
     if(!data.name)return alert('नाम आवश्यक');
+    cfs.forEach(c=>{data['cf_'+c.id]=val('cf_'+c.id);});
     if(isCoy){data.deputationPlace=myCoyName();data.coyId=myCoyId();}
     else{const coy=DB.coy.find(c=>c.name===data.deputationPlace);data.coyId=coy?coy.id:null;}
     if(id){Object.assign(e,data);log('UPDATE','Employee '+e.name);}
@@ -544,10 +615,27 @@ function deleteEmployee(id){
 }
 function exportEmployeesCSV(){
   const rows=visibleEmployees(); if(!rows.length)return alert('No data');
-  const hdrs=empHeaders();
-  const csv='\uFEFF'+[hdrs.join(',')].concat(rows.map(r=>EMP_KEYS.map(k=>'"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"').join(','))).join('\r\n');
+  const keys=allEmpKeys(); const hdrs=allEmpHeaders();
+  const csv='\uFEFF'+[hdrs.join(',')].concat(rows.map(r=>keys.map(k=>'"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"').join(','))).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='employees.csv';a.click();
   log('EXPORT CSV','Employees ('+rows.length+')');
+}
+function exportEmployeesPDF(){
+  const rows=visibleEmployees(); if(!rows.length)return alert('No data');
+  const hdrs=allEmpHeaders(); const keys=allEmpKeys();
+  let html='<html><head><title>Employees</title><style>body{font-family:Arial;font-size:11px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:4px}th{background:#0f2740;color:#fff}</style></head><body><h2>Employee List</h2><table><tr>'+hdrs.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>';
+  rows.forEach(r=>{html+='<tr>'+keys.map(k=>'<td>'+esc(r[k]||'')+'</td>').join('')+'</tr>';});
+  html+='</table></body></html>';
+  const w=window.open('','_blank');w.document.write(html);w.document.close();w.print();
+}
+function exportEmployeesWord(){
+  const rows=visibleEmployees(); if(!rows.length)return alert('No data');
+  const hdrs=allEmpHeaders(); const keys=allEmpKeys();
+  let html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Employees</title></head><body><h2>Employee List</h2><table border="1" cellspacing="0" cellpadding="4"><tr>'+hdrs.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>';
+  rows.forEach(r=>{html+='<tr>'+keys.map(k=>'<td>'+esc(r[k]||'')+'</td>').join('')+'</tr>';});
+  html+='</table></body></html>';
+  const blob=new Blob(['\ufeff'+html],{type:'application/msword'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='employees.doc';a.click();
 }
 
 /* ====== EMPLOYEE ACTIONS ====== */
@@ -656,7 +744,11 @@ function dynamicTable(table,title,headers){
   const rows=tableRows(table);
   const sid='search_'+table, wid='tw_'+table;
   return `<div class="page-title"><span>${esc(title)} <span class="count-badge">${rows.length}</span></span>
-    <div class="actions"><button class="btn excel" onclick="exportCSV('${table}','${title}')">⬇ Export CSV</button></div></div>
+    <div class="actions">
+      <button class="btn excel" onclick="exportCSV('${table}','${title}')">⬇ CSV</button>
+      <button class="btn pdf" onclick="exportTablePDF('${table}','${title}')">📄 PDF</button>
+      <button class="btn word" onclick="exportTableWord('${table}','${title}')">📝 Word</button>
+    </div></div>
     <div class="search-bar"><input id="${sid}" placeholder="Search..." oninput="renderFiltered('${table}','${title}')">
       <button class="btn" onclick="document.getElementById('${sid}').value='';renderFiltered('${table}','${title}')">Reset</button></div>
     <div id="${wid}" style="overflow-x:auto;">${renderRows(table,headers,rows)}</div>`;
@@ -685,13 +777,30 @@ function exportCSV(table,title){
   const csv='\uFEFF'+[headers.join(',')].concat(rows.map(r=>headers.map(h=>'"'+String(r[h]==null?'':r[h]).replace(/"/g,'""')+'"').join(','))).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title.replace(/[^a-zA-Z0-9]/g,'_')+'.csv';a.click();
 }
+function exportTablePDF(table,title){
+  const rows=tableRows(table); if(!rows.length)return alert('No data');
+  const headers=TABLE_HEADERS[table]||Object.keys(rows[0]);
+  let html='<html><head><title>'+esc(title)+'</title><style>body{font-family:Arial;font-size:11px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:4px}th{background:#0f2740;color:#fff}</style></head><body><h2>'+esc(title)+'</h2><table><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>';
+  rows.forEach(r=>{html+='<tr>'+headers.map(h=>'<td>'+esc(getRowVal(r,h))+'</td>').join('')+'</tr>';});
+  html+='</table></body></html>';
+  const w=window.open('','_blank');w.document.write(html);w.document.close();w.print();
+}
+function exportTableWord(table,title){
+  const rows=tableRows(table); if(!rows.length)return alert('No data');
+  const headers=TABLE_HEADERS[table]||Object.keys(rows[0]);
+  let html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(title)+'</title></head><body><h2>'+esc(title)+'</h2><table border="1" cellspacing="0" cellpadding="4"><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>';
+  rows.forEach(r=>{html+='<tr>'+headers.map(h=>'<td>'+esc(getRowVal(r,h))+'</td>').join('')+'</tr>';});
+  html+='</table></body></html>';
+  const blob=new Blob(['\ufeff'+html],{type:'application/msword'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title.replace(/[^a-zA-Z0-9]/g,'_')+'.doc';a.click();
+}
 
-/* ====== LEAVE AUTO-FILL ====== */
+/* ====== LEAVE AUTO-FILL + PL FORM ====== */
 function leaveApplyHTML(){
   const today=new Date().toISOString().slice(0,10);
-  return `<div class="page-title">Leave Application (Auto-Fill)</div>
-    <div class="autofill-box"><h3>🔍 कर्मचारी खोजें</h3>
-      <div class="autofill-search"><input id="lf_search" placeholder="नाम / बैज नं. / मोबाइल"><span class="emp-hint" id="lf_hint">टाइप करें...</span></div>
+  return `<div class="page-title">Leave Application (Auto-Fill) + PL Form</div>
+    <div class="autofill-box"><h3>🔍 कर्मचारी खोजें — केवल Post / Belt Number से</h3>
+      <div class="autofill-search"><input id="lf_search" placeholder="बैज नं. या पद (जैसे CT/161)"><span class="emp-hint" id="lf_hint">टाइप करें...</span></div>
       <input type="hidden" id="lf_empId"></div>
     <div class="form-row"><label>नाम</label><input id="lf_name" readonly></div>
     <div class="form-row"><label>पिता</label><input id="lf_father" readonly></div>
@@ -705,29 +814,12 @@ function leaveApplyHTML(){
     <div class="form-row"><label>कुल दिन</label><input id="lf_days" readonly></div>
     <div class="form-row"><label>कारण *</label><textarea id="lf_reason" rows="3"></textarea></div>
     <div class="form-row"><label>आवेदन दिनांक</label><input type="date" id="lf_appdate" value="${today}"></div>
-    <button class="btn" onclick="submitLeaveAuto()">✅ जमा करें</button>
-    <button class="btn dark" onclick="showPage('leave')">⬅ वापस</button>`;
-}
-function initLeaveAutoFill(){const inp=document.getElementById('lf_search');if(!inp)return;inp.addEventListener('input',function(){const q=this.value.toLowerCase().trim();const hint=document.getElementById('lf_hint');if(q.length<2){hint.textContent='टाइप करें...';return;}const found=visibleEmployees().filter(e=>String(e.name||'').toLowerCase().includes(q)||String(e.beltNo||'').toLowerCase().includes(q)||String(e.mobile||'').toLowerCase().includes(q));if(found.length===1){hint.innerHTML='✅ <strong>'+esc(found[0].name)+'</strong> ('+esc(found[0].beltNo||'')+')';document.getElementById('lf_name').value=found[0].name||'';document.getElementById('lf_belt').value=found[0].beltNo||'';document.getElementById('lf_coy').value=found[0].deputationPlace||'';document.getElementById('lf_mobile').value=found[0].mobile||'';document.getElementById('lf_father').value=found[0].fatherName||'';document.getElementById('lf_empId').value=found[0].id;}else if(found.length>1)hint.innerHTML='🔍 '+found.length+' मिले — और टाइप करें';else hint.textContent='❌ नहीं मिला';});}
-function calcLeaveDays(){const from=document.getElementById('lf_from').value,to=document.getElementById('lf_to').value,out=document.getElementById('lf_days');if(!from||!to){out.value='';return;}const d1=new Date(from),d2=new Date(to);if(d2<d1){out.value='⚠ गलत';return;}out.value=(Math.floor((d2-d1)/86400000)+1)+' दिन';}
-function submitLeaveAuto(){
-  const empId=document.getElementById('lf_empId').value;if(!empId)return alert('पहले कर्मचारी खोजें');
-  if(!isVisibleEmpId(empId))return alert('अनुमति नहीं');
-  const type=document.getElementById('lf_type').value;if(!type)return alert('प्रकार चुनें');
-  const from=document.getElementById('lf_from').value,to=document.getElementById('lf_to').value;if(!from||!to)return alert('दिनांक भरें');
-  const reason=document.getElementById('lf_reason').value.trim();if(!reason)return alert('कारण भरें');
-  const appNo=type+'-'+new Date().getFullYear()+'-'+String(DB.seq.leaves).padStart(3,'0');
-  DB.leaves.push({id:nextId('leaves'),appNo,empId,employee:empName(empId),type,from,to,reason,days:document.getElementById('lf_days').value,date:document.getElementById('lf_appdate').value||new Date().toLocaleDateString(),status:'Pending'});
-  log('LEAVE APPLY',appNo);saveDB();alert('आवेदन जमा: '+appNo);showPage('leave');
-}
+    <div style="margin:10px 0;">
+      <button class="btn" onclick="submitLeaveAuto()">✅ जमा करें</button>
+      <button class="btn dark" onclick="showPage('leave')">⬅ वापस</button>
+    </div>
 
-/* ====== PL FORM ====== */
-function plFormHTML(){
-  const today=new Date().toISOString().slice(0,10);
-  return `<div class="page-title">PL FORM — Legal Size</div>
-    <div class="autofill-box"><h3>🔍 कर्मचारी खोजें</h3>
-      <div class="autofill-search"><input id="pl_search" placeholder="नाम / बैज नं."><span class="emp-hint" id="pl_hint">टाइप करें...</span></div>
-      <input type="hidden" id="pl_empId"></div>
+    <div class="page-title" style="margin-top:18px;">📄 PL FORM — Legal Size Print / PDF / Word</div>
     <div class="form-row"><label>1. नाम</label><input id="pl_name" readonly></div>
     <div class="form-row"><label>2. पद</label><input id="pl_post" value="Constable (CT)"></div>
     <div class="form-row"><label>3. विभाग</label><input id="pl_dept" value="${esc(DB.settings.deptLabel)}"></div>
@@ -741,15 +833,49 @@ function plFormHTML(){
     <div class="form-row"><label>9. गत अवकाश</label><input id="pl_last"></div>
     <div class="form-row"><label>11. पता</label><textarea id="pl_addr" rows="2"></textarea></div>
     <div class="form-row"><label>आवेदन दिनांक</label><input type="date" id="pl_date" value="${today}"></div>
-    <button class="btn" onclick="buildPLSheet()">👁 प्रीव्यू</button>
-    <button class="btn pdf" onclick="printPLForm()">🖨 Print / Save PDF (Legal)</button>
+    <div style="margin:10px 0;">
+      <button class="btn" onclick="buildPLSheet()">👁 प्रीव्यू</button>
+      <button class="btn pdf" onclick="printPLForm()">🖨 Print / Save PDF (Legal)</button>
+      <button class="btn word" onclick="downloadPLWord()">📝 Word में Download</button>
+      <button class="btn danger" onclick="downloadPLPDF()">📄 PDF में Download</button>
+    </div>
     <div id="plSheet"></div>`;
 }
-function initPLForm(){const inp=document.getElementById('pl_search');if(!inp)return;inp.addEventListener('input',function(){const q=this.value.toLowerCase().trim();const hint=document.getElementById('pl_hint');if(q.length<2){hint.textContent='टाइप करें...';return;}const found=visibleEmployees().filter(e=>String(e.name||'').toLowerCase().includes(q)||String(e.beltNo||'').toLowerCase().includes(q)||String(e.mobile||'').toLowerCase().includes(q));if(found.length===1){hint.innerHTML='✅ <strong>'+esc(found[0].name)+'</strong>';document.getElementById('pl_name').value=found[0].name||'';document.getElementById('pl_empId').value=found[0].id;}else if(found.length>1)hint.innerHTML='🔍 '+found.length+' मिले';else hint.textContent='❌ नहीं मिला';});}
+function initLeaveAutoFill(){
+  const inp=document.getElementById('lf_search'); if(!inp)return;
+  inp.addEventListener('input',function(){
+    const q=this.value.toLowerCase().trim();
+    const hint=document.getElementById('lf_hint');
+    if(q.length<2){hint.textContent='बैज नं. या पद टाइप करें...';return;}
+    const found=visibleEmployees().filter(e=>String(e.beltNo||'').toLowerCase().includes(q));
+    if(found.length===1){
+      hint.innerHTML='✅ <strong>'+esc(found[0].name)+'</strong> ('+esc(found[0].beltNo||'')+')';
+      document.getElementById('lf_name').value=found[0].name||'';
+      document.getElementById('lf_belt').value=found[0].beltNo||'';
+      document.getElementById('lf_coy').value=found[0].deputationPlace||'';
+      document.getElementById('lf_mobile').value=found[0].mobile||'';
+      document.getElementById('lf_father').value=found[0].fatherName||'';
+      document.getElementById('lf_empId').value=found[0].id;
+      document.getElementById('pl_name').value=found[0].name||'';
+    }else if(found.length>1)hint.innerHTML='🔍 '+found.length+' मिले — और टाइप करें';
+    else hint.textContent='❌ नहीं मिला';
+  });
+}
+function calcLeaveDays(){const from=document.getElementById('lf_from').value,to=document.getElementById('lf_to').value,out=document.getElementById('lf_days');if(!from||!to){out.value='';return;}const d1=new Date(from),d2=new Date(to);if(d2<d1){out.value='⚠ गलत';return;}out.value=(Math.floor((d2-d1)/86400000)+1)+' दिन';}
+function submitLeaveAuto(){
+  const empId=document.getElementById('lf_empId').value;if(!empId)return alert('पहले बैज नं. से कर्मचारी खोजें');
+  if(!isVisibleEmpId(empId))return alert('अनुमति नहीं');
+  const type=document.getElementById('lf_type').value;if(!type)return alert('प्रकार चुनें');
+  const from=document.getElementById('lf_from').value,to=document.getElementById('lf_to').value;if(!from||!to)return alert('दिनांक भरें');
+  const reason=document.getElementById('lf_reason').value.trim();if(!reason)return alert('कारण भरें');
+  const appNo=type+'-'+new Date().getFullYear()+'-'+String(DB.seq.leaves).padStart(3,'0');
+  DB.leaves.push({id:nextId('leaves'),appNo,empId,employee:empName(empId),type,from,to,reason,days:document.getElementById('lf_days').value,date:document.getElementById('lf_appdate').value||new Date().toLocaleDateString(),status:'Pending'});
+  log('LEAVE APPLY',appNo);saveDB();alert('आवेदन जमा: '+appNo);showPage('leave');
+}
 function calcPLDays(){const from=document.getElementById('pl_from').value,to=document.getElementById('pl_to').value,out=document.getElementById('pl_days');if(!from||!to){out.value='';return;}const d1=new Date(from),d2=new Date(to);if(d2<d1){out.value='⚠ गलत';return;}out.value=(Math.floor((d2-d1)/86400000)+1)+' दिन';}
 function fmtDateHi(v){if(!v)return '..............';const d=new Date(v);return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();}
 function buildPLSheet(){
-  const name=val('pl_name')||'..............',post=val('pl_post')||'..............',dept=val('pl_dept')||'..............',salary=val('pl_salary')||'..............',allow=val('pl_allow')||'..............',type=document.getElementById('pl_type').value,from=fmtDateHi(document.getElementById('pl_from').value),to=fmtDateHi(document.getElementById('pl_to').value),days=val('pl_days')||'..............',holidays=val('pl_holidays')||'..............',reason=document.getElementById('pl_reason').value||'..............',last=val('pl_last')||'..............',addr=document.getElementById('pl_addr').value||'..............',appDate=fmtDateHi(document.getElementById('pl_date').value);
+  const name=val('pl_name')||'..............',post=val('pl_post')||'..............',dept=val('pl_dept')||'..............',salary=val('pl_salary')||'..............',allow=val('pl_allow')||'..............',type=document.getElementById('pl_type').value,from=fmtDateHi(document.getElementById('pl_from').value),to=fmtDateHi(document.getElementById('pl_to').value),days=val('pl_days')||'..............',holidays=val('pl_holidays')||'..............',reason=document.getElementById('pl_reason').value||'..............',last=val('pl_last')||'..............',addr=val('pl_addr').value||'..............',appDate=fmtDateHi(document.getElementById('pl_date').value);
   document.getElementById('plSheet').innerHTML=`
     <div class="pl-gov">राजस्थान सरकार</div>
     <div class="pl-title">राजस्थान सेवा नियमों के अन्तर्गत अवकाश के लिए आवेदन—पत्र का प्रपत्र</div>
@@ -773,14 +899,27 @@ function buildPLSheet(){
     <div class="pl-subhead">14. स्वीकृति आदेश</div>
     <div class="pl-sign">हस्ताक्षर (दिनांक सहित)</div>`;
 }
-function printPLForm(){const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();log('PL FORM',document.getElementById('pl_name').value||'');setTimeout(()=>window.print(),120);}
+function printPLForm(){const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();log('PL FORM',document.getElementById('pl_name').value||'');setTimeout(()=>window.print(),150);}
+function downloadPLPDF(){
+  const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();
+  const html='<html><head><title>PL Form</title><style>@page{size:legal portrait;margin:0.4in}body{font-family:"Noto Sans Devanagari",Arial;font-size:11.5px;line-height:1.45}.pl-gov{text-align:center;font-weight:bold}.pl-title{text-align:center;font-weight:bold;text-decoration:underline;margin-bottom:8px}.pl-item{margin-bottom:5px}.pl-val{margin-left:22px;border-bottom:1px dotted #000;white-space:pre-line}.pl-sign{text-align:right;margin-top:10px;white-space:pre-line}.pl-subhead{font-weight:bold;text-decoration:underline;margin:8px 0 3px}</style></head><body>'+s.innerHTML+'</body></html>';
+  const w=window.open('','_blank');w.document.write(html);w.document.close();w.print();
+}
+function downloadPLWord(){
+  const s=document.getElementById('plSheet');if(!s.innerHTML.trim())buildPLSheet();
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>PL Form</title><style>body{font-family:"Noto Sans Devanagari",Arial;font-size:12pt;line-height:1.45}.pl-gov{text-align:center;font-weight:bold}.pl-title{text-align:center;font-weight:bold;text-decoration:underline}.pl-val{border-bottom:1px dotted #000;margin-left:22px;white-space:pre-line}.pl-sign{text-align:right;margin-top:10px;white-space:pre-line}.pl-subhead{font-weight:bold;text-decoration:underline}</style></head><body>'+s.innerHTML+'</body></html>';
+  const blob=new Blob(['\ufeff'+html],{type:'application/msword'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PL_Form.doc';a.click();
+}
 
 /* ====== MASTER CRUD ====== */
 function masterCRUD(table,title,headers){
   const rows=tableRows(table);
   return `<div class="page-title"><span>${esc(title)} Master <span class="count-badge">${rows.length}</span></span>
     <div class="actions"><button class="btn" onclick="openMasterModal('${table}','${esc(title)}')">+ Add</button>
-    <button class="btn excel" onclick="exportCSV('${table}','${esc(title)}')">⬇ Export CSV</button></div></div>
+    <button class="btn excel" onclick="exportCSV('${table}','${esc(title)}')">⬇ CSV</button>
+    <button class="btn pdf" onclick="exportTablePDF('${table}','${esc(title)}')">📄 PDF</button>
+    <button class="btn word" onclick="exportTableWord('${table}','${esc(title)}')">📝 Word</button></div></div>
     <div id="mt_${table}">${renderMasterTable(table,headers,rows)}</div>`;
 }
 function renderMasterTable(table,headers,rows){
@@ -791,7 +930,7 @@ function renderMasterTable(table,headers,rows){
 }
 function openMasterModal(table,title,id){
   const rec=id?DB[table].find(x=>x.id==id):{};
-  const empOpts=visibleEmployees().map(e=>`<option value="${e.id}" ${rec.empId==e.id?'selected':''}>${esc(e.name)}</option>`).join('');
+  const empOpts=visibleEmployees().map(e=>`<option value="${e.id}" ${rec.empId==e.id?'selected':''}>${esc(e.name)} (${esc(e.beltNo||'')})</option>`).join('');
   let form='';
   if(table==='transfers')form=`<div class="form-row"><label>आदेश संख्या</label><input id="m_orderNo" value="${esc(rec.orderNo)}"></div><div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div><div class="form-row"><label>पुराना</label><input id="m_fromOffice" value="${esc(rec.fromOffice)}"></div><div class="form-row"><label>नया</label><input id="m_toOffice" value="${esc(rec.toOffice)}"></div><div class="form-row"><label>दिनांक</label><input type="date" id="m_date" value="${esc(rec.date)}"></div><div class="form-row"><label>स्थिति</label><select id="m_status">${['Pending','Approved','Completed'].map(s=>`<option ${rec.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
   else if(table==='sevanivriti')form=`<div class="form-row"><label>आदेश संख्या</label><input id="m_orderNo" value="${esc(rec.orderNo)}"></div><div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div><div class="form-row"><label>दिनांक</label><input type="date" id="m_retirementDate" value="${esc(rec.retirementDate)}"></div><div class="form-row"><label>कारण</label><input id="m_reason" value="${esc(rec.reason)}"></div><div class="form-row"><label>स्थिति</label><select id="m_status">${['Pending','Approved'].map(s=>`<option ${rec.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
@@ -836,14 +975,14 @@ function dashboardHTML(){
     <div class="card-grid">
       <div class="mini-card" onclick="showPage('admin-employees')"><h4>👥 Employees</h4><p>${visibleEmployees().length} employees</p></div>
       <div class="mini-card" onclick="showPage('leave')"><h4>🌴 Leave</h4><p>${tableRows('leaves').length} records</p></div>
-      <div class="mini-card" onclick="showPage('app-leave')"><h4>📝 Auto-Fill Leave</h4><p>PL / SL / ML</p></div>
-      <div class="mini-card" onclick="showPage('app-plform')"><h4>📄 PL FORM</h4><p>Legal Print / PDF</p></div>
+      <div class="mini-card" onclick="showPage('app-leave')"><h4>📝 Leave + PL Form</h4><p>Auto-Fill / Legal Print</p></div>
       <div class="mini-card" onclick="showPage('transfer')"><h4>🔄 Transfer</h4><p>${tableRows('transfers').length} records</p></div>
       <div class="mini-card" onclick="showPage('sevanivriti')"><h4>🏁 Sevanivriti</h4><p>${tableRows('sevanivriti').length} records</p></div>
       <div class="mini-card" onclick="showPage('tyagpatra')"><h4>📜 TYAG Patra</h4><p>${tableRows('tyagpatra').length} records</p></div>
       ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-import\')"><h4>⬆ Import</h4><p>CSV से सभी जोड़ें</p></div>':''}
       ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-fields\')"><h4>🏷 Field Names</h4><p>Employee फ़ील्ड नाम</p></div>':''}
-      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-settings\')"><h4>⚙ Settings</h4><p>Theme &amp; सेटिंग</p></div>':''}
+      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-customfields\')"><h4>➕ Custom Columns</h4><p>नए कॉलम जोड़ें</p></div>':''}
+      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-settings\')"><h4>⚙ Settings</h4><p>Theme, Logo, Banner</p></div>':''}
     </div>`;
 }
 
@@ -878,12 +1017,13 @@ function saveSync(){DB.settings.syncUrl=val('sy_url');DB.settings.syncKey=val('s
 function scheduleAutoSync(){if(!DB||!DB.settings.syncUrl||!DB.settings.autoSync)return;if(!navigator.onLine)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncPush(true),4000);}
 async function syncPush(silent){if(syncing)return;if(!DB.settings.syncUrl){if(!silent)alert('Sync URL सेट नहीं');return;}syncing=true;try{await fetch(DB.settings.syncUrl,{method:'POST',headers:{'Content-Type':'application/json','X-Sync-Key':DB.settings.syncKey||''},body:JSON.stringify(DB)});if(!silent)alert('Sync successful');}catch(e){if(!silent)alert('Sync failed: '+e.message);}syncing=false;}
 function updateSyncBadge(){const el=document.getElementById('syncBadge');if(!el||!DB)return;const on=!!(DB.settings.syncUrl&&DB.settings.autoSync&&navigator.onLine);el.textContent=on?'☁️ Online Sync':'📴 Offline';}
+
 function settingsHTML(){
   if(!isAdmin())return '<div class="empty">केवल Admin</div>';
   const s=DB.settings, cur=themeObj();
   const swatches=Object.keys(THEMES).map(k=>`<span class="theme-swatch ${s.theme===k?'active':''}" style="background:${THEMES[k].header}" title="${k}" onclick="pickTheme('${k}')"></span>`).join('');
   const userRows=DB.users.map(u=>`<tr><td>${esc(u.role==='admin'?'Admin':coyNameById(u.coyId))}</td><td>${esc(u.username)}</td><td><input id="pw_${u.id}" value="${esc(u.password)}" style="min-width:120px;"></td></tr>`).join('');
-  return `<div class="page-title">⚙ Settings</div>
+  return `<div class="page-title">⚙ Settings — सब कुछ बदलें</div>
     <div class="form-row"><label>संस्था का नाम</label><input id="st_orgName" value="${esc(s.orgName)}"></div>
     <div class="form-row"><label>शॉर्ट नाम</label><input id="st_orgShort" value="${esc(s.orgShort)}"></div>
     <div class="form-row"><label>कार्यालय / विभाग</label><input id="st_deptLabel" value="${esc(s.deptLabel)}"></div>
@@ -894,6 +1034,12 @@ function settingsHTML(){
       <input type="color" id="st_customHeader" value="${cur.header}" onchange="setCustom('header',this.value)">
       <input type="color" id="st_customAccent" value="${cur.accent}" onchange="setCustom('accent',this.value)">
     </div>
+
+    <div class="page-title" style="margin-top:18px;">🖼 Logo / Favicon / Banner Upload</div>
+    <div class="form-row"><label>Logo</label><input type="file" accept="image/*" onchange="uploadSettingImg('logoData',this)"> ${s.logoData?'<button class="btn small danger" onclick="clearSettingImg(\'logoData\')">हटाएं</button>':''}</div>
+    <div class="form-row"><label>Favicon</label><input type="file" accept="image/*" onchange="uploadSettingImg('faviconData',this)"> ${s.faviconData?'<button class="btn small danger" onclick="clearSettingImg(\'faviconData\')">हटाएं</button>':''}</div>
+    <div class="form-row"><label>Banner</label><input type="file" accept="image/*" onchange="uploadSettingImg('bannerData',this)"> ${s.bannerData?'<button class="btn small danger" onclick="clearSettingImg(\'bannerData\')">हटाएं</button>':''}</div>
+
     <div style="margin-top:14px;">
       <button class="btn" onclick="saveSettings()">💾 सेव करें</button>
       <button class="btn dark" onclick="resetSettings()">🔄 डिफ़ॉल्ट</button>
@@ -904,11 +1050,18 @@ function settingsHTML(){
     <table class="data"><tr><th>रोल</th><th>Username</th><th>Password</th></tr>${userRows}</table>
     <button class="btn" onclick="saveUserPasswords()">💾 पासवर्ड सेव</button>`;
 }
+function uploadSettingImg(key,inp){
+  const f=inp.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=e=>{DB.settings[key]=e.target.result;saveDB();applyHeader();showPage('admin-settings');};
+  rd.readAsDataURL(f);
+}
+function clearSettingImg(key){DB.settings[key]='';saveDB();applyHeader();showPage('admin-settings');}
 function saveUserPasswords(){DB.users.forEach(u=>{const el=document.getElementById('pw_'+u.id);if(el)u.password=el.value.trim()||u.password;});saveDB();alert('पासवर्ड सेव');log('SETTINGS','Passwords updated');}
 function pickTheme(k){DB.settings.theme=k;DB.settings.customTheme=null;saveDB();applyTheme();showPage('admin-settings');}
-function setCustom(which,v){const base=Object.assign({},themeObj());if(which==='header')base.header=v;if(which==='accent'){base.accent=v;base.accentDark=v;}DB.settings.customTheme=base;DB.settings.theme='custom';saveDB();applyTheme();showPage('admin-settings');}
+function setCustom(which,v){const base=Object.assign({},themeObj());if(which==='header'){base.header=v;base.header2=v;}if(which==='accent'){base.accent=v;base.accentDark=v;base.gold=v;}DB.settings.customTheme=base;DB.settings.theme='custom';saveDB();applyTheme();showPage('admin-settings');}
 function saveSettings(){const s=DB.settings;s.orgName=val('st_orgName')||DEFAULT_SETTINGS.orgName;s.orgShort=val('st_orgShort')||DEFAULT_SETTINGS.orgShort;s.deptLabel=val('st_deptLabel')||DEFAULT_SETTINGS.deptLabel;s.userName=val('st_userName')||DEFAULT_SETTINGS.userName;s.userRole=val('st_userRole')||DEFAULT_SETTINGS.userRole;saveDB();applyHeader();applyTheme();log('SETTINGS','Updated');alert('सेटिंग सेव');showPage('admin-settings');}
-function resetSettings(){if(!confirm('डिफ़ॉल्ट सेटिंग?'))return;const keep={syncUrl:DB.settings.syncUrl,syncKey:DB.settings.syncKey,autoSync:DB.settings.autoSync,empFields:DB.settings.empFields};DB.settings=Object.assign({},DEFAULT_SETTINGS,keep);saveDB();applyHeader();applyTheme();showPage('admin-settings');}
+function resetSettings(){if(!confirm('डिफ़ॉल्ट सेटिंग?'))return;const keep={syncUrl:DB.settings.syncUrl,syncKey:DB.settings.syncKey,autoSync:DB.settings.autoSync,empFields:DB.settings.empFields,logoData:DB.settings.logoData,faviconData:DB.settings.faviconData,bannerData:DB.settings.bannerData};DB.settings=Object.assign({},DEFAULT_SETTINGS,keep);saveDB();applyHeader();applyTheme();showPage('admin-settings');}
 function clearAllData(){if(!confirm('सारा डेटा मिट जाएगा। जारी?'))return;const keep=Object.assign({},DB.settings);DB=normalizeDB({settings:keep,coy:[{id:1,code:'A',name:'A Coy',location:'Pratapgarh'}],departments:[{id:1,code:'MPBN',name:'Maharana Pratap BN'}],offices:[{id:1,code:'OFF1',name:'Office of Commandant, Maharana Pratap BN',district:'Pratapgarh'}],designations:[{id:1,code:'CON',name:'Constable',level:'L-4'}]});DB.settings=keep;syncUsers();saveDB();alert('डेटा मिट गया');showPage('dashboard');}
 function loadDemoData(){
   if(!confirm('डेमो कर्मचारी लोड करें?'))return;
