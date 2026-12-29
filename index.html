@@ -476,6 +476,7 @@ function showPage(key){
   document.getElementById('contentArea').innerHTML=p.html;
   if(key==='app-leave')setTimeout(initPLAutoFill,0);
   if(key==='admin-sync')setTimeout(updateSyncBadge,0);
+  if(key==='admin-settings')setTimeout(initSettingsTheme,0);
 }
 
 function buildPages(){
@@ -516,6 +517,57 @@ function buildPages(){
     'admin-logs':{title:pn('admin-logs'),html:logsHTML()},
     'admin-settings':{title:pn('admin-settings'),html:settingsHTML()}
   };
+}
+
+/* ====== MODAL ====== */
+function openModal(showSave){document.getElementById('modalBg').classList.add('show');document.getElementById('modalSaveBtn').style.display=showSave?'':'none';}
+function closeModal(){document.getElementById('modalBg').classList.remove('show');}
+
+/* ====== BACKUP / RESTORE ====== */
+function backupData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='MPBN_HRMS_Backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  log('BACKUP','Downloaded');
+}
+function restoreData(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json';
+  inp.onchange=()=>{
+    const f=inp.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=e=>{
+      try{
+        const obj=JSON.parse(e.target.result);
+        if(!confirm('Restore backup? मौजूदा डेटा बदल जाएगा।'))return;
+        DB=normalizeDB(obj);saveDB();syncUsers();applyTheme();applyHeader();applyPageNames();
+        alert('Restore हो गया');showPage('dashboard');
+      }catch(err){alert('गलत फाइल: '+err.message);}
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ====== SYNC ====== */
+function updateSyncBadge(){
+  const b=document.getElementById('syncBadge');if(!b)return;
+  if(DB.settings.syncUrl&&DB.settings.autoSync&&navigator.onLine){b.textContent='🟢 Online';b.style.color='#a8e6a1';}
+  else if(navigator.onLine){b.textContent='🟡 Local';b.style.color='#ffe08a';}
+  else{b.textContent='📴 Offline';b.style.color='';}
+}
+function scheduleAutoSync(){
+  if(!DB.settings.syncUrl||!DB.settings.autoSync)return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>{doSync();},3000);
+}
+function doSync(){
+  if(syncing)return;const url=DB.settings.syncUrl;if(!url)return alert('Sync URL सेट करें');
+  syncing=true;updateSyncBadge();
+  fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Sync-Key':DB.settings.syncKey||''},body:JSON.stringify({updatedAt:DB._updatedAt,data:DB})})
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json().catch(()=>({}));})
+    .then(()=>{DB._dirty=false;saveDBQuiet();log('SYNC','Pushed to server');updateSyncBadge();})
+    .catch(e=>{alert('Sync fail: '+e.message);})
+    .finally(()=>{syncing=false;updateSyncBadge();});
 }
 
 /* ====== PL FORM EDITOR (Admin) ====== */
@@ -1006,7 +1058,7 @@ function buildPLSheet(){
   const holidays=val('pl_holidays')||dots;
   const reason=document.getElementById('pl_reason').value||dots;
   const last=val('pl_last')||dots;
-  const addr=document.getElementById('pl_addr').value||dots;
+  const addr=val('pl_addr')||dots;
   const appDate=fmtDateHi(document.getElementById('pl_date').value);
 
   const item=(n,q,v)=>`<div class="pl-item"><span class="pl-num">${n}-</span><div class="pl-body"><span class="pl-q">${esc(q)}</span><span class="pl-val">${esc(v)}</span></div></div>`;
@@ -1163,109 +1215,114 @@ function dashboardHTML(){
       ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-fields\')"><h4>🏷 Field Names</h4><p>Employee फ़ील्ड नाम</p></div>':''}
       ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-customfields\')"><h4>➕ Custom Columns</h4><p>नए कॉलम जोड़ें</p></div>':''}
       ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-plform\')"><h4>📄 PL Form Editor</h4><p>फॉर्म एडिट करें</p></div>':''}
-      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-pagenames\')"><h4>🏷 Page Names</h4><p>पेज नाम बदलें</p></div>':''}
-      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-settings\')"><h4>⚙ Settings</h4><p>Theme, Logo, Banner</p></div>':''}
+      ${isAdmin()?'<div class="mini-card" onclick="showPage(\'admin-pagenames\')"><h4>🏷 Page Names</h4><p>मेनू नाम बदलें</p></div>':''}
+      <div class="mini-card" onclick="showPage('admin-employees')"><h4>⚙ Settings</h4><p>Theme व संस्था जानकारी</p></div>
     </div>`;
 }
 
-/* ====== DEPUTATION / ATTACH / COY / GENERIC ====== */
-function deputationHTML(){const body=DB.deputations.length?DB.deputations.map(d=>{const e=DB.employees.find(x=>x.id==d.empId);return `<tr><td>${d.id}</td><td>${esc(e?e.name:'-')}</td><td>${esc(d.place)}</td><td>${esc(d.from)}</td><td>${esc(d.to)}</td><td>${esc(d.orderNo)}</td><td><button class="btn small danger" onclick="deleteDeputation(${d.id})">Delete</button></td></tr>`;}).join(''):'<tr><td colspan="7" class="empty">No deputations.</td></tr>';return `<div class="page-title"><span>✈ Deputation Master <span class="count-badge">${DB.deputations.length}</span></span></div><table class="data"><tr><th>ID</th><th>Employee</th><th>Place</th><th>From</th><th>To</th><th>Order</th><th>Action</th></tr>${body}</table>`;}
-function deleteDeputation(id){if(!confirm('Delete?'))return;DB.deputations=DB.deputations.filter(d=>d.id!=id);DB.employees.forEach(e=>{if(e.deputationId==id)e.deputationId=null;});log('DELETE','Deputation '+id);saveDB();showPage('admin-deputation');}
-function attachmentsHTML(){const body=DB.attachments.length?DB.attachments.map(a=>{const e=DB.employees.find(x=>x.id==a.empId);return `<tr><td>${a.id}</td><td>${esc(e?e.name:'-')}</td><td>${esc(a.title)}</td><td><span class="attach-link" onclick="downloadAttachment(${a.id})">${esc(a.fileName)}</span></td><td>${(a.size/1024).toFixed(1)} KB</td><td>${esc(a.uploadedOn)}</td><td><button class="btn small danger" onclick="deleteAttachment(${a.id})">Delete</button></td></tr>`;}).join(''):'<tr><td colspan="7" class="empty">No attachments.</td></tr>';return `<div class="page-title"><span>📎 Attachments <span class="count-badge">${DB.attachments.length}</span></span></div><table class="data"><tr><th>ID</th><th>Employee</th><th>Title</th><th>File</th><th>Size</th><th>Uploaded</th><th>Action</th></tr>${body}</table>`;}
-function downloadAttachment(id){const a=DB.attachments.find(x=>x.id==id);if(!a)return;const link=document.createElement('a');link.href=a.data;link.download=a.fileName;link.click();}
-function deleteAttachment(id){if(!confirm('Delete?'))return;DB.attachments=DB.attachments.filter(a=>a.id!=id);log('DELETE','Attachment '+id);saveDB();showPage('admin-attachments');}
-function coyHTML(){return `<div class="page-title"><span>🏢 Coy Master <span class="count-badge">${DB.coy.length}</span></span><div class="actions"><button class="btn" onclick="openCoyModal()">+ Add Coy</button></div></div><table class="data"><tr><th>ID</th><th>Code</th><th>Name</th><th>Location</th><th>Action</th></tr>${DB.coy.map(c=>`<tr><td>${c.id}</td><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td>${esc(c.location)}</td><td><button class="btn small" onclick="openCoyModal(${c.id})">Edit</button><button class="btn small danger" onclick="deleteCoy(${c.id})">Delete</button></td></tr>`).join('')}</table>`;}
-function openCoyModal(id){const c=id?DB.coy.find(x=>x.id==id):{};document.getElementById('modalTitle').textContent=id?'Edit Coy':'Add Coy';document.getElementById('modalBody').innerHTML=`
-  <div class="form-row"><label>Code</label><input id="f_code" value="${esc(c.code)}"></div>
-  <div class="form-row"><label>Name</label><input id="f_name" value="${esc(c.name)}"></div>
-  <div class="form-row"><label>Location</label><input id="f_loc" value="${esc(c.location)}"></div>`;
-  document.getElementById('modalSaveBtn').onclick=()=>{const data={code:val('f_code'),name:val('f_name'),location:val('f_loc')};if(!data.code||!data.name)return alert('Code & Name');if(id){Object.assign(c,data);log('UPDATE','Coy '+c.name);}else{DB.coy.push(Object.assign({id:nextId('coy')},data));log('ADD','Coy '+data.name);}syncUsers();saveDB();closeModal();showPage('admin-coy');};openModal(true);}
-function deleteCoy(id){if(!confirm('Delete?'))return;DB.coy=DB.coy.filter(c=>c.id!=id);log('DELETE','Coy '+id);saveDB();showPage('admin-coy');}
-function deptHTML(){return genericMaster('Department','departments',['Code','Name'],['code','name']);}
-function officeHTML(){return genericMaster('Office','offices',['Code','Name','District'],['code','name','district']);}
-function designationHTML(){return genericMaster('Designation','designations',['Code','Name','Level'],['code','name','level']);}
-function genericMaster(title,table,headers,fields){const rows=DB[table].map(r=>`<tr><td>${r.id}</td>${headers.map((h,i)=>`<td>${esc(r[fields[i]])}</td>`).join('')}<td><button class="btn small" onclick="openGenericModal('${table}','${title}',${r.id})">Edit</button><button class="btn small danger" onclick="deleteGeneric('${table}',${r.id})">Delete</button></td></tr>`).join('');return `<div class="page-title"><span>${esc(title)} Master <span class="count-badge">${DB[table].length}</span></span><div class="actions"><button class="btn" onclick="openGenericModal('${table}','${title}')">+ Add</button></div></div><table class="data"><tr><th>ID</th>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}<th>Action</th></tr>${rows||`<tr><td colspan="${headers.length+2}" class="empty">No records.</td></tr>`}</table>`;}
-function openGenericModal(table,title,id){const rec=id?DB[table].find(x=>x.id==id):{};const fm={departments:[['code','Code'],['name','Name']],offices:[['code','Code'],['name','Name'],['district','District']],designations:[['code','Code'],['name','Name'],['level','Level']]};const fields=fm[table];document.getElementById('modalTitle').textContent=(id?'Edit ':'Add ')+title;document.getElementById('modalBody').innerHTML=fields.map(([k,l])=>`<div class="form-row"><label>${esc(l)}</label><input id="f_${k}" value="${esc(rec[k])}"></div>`).join('');document.getElementById('modalSaveBtn').onclick=()=>{const data={};fields.forEach(([k])=>data[k]=document.getElementById('f_'+k).value.trim());if(id){Object.assign(rec,data);log('UPDATE',title+' '+rec.id);}else{DB[table].push(Object.assign({id:nextId(table)},data));log('ADD',title+' '+data[fields[0][0]]);}saveDB();closeModal();showPage('admin-'+({departments:'dept',offices:'office',designations:'designation'}[table]));};openModal(true);}
-function deleteGeneric(table,id){if(!confirm('Delete?'))return;DB[table]=DB[table].filter(x=>x.id!=id);log('DELETE',table+' '+id);saveDB();showPage('admin-'+({departments:'dept',offices:'office',designations:'designation'}[table]));}
-function logsHTML(){const body=DB.logs.length?DB.logs.slice().reverse().map(l=>`<tr><td>${l.id}</td><td>${esc(l.date)}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No logs.</td></tr>';return `<div class="page-title"><span>📜 Audit Logs <span class="count-badge">${DB.logs.length}</span></span></div><table class="data"><tr><th>ID</th><th>Date</th><th>User</th><th>Action</th><th>Detail</th></tr>${body}</table>`;}
+/* ====== COY / DEPT / OFFICE / DESIGNATION ====== */
+function simpleMaster(table,title,cols,fields,pageKey){
+  const rows=DB[table]||[];
+  return `<div class="page-title"><span>${esc(title)} <span class="count-badge">${rows.length}</span></span>
+    <div class="actions"><button class="btn" onclick="openSimpleModal('${table}','${pageKey}')">+ Add</button></div></div>
+    <table class="data"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th>Action</th></tr>
+    ${rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[fields[cols.indexOf(c)]])}</td>`).join('')}
+      <td><button class="btn small" onclick="openSimpleModal('${table}','${pageKey}',${r.id})">Edit</button>
+      <button class="btn small danger" onclick="deleteSimple('${table}','${pageKey}',${r.id})">Delete</button></td></tr>`).join('')}
+    </table>`;
+}
+function coyHTML(){if(!isAdmin())return '<div class="empty">केवल Admin</div>';return simpleMaster('coy','Coy Master',['Code','Name','Location'],['code','name','location'],'admin-coy');}
+function deptHTML(){if(!isAdmin())return '<div class="empty">केवल Admin</div>';return simpleMaster('departments','Department Master',['Code','Name'],['code','name'],'admin-dept');}
+function officeHTML(){if(!isAdmin())return '<div class="empty">केवल Admin</div>';return simpleMaster('offices','Office Master',['Code','Name','District'],['code','name','district'],'admin-office');}
+function designationHTML(){if(!isAdmin())return '<div class="empty">केवल Admin</div>';return simpleMaster('designations','Designation Master',['Code','Name','Level'],['code','name','level'],'admin-designation');}
+function openSimpleModal(table,pageKey,id){
+  const rec=id?DB[table].find(x=>x.id==id):{};
+  const meta={
+    coy:[['code','Code'],['name','Name'],['location','Location']],
+    departments:[['code','Code'],['name','Name']],
+    offices:[['code','Code'],['name','Name'],['district','District']],
+    designations:[['code','Code'],['name','Name'],['level','Level']]
+  }[table];
+  document.getElementById('modalTitle').textContent=(id?'Edit ':'Add ')+table;
+  document.getElementById('modalBody').innerHTML=meta.map(([k,l])=>`<div class="form-row"><label>${l}</label><input id="s_${k}" value="${esc(rec[k]||'')}"></div>`).join('');
+  document.getElementById('modalSaveBtn').onclick=()=>{
+    const data={};meta.forEach(([k])=>{data[k]=val('s_'+k);});
+    if(id)Object.assign(rec,data); else DB[table].push(Object.assign({id:nextId(table)},data));
+    saveDB();closeModal();showPage(pageKey);
+  };openModal(true);
+}
+function deleteSimple(table,pageKey,id){if(!confirm('Delete?'))return;DB[table]=DB[table].filter(x=>x.id!=id);saveDB();showPage(pageKey);}
 
-/* ====== SYNC / SETTINGS ====== */
-function syncHTML(){const s=DB.settings;return `<div class="page-title">☁️ Data Sync (Optional)</div>
-  <div class="form-row"><label>Sync URL</label><input id="sy_url" value="${esc(s.syncUrl)}"></div>
-  <div class="form-row"><label>Sync Key</label><input id="sy_key" value="${esc(s.syncKey)}"></div>
-  <div class="form-row"><label>Auto Sync</label><input type="checkbox" id="sy_auto" ${s.autoSync?'checked':''}></div>
-  <button class="btn" onclick="saveSync()">💾 Save</button>`;}
-function saveSync(){DB.settings.syncUrl=val('sy_url');DB.settings.syncKey=val('sy_key');DB.settings.autoSync=document.getElementById('sy_auto').checked;saveDB();alert('Sync settings saved');updateSyncBadge();}
-function scheduleAutoSync(){if(!DB||!DB.settings.syncUrl||!DB.settings.autoSync)return;if(!navigator.onLine)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncPush(true),4000);}
-async function syncPush(silent){if(syncing)return;if(!DB.settings.syncUrl){if(!silent)alert('Sync URL सेट नहीं');return;}syncing=true;try{await fetch(DB.settings.syncUrl,{method:'POST',headers:{'Content-Type':'application/json','X-Sync-Key':DB.settings.syncKey||''},body:JSON.stringify(DB)});if(!silent)alert('Sync successful');}catch(e){if(!silent)alert('Sync failed: '+e.message);}syncing=false;}
-function updateSyncBadge(){const el=document.getElementById('syncBadge');if(!el||!DB)return;const on=!!(DB.settings.syncUrl&&DB.settings.autoSync&&navigator.onLine);el.textContent=on?'☁️ Online Sync':'📴 Offline';}
+/* ====== DEPUTATION / ATTACHMENTS ====== */
+function deputationHTML(){
+  if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  const rows=DB.deputations||[];
+  return `<div class="page-title"><span>✈ Deputation Master <span class="count-badge">${rows.length}</span></span></div>
+    <table class="data"><tr><th>कर्मचारी</th><th>स्थान</th><th>से</th><th>तक</th><th>आदेश</th></tr>
+    ${rows.map(d=>`<tr><td>${esc(empName(d.empId))}</td><td>${esc(d.place)}</td><td>${esc(d.from)}</td><td>${esc(d.to)}</td><td>${esc(d.orderNo)}</td></tr>`).join('')}
+    </table>`;
+}
+function attachmentsHTML(){
+  if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  const rows=DB.attachments||[];
+  return `<div class="page-title"><span>📎 Attachments <span class="count-badge">${rows.length}</span></span></div>
+    <table class="data"><tr><th>कर्मचारी</th><th>शीर्षक</th><th>फाइल</th><th>साइज</th><th>अपलोड</th></tr>
+    ${rows.map(a=>`<tr><td>${esc(empName(a.empId))}</td><td>${esc(a.title)}</td><td><a class="attach-link" onclick="viewAttachment(${a.id})">${esc(a.fileName)}</a></td><td>${esc(a.size)}</td><td>${esc(a.uploadedOn)}</td></tr>`).join('')}
+    </table>`;
+}
+function viewAttachment(id){const a=DB.attachments.find(x=>x.id==id);if(!a)return;const w=window.open();w.document.write('<embed src="'+a.data+'" style="width:100%;height:100%">');}
 
+/* ====== SYNC / LOGS / SETTINGS ====== */
+function syncHTML(){
+  if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  const s=DB.settings;
+  return `<div class="page-title"><span>☁️ Data Sync (Online)</span>
+    <div class="actions"><button class="btn" onclick="saveSyncSettings()">💾 सेव</button>
+    <button class="btn dark" onclick="doSync()">⬆ Sync Now</button></div></div>
+    <div class="form-row"><label>Sync URL</label><input id="sy_url" value="${esc(s.syncUrl||'')}" placeholder="https://..."></div>
+    <div class="form-row"><label>Sync Key</label><input id="sy_key" value="${esc(s.syncKey||'')}"></div>
+    <div class="form-row"><label>Auto Sync</label><input type="checkbox" id="sy_auto" ${s.autoSync?'checked':''}></div>
+    <div class="form-row"><label>Status</label><span id="sy_status">${navigator.onLine?'🟢 Online':'📴 Offline'}</span></div>`;
+}
+function saveSyncSettings(){DB.settings.syncUrl=val('sy_url');DB.settings.syncKey=val('sy_key');DB.settings.autoSync=document.getElementById('sy_auto').checked;saveDB();updateSyncBadge();alert('Sync settings saved');}
+function logsHTML(){
+  if(!isAdmin())return '<div class="empty">केवल Admin</div>';
+  const rows=(DB.logs||[]).slice().reverse();
+  return `<div class="page-title"><span>📜 Audit Logs <span class="count-badge">${rows.length}</span></span></div>
+    <table class="data"><tr><th>ID</th><th>Date</th><th>User</th><th>Action</th><th>Detail</th></tr>
+    ${rows.map(l=>`<tr><td>${esc(l.id)}</td><td>${esc(l.date)}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join('')}
+    </table>`;
+}
 function settingsHTML(){
   if(!isAdmin())return '<div class="empty">केवल Admin</div>';
-  const s=DB.settings, cur=themeObj();
-  const swatches=Object.keys(THEMES).map(k=>`<span class="theme-swatch ${s.theme===k?'active':''}" style="background:${THEMES[k].header}" title="${k}" onclick="pickTheme('${k}')"></span>`).join('');
-  const userRows=DB.users.map(u=>`<tr><td>${esc(u.role==='admin'?'Admin':coyNameById(u.coyId))}</td><td>${esc(u.username)}</td><td><input id="pw_${u.id}" value="${esc(u.password)}" style="min-width:120px;"></td></tr>`).join('');
-  return `<div class="page-title">⚙ Settings — सब कुछ बदलें</div>
-    <div class="form-row"><label>संस्था का नाम</label><input id="st_orgName" value="${esc(s.orgName)}"></div>
-    <div class="form-row"><label>शॉर्ट नाम</label><input id="st_orgShort" value="${esc(s.orgShort)}"></div>
-    <div class="form-row"><label>कार्यालय / विभाग</label><input id="st_deptLabel" value="${esc(s.deptLabel)}"></div>
-    <div class="form-row"><label>यूजर का नाम</label><input id="st_userName" value="${esc(s.userName)}"></div>
-    <div class="form-row"><label>यूजर रोल</label><input id="st_userRole" value="${esc(s.userRole)}"></div>
-    <div class="form-row"><label>कलर थीम</label><div>${swatches} <span style="font-size:12px;">(${esc(s.theme)})</span></div></div>
-    <div class="form-row"><label>कस्टम कलर</label>
-      <input type="color" id="st_customHeader" value="${cur.header}" onchange="setCustom('header',this.value)">
-      <input type="color" id="st_customAccent" value="${cur.accent}" onchange="setCustom('accent',this.value)">
-    </div>
-
-    <div class="page-title" style="margin-top:18px;">🖼 Logo / Favicon / Banner Upload</div>
-    <div class="form-row"><label>Logo</label><input type="file" accept="image/*" onchange="uploadSettingImg('logoData',this)"> ${s.logoData?'<button class="btn small danger" onclick="clearSettingImg(\'logoData\')">हटाएं</button>':''}</div>
-    <div class="form-row"><label>Favicon</label><input type="file" accept="image/*" onchange="uploadSettingImg('faviconData',this)"> ${s.faviconData?'<button class="btn small danger" onclick="clearSettingImg(\'faviconData\')">हटाएं</button>':''}</div>
-    <div class="form-row"><label>Banner</label><input type="file" accept="image/*" onchange="uploadSettingImg('bannerData',this)"> ${s.bannerData?'<button class="btn small danger" onclick="clearSettingImg(\'bannerData\')">हटाएं</button>':''}</div>
-
-    <div style="margin-top:14px;">
-      <button class="btn" onclick="saveSettings()">💾 सेव करें</button>
-      <button class="btn dark" onclick="resetSettings()">🔄 डिफ़ॉल्ट</button>
-      <button class="btn danger" onclick="clearAllData()">🗑 सारा डेटा मिटाएं</button>
-      <button class="btn excel" onclick="loadDemoData()">📥 डेमो डेटा</button>
-    </div>
-    <div class="page-title" style="margin-top:22px;">🔐 Logins</div>
-    <table class="data"><tr><th>रोल</th><th>Username</th><th>Password</th></tr>${userRows}</table>
-    <button class="btn" onclick="saveUserPasswords()">💾 पासवर्ड सेव</button>`;
+  const s=DB.settings;
+  return `<div class="page-title"><span>⚙ Settings</span>
+    <div class="actions"><button class="btn" onclick="saveSettings()">💾 सेव</button></div></div>
+    <div class="form-row"><label>संस्था नाम</label><input id="st_orgName" value="${esc(s.orgName)}"></div>
+    <div class="form-row"><label>Short</label><input id="st_orgShort" value="${esc(s.orgShort)}"></div>
+    <div class="form-row"><label>विभाग लेबल</label><input id="st_deptLabel" value="${esc(s.deptLabel)}"></div>
+    <div class="form-row"><label>Theme</label><select id="st_theme">${Object.keys(THEMES).map(t=>`<option ${s.theme===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="form-row"><label>Logo URL/Data</label><input id="st_logoData" value="${esc(s.logoData||'')}"></div>
+    <div class="form-row"><label>Banner</label><input id="st_bannerData" value="${esc(s.bannerData||'')}"></div>`;
 }
-function uploadSettingImg(key,inp){
-  const f=inp.files[0]; if(!f)return;
-  const rd=new FileReader();
-  rd.onload=e=>{DB.settings[key]=e.target.result;saveDB();applyHeader();showPage('admin-settings');};
-  rd.readAsDataURL(f);
+function saveSettings(){
+  const s=DB.settings;
+  s.orgName=val('st_orgName')||s.orgName; s.orgShort=val('st_orgShort')||s.orgShort;
+  s.deptLabel=val('st_deptLabel')||s.deptLabel; s.theme=val('st_theme')||s.theme;
+  s.logoData=val('st_logoData'); s.bannerData=val('st_bannerData');
+  saveDB();applyTheme();applyHeader();alert('Settings saved');showPage('admin-settings');
 }
-function clearSettingImg(key){DB.settings[key]='';saveDB();applyHeader();showPage('admin-settings');}
-function saveUserPasswords(){DB.users.forEach(u=>{const el=document.getElementById('pw_'+u.id);if(el)u.password=el.value.trim()||u.password;});saveDB();alert('पासवर्ड सेव');log('SETTINGS','Passwords updated');}
-function pickTheme(k){DB.settings.theme=k;DB.settings.customTheme=null;saveDB();applyTheme();showPage('admin-settings');}
-function setCustom(which,v){const base=Object.assign({},themeObj());if(which==='header'){base.header=v;base.header2=v;}if(which==='accent'){base.accent=v;base.accentDark=v;base.gold=v;}DB.settings.customTheme=base;DB.settings.theme='custom';saveDB();applyTheme();showPage('admin-settings');}
-function saveSettings(){const s=DB.settings;s.orgName=val('st_orgName')||DEFAULT_SETTINGS.orgName;s.orgShort=val('st_orgShort')||DEFAULT_SETTINGS.orgShort;s.deptLabel=val('st_deptLabel')||DEFAULT_SETTINGS.deptLabel;s.userName=val('st_userName')||DEFAULT_SETTINGS.userName;s.userRole=val('st_userRole')||DEFAULT_SETTINGS.userRole;saveDB();applyHeader();applyTheme();log('SETTINGS','Updated');alert('सेटिंग सेव');showPage('admin-settings');}
-function resetSettings(){if(!confirm('डिफ़ॉल्ट सेटिंग?'))return;const keep={syncUrl:DB.settings.syncUrl,syncKey:DB.settings.syncKey,autoSync:DB.settings.autoSync,empFields:DB.settings.empFields,logoData:DB.settings.logoData,faviconData:DB.settings.faviconData,bannerData:DB.settings.bannerData,pageNames:DB.settings.pageNames,plTemplate:DB.settings.plTemplate};DB.settings=Object.assign({},DEFAULT_SETTINGS,keep);saveDB();applyHeader();applyTheme();showPage('admin-settings');}
-function clearAllData(){if(!confirm('सारा डेटा मिट जाएगा। जारी?'))return;const keep=Object.assign({},DB.settings);DB=normalizeDB({settings:keep,coy:[{id:1,code:'A',name:'A Coy',location:'Pratapgarh'}],departments:[{id:1,code:'MPBN',name:'Maharana Pratap BN'}],offices:[{id:1,code:'OFF1',name:'Office of Commandant, Maharana Pratap BN',district:'Pratapgarh'}],designations:[{id:1,code:'CON',name:'Constable',level:'L-4'}]});DB.settings=keep;syncUsers();saveDB();alert('डेटा मिट गया');showPage('dashboard');}
-function loadDemoData(){
-  if(!confirm('डेमो कर्मचारी लोड करें?'))return;
-  const demo=[['1','MAMTA','','CT/161','MEENA','ST','DAUSA','F Coy','6375286473'],['2','VISHAL BARODIYA','MADAN BARODIYA','CT/162','-','-','-','-','-'],['3','DHAN RAJ GAYARI','MOHAN LAL GAYARI','CT/163','-','-','-','-','-'],['4','GOVIND NARAYAN','RAMCHANDRA','CT/164','RAIGAR','SC','JAIPUR','C Coy','9414826143'],['5','KULDEEP SINGH','KESAR SINGH','CT/165','RAWAL','SC','UDAIPUR','F Coy','9829835864'],['6','SHIVJEET SINGH SISODIYA','GAJENDRA SINGH SISODIYA','CT/166','-','-','-','-','-'],['7','SHYAM SUNDAR','LADU LAL PAWAR','CT/167','MEGHWAL','SC','BHILWARA','F Coy','8696748195'],['8','DEVI LAL','KHEMAJI','CT/168','MEGHWAL','SC','UDAIPUR','C Coy','9968442315'],['9','GIRVAR SINGH','MUKAND SINGH','CT/169','SEKHAWAT','GEN','SIKAR','B Coy','8949499158'],['10','SURESH SARGARA','BHERU SINGH','CT/170','SARGARA','SC','BHILWARA','A Coy','9414839089']];
-  demo.forEach(d=>{const coy=DB.coy.find(c=>c.name===d[7]);DB.employees.push({id:nextId('employees'),sr:d[0],name:d[1],fatherName:d[2],beltNo:d[3],caste:d[4],category:d[5],homeDistrict:d[6],deputationPlace:d[7],mobile:d[8],deputationId:null,coyId:coy?coy.id:null,status:'Active'});});
-  saveDB();log('DEMO','Demo employees loaded');alert('डेमो लोड');showPage('admin-employees');
-}
-
-/* ====== BACKUP / RESTORE ====== */
-function backupData(){try{const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mpbn_backup_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json';a.click();log('BACKUP','Downloaded');}catch(e){alert('Backup failed: '+e.message);}}
-function restoreData(){if(!confirm('Restore करने पर मौजूदा डेटा बदल जाएगा। जारी?'))return;const input=document.createElement('input');input.type='file';input.accept='.json';input.onchange=ev=>{const file=ev.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{try{const raw=JSON.parse(e.target.result);DB=normalizeDB(raw);syncUsers();saveDBQuiet();alert('रिस्टोर हो गया');location.reload();}catch(err){alert('गलत फाइल: '+err.message);}};reader.readAsText(file);};input.click();}
-
-/* ====== MODAL HELPERS ====== */
-function openModal(show){document.getElementById('modalBg').classList.toggle('show',show);}
-function closeModal(){document.getElementById('modalBg').classList.remove('show');}
 
 /* ====== INIT ====== */
-DB=loadDB(); syncUsers();
-if(currentUser()){document.getElementById('loginScreen').style.display='none';applyRoleUI();applyHeader();applyTheme();applyPageNames();showPage('dashboard');}
-window.addEventListener('storage',e=>{if(e.key===DB_KEY){DB=loadDB();applyHeader();applyTheme();applyPageNames();updateSyncBadge();const u=currentUser();if(u)showPage('dashboard');}});
-window.addEventListener('online',updateSyncBadge);
-window.addEventListener('offline',updateSyncBadge);
+(function init(){
+  DB=loadDB();syncUsers();
+  applyRoleUI();
+  if(currentUser()){
+    document.getElementById('loginScreen').style.display='none';
+    applyHeader();applyTheme();applyPageNames();showPage('dashboard');
+  }
+  updateSyncBadge();
+})();
 </script>
 </body>
 </html>
